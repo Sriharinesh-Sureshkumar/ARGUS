@@ -22,7 +22,7 @@
 - [Problems faced and how they were solved](#problems-faced-and-how-they-were-solved)
 - [Work log](#work-log)
 - [What I learned](#what-i-learned)
-- [How this was built](#how-this-was-built)
+- [Author](#author)
 - [Limitations and future work](#limitations-and-future-work)
 - [Project reference](#project-reference)
   - [Repository layout](#repository-layout)
@@ -157,7 +157,7 @@ sequenceDiagram
     P-->>U: Player detail with explanation
 ```
 
-`POST /analyze` validates, scores, clusters, and stores every row in one synchronous request — SHAP is deliberately **not** computed here, since doing so made uploads ~2.5s/player. The first `GET /player/{id}` for a given player computes its 11 SHAP values once (a few seconds) and caches them in the database; every later view of that same player is a cache read. All six endpoints are under `/api/v1`:
+`POST /analyze` validates, scores, clusters, and stores every row in one synchronous request — SHAP is deliberately **not** computed here, since doing so made uploads ~2.5s/player. The first `GET /player/{id}` for a given player computes its 11 SHAP values once (a few seconds) and caches them in the database; every later view of that same player is a cache read. All seven endpoints are under `/api/v1`:
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -218,7 +218,7 @@ One `Analysis` (one CSV upload) has many `Player` rows (one per uploaded player)
 | cleanlab | Detects likely-mislabelled training rows via cross-validated prediction confidence | Chosen specifically to test whether label noise explained the unsupervised AUC ceiling — found a measured +0.017 AUC impact, not the primary cause. Training-only; moved to an optional dependency, not installed at runtime | ≥2.9.0 |
 | SHAP | Per-player explanation of `ensemble_score` in terms of the 11 input features | Needed a plain-language, per-feature explanation for human review; cross-checked against a TreeExplainer surrogate for trustworthiness | ≥0.51.0 |
 | UMAP (umap-learn) | 2-D projection of the autoencoder's latent space for the Clusters page scatter plot | Added to close a visualisation gap in the original plan; display only, no alternative comparison recorded | ≥0.5.12 |
-| FastAPI | Backend web framework serving the 6 REST endpoints | No alternative-framework comparison recorded | ≥0.141.1 |
+| FastAPI | Backend web framework serving the 7 REST endpoints | No alternative-framework comparison recorded | ≥0.141.1 |
 | SQLAlchemy + SQLite | ORM and storage for analyses/players/SHAP values | SQLite specifically: "single-operator local tool, no concurrent users, no cloud deployment. Supabase adds an external-dependency risk" | SQLAlchemy ≥2.0.54 |
 | Pydantic | Request/response schema validation, the standard `{code, message, fix}` error shape | Ships with FastAPI; no separate comparison recorded | bundled with FastAPI |
 | React + Vite + Tailwind CSS | Frontend framework, build tool, styling | React: "full visual control for demo day; Streamlit's visual ceiling too low." Vite/Tailwind: scaffolded from the official Vite React template; no alternative comparison recorded for either | react ^19.2.8, vite ^8.3.0, tailwindcss ^4.3.3 |
@@ -343,7 +343,7 @@ timeline
 - **A repo only works where it's been tested until you test it somewhere else.** A clean-clone test caught both a missing dependency declaration and a hidden data-file requirement that every single run in my own long-lived environment had silently papered over.
 - **Deployment has its own lessons, separate from the model.** Checking a hosting platform's pricing tier before building for it, and knowing that a bare `PERMISSION_DENIED` from a managed build service usually means a missing one-time IAM grant, are things I only learned by hitting them.
 
-## How this was built
+## Author
 
 I built this project myself. I wrote the specifications for each phase, made every product and architecture decision (the dataset, the feature set, the model choices, the ranked-triage reframing, the deployment path), and reviewed and tested each step myself — including catching several of the bugs described in [Problems faced](#problems-faced-and-how-they-were-solved) before they went further. All git commits in this repository were made by me.
 
