@@ -30,7 +30,7 @@ import pandas as pd
 import shap
 
 from core.inference import load_models, score_players
-from core.model import FEATURE_ORDER
+from core.features import FEATURE_ORDER
 
 MODELS_DIR = Path(__file__).resolve().parent.parent / "trained_models"
 

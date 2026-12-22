@@ -29,26 +29,12 @@ from sklearn.ensemble import IsolationForest, RandomForestClassifier
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import cross_val_predict, train_test_split
 
+from core.features import FEATURE_ORDER
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 SPLITS_DIR = DATA_DIR / "splits"
 MODELS_DIR = BASE_DIR / "trained_models"
-
-# FINAL feature set (Phase 1.3) — order matches scaler.pkl and every
-# saved split array. Do not reorder.
-FEATURE_ORDER = [
-    "peak_yaw_delta",
-    "peak_pitch_delta",
-    "mean_yaw_delta",
-    "snap_count",
-    "min_cv_yaw",
-    "min_cv_pitch",
-    "cv_yaw_std",
-    "cv_pitch_std",
-    "fire_on_target_rate",
-    "yaw_jerk",
-    "engagement_firing_rate",
-]
 
 # Non-feature columns in features_hybrid.csv (source-tracking, derived
 # real-time, and label columns) — excluded from the cleanlab detector's
@@ -84,10 +70,9 @@ def get_cleaned_train_test_data(force_recompute: bool = False):
         return np.load(cleaned_x_path), np.load(cleaned_y_path), X_test, y_test
 
     # Training-only dependency -- imported here, not at module level, so
-    # merely importing core.model (every backend startup does, for
-    # FEATURE_ORDER/Autoencoder) never requires cleanlab to be
-    # installed. Only this recompute path -- which production no
-    # longer calls, see core/explainer.py -- needs it (Phase 4.3b).
+    # importing core.model never requires cleanlab to be installed. Only
+    # this recompute path needs it (Phase 4.3b). The API does not import
+    # core.model at all: it uses core.features and core.ae_numpy.
     from cleanlab.filter import find_label_issues
 
     df = pd.read_csv(DATA_DIR / "features_hybrid.csv")
