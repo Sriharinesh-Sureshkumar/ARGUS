@@ -148,6 +148,9 @@ suspicion score for human review'").
   ReLU, Linear(8,11)).
 - `input_dim=11`, `hidden_dim=8`, `bottleneck_dim=5` (source:
   `backend/trained_models/autoencoder_config.json`).
+- Serving: the API evaluates the same weights in NumPy, without PyTorch
+  (source: `backend/core/ae_numpy.py`; agreement with the PyTorch model
+  is checked by `backend/tests/test_ae_numpy.py`).
 - Loss: `nn.MSELoss()` (source: `backend/notebooks/03_autoencoder.ipynb`).
 - Optimizer: `torch.optim.Adam`, learning rate `1e-3` (source:
   `backend/notebooks/03_autoencoder.ipynb`; confirmed as the tuned/final
@@ -346,16 +349,9 @@ evaluated on the ORIGINAL, untouched test set").
   `docs/PROJECT_LOG.md`, Phase 4.1.9).
 - **SQLite storage.** ARGUS stores all analysis/player/SHAP data in a
   single local SQLite file (`sqlite:///./argus.db`) (source:
-  `backend/db/session.py`). The app is explicitly documented as
-  "Runs locally; not deployed. There is no hosted instance." (source:
-  `README.md`, "Design decisions and limitations"), so there is no
-  recorded experience of running it on any hosting platform. As a
-  general property of file-based SQLite storage (not something this
-  repo has tested), a deployment on a host with an ephemeral/non-persistent
-  filesystem (common on some free hosting tiers) would lose all
-  history on every restart/redeploy — this is a forward-looking
-  caveat for anyone considering hosting ARGUS, not a documented
-  incident.
+  `backend/db/session.py`). On a free host with a temporary filesystem,
+  all history is lost on every restart, redeploy or sleep (source:
+  `docs/DEPLOYMENT.md`).
 
 ## 6. Ethical and misuse considerations
 
@@ -435,9 +431,8 @@ pipeline script").
   data point, 36.7s, and a 5,000-row data point, 3.36s, from Phase
   4.1.9, but no profiled breakdown explaining the apparent
   faster-than-linear-looking cost growth between them).
-- Any real-world deployment/hosting experience for ARGUS (the app is
-  documented as local-only; no hosting platform, uptime, or
-  persistence behavior has actually been observed in this repo).
+- Any uptime or load measurement of a hosted deployment. Hosting steps
+  and pre-deployment measurements are in `docs/DEPLOYMENT.md`.
 - A model/package version number for `umap-learn`'s actual resolved
   version at training time beyond the `>=0.5.12` pin in `README.md`'s
   tech-stack table (that pin is the only recorded value; no separate

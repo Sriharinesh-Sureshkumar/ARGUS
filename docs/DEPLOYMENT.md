@@ -1,28 +1,66 @@
 # Deploying ARGUS
 
-ARGUS is deployed as a live demo:
-
 - **Frontend (Vercel)**: https://argus-gamma-puce.vercel.app
-- **Backend (Google Cloud Run)**: https://argus-api-885858341360.us-central1.run.app
+- **Backend (Render, free web service)**: add the `onrender.com` URL here
+  once the service is created.
 
-This document is the exact, reproducible path used to get there, so
-it can be repeated (e.g. after a redeploy, a new GCP project, or a
-rotated billing account). Nothing in this repo deploys, pushes to, or
-logs into either service on its own — every command below is run by a
-human operator.
+Nothing in this repo creates accounts or services; a person does the
+steps below. CI only builds and tests the image.
 
-Two independent pieces: the backend API (Cloud Run, Docker) and the
-frontend static site (Vercel). Deploy the backend first — the
-frontend build needs its URL.
+## Backend: Render
 
-A note on Hugging Face: `deploy/hf-space/` was originally built for a
-Hugging Face Space (Docker SDK). Docker Spaces turned out to require a
-**paid** Hugging Face plan, so Hugging Face was **not used** for the
-live deployment. The staged folder (`scripts/build_space.py`) and the
-Dockerfile in `deploy/hf-space/` are reused as-is for the Cloud Run
-build below — the folder is not renamed and the script is unchanged.
+The image is `deploy/render/Dockerfile`, built from the repo root. It has
+no PyTorch: the API runs the autoencoder in NumPy.
 
-## Prerequisites
+1. Sign up at https://render.com and connect the GitHub repo. No card was
+   documented as required for free services; if Render asks, stop and
+   decide whether to continue.
+2. **New > Web Service**, pick this repo, then set:
+   - Language: **Docker**
+   - Branch: `build` (change to `main` after merging)
+   - Dockerfile Path: `./deploy/render/Dockerfile` (Root Directory empty)
+   - Instance type: **Free**
+   - Health Check Path: `/api/v1/health`
+   - Environment variable: `CORS_ORIGINS` =
+     `https://argus-gamma-puce.vercel.app` (no trailing slash, never `*`)
+3. Deploy, then check `https://<service>.onrender.com/api/v1/health`.
+
+## Frontend: Vercel
+
+1. Project Settings > Environment Variables: set `VITE_API_BASE_URL` to
+   `https://<service>.onrender.com/api/v1`.
+2. Redeploy. The value is baked in at build time.
+
+## Limits and measurements
+
+Render's free service: 512 MB RAM, 0.1 CPU, sleeps after 15 idle
+minutes, 750 instance hours a month, temporary filesystem
+(https://render.com/docs/free).
+
+Measured on 2026-12-22 by the CI `render-image` job
+(`scripts/render_gate.py`), a Docker container capped at 512 MB and
+0.1 CPU on a GitHub runner. These are not measurements of Render itself.
+
+| Step | Result |
+|---|---|
+| Startup until healthy | 240 s |
+| Upload, 8 players | 0.6 s |
+| Upload, 124 players | 1.2 s |
+| First player view (SHAP) | 25.4 s, then 12.2 s for two others |
+| Peak memory | 496 MB of 512 MB, not out-of-memory killed |
+
+- **Waking takes several minutes**: Render's spin-up plus the app's own
+  startup. The frontend shows a notice meanwhile.
+- **Little memory headroom.** Re-run the CI gate after any dependency or
+  model change.
+- **History is not persistent.** It is wiped on sleep and redeploy.
+
+## Previous deployment: Google Cloud Run
+
+Not serving since December 2026: the project's billing account was
+closed. These steps are kept for reference.
+
+### Prerequisites
 
 - A Google Cloud project with billing enabled (a billing account must
   be **linked** to the project before any build will succeed — see
@@ -32,7 +70,7 @@ build below — the folder is not renamed and the script is unchanged.
 - A Vercel account with this GitHub repo accessible to it.
 - `uv` (to run `scripts/build_space.py` locally before deploying).
 
-## 1. Backend: Google Cloud Run
+### Backend: Google Cloud Run
 
 1. Stage the files the container needs (nothing else — no
    `backend/data/`, no notebooks, no tests, no `argus.db`, no dev
@@ -110,7 +148,7 @@ build below — the folder is not renamed and the script is unchanged.
    The first request after the service has scaled to zero will be slow
    (cold start, ~15-30s) — this is expected, not a hang.
 
-## 2. Frontend: Vercel
+### Frontend: Vercel
 
 1. In Vercel: **Add New… → Project** → import this GitHub repo.
 2. **Root Directory**: set it to `frontend` (the repo root is not a
@@ -134,7 +172,7 @@ build below — the folder is not renamed and the script is unchanged.
 7. Confirm the Cloud Run service's `CORS_ORIGINS` (step 1.5) matches
    this Vercel URL exactly, then re-run the smoke test below.
 
-## Smoke test (passed 2026-10-13)
+### Smoke test (passed 2026-10-13)
 
 Opened the Vercel URL and walked the full flow end to end: upload a
 CSV, Results page renders, open a player's detail (SHAP explanation
@@ -142,7 +180,7 @@ loads), view the Clusters page, check History (the just-created
 analysis appears), delete it from History. All steps passed with no
 browser console CORS errors.
 
-## Troubleshooting
+### Troubleshooting
 
 - **Browser CORS error** (request fails, console shows a CORS
   message, no `access-control-allow-origin` header on the response):
@@ -165,7 +203,7 @@ browser console CORS errors.
   fix the value in Vercel's Environment Variables and **redeploy**
   (not just restart).
 
-## Cost and limits of this deployment shape
+### Cost and limits of this deployment shape
 
 - **Cloud Run scales to zero** (`--min-instances 0`): no cost while
   idle, but the first request after idle has a cold start of roughly

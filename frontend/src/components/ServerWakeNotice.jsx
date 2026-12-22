@@ -6,10 +6,10 @@ import { getHealth } from '../api/client.js'
 // /health on load and, if it does not answer quickly, say so until it does.
 const SHOW_AFTER_MS = 3000
 const RETRY_MS = 5000
-const GIVE_UP_AFTER_MS = 5 * 60 * 1000
+const GIVE_UP_AFTER_MS = 10 * 60 * 1000
 
 const MESSAGES = {
-  waking: 'Server is waking up, this can take a minute or more.',
+  waking: 'Server is waking up, this can take several minutes.',
   unreachable: 'The server is not responding. Please try again later.',
 }
 

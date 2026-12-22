@@ -3326,3 +3326,22 @@ existing history.*
 - Dataset described as CS:GO-era per-tick aim telemetry in README, model
   card and the hf-space README. Older entries in this log are unchanged.
 - After the edits: 24 tests passed; frontend lint and build succeeded.
+
+## 2026-12-22 — Review Phase 2: live demo moved to a free host
+
+- Cause of the Cloud Run outage, from its request log: "billing is
+  disabled for this project". The billing account is closed and under
+  Google's review. Decision: move the backend to Render's free tier.
+- The API now runs the autoencoder in NumPy (`core/ae_numpy.py`), so it
+  no longer imports PyTorch. Weights exported to
+  `trained_models_v2/runtime_export/`; `trained_models/` unchanged.
+- Parity with PyTorch: latent values and scores agree within 1e-6.
+  Reconstructed values differ by up to 5.2e-6 (float32 rounding; both
+  libraries are about equally far from a float64 reference), so that one
+  test tolerance is 1e-5.
+- 28 tests passed (24 existing, 4 new); frontend lint and build passed.
+- CI gate (512 MB, 0.1 CPU container): passed. Startup 240 s, uploads
+  0.6 s (8 rows) and 1.2 s (124 rows), SHAP 25.4 s then 12.2 s, peak
+  memory 496 MB.
+- Frontend: wake-up notice added; upload timeout raised to 10 minutes.
+- Not yet done: the Render service itself and the Vercel URL change.
