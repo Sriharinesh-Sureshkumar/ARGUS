@@ -3356,3 +3356,13 @@ existing history.*
   0.3 s. CORS header allows the Vercel origin.
 - Not yet done: timing a wake from sleep, pointing Vercel at the new
   URL, and an upload through the website.
+
+## 2026-12-23 — Review Phase 2 (done): website on the new backend
+
+- Vercel `VITE_API_BASE_URL` now points at Render; the deployed bundle
+  contains the Render URL and no Cloud Run URL.
+- Through the website: 8-player upload, results, one player's
+  explanation, Clusters and History all loaded; no console errors.
+- First request to a sleeping instance took 193 s.
+- The live site is still built from `main`, so it has no wake-up notice
+  and keeps the 120 s upload timeout until `build` is merged.

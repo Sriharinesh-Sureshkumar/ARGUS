@@ -51,12 +51,13 @@ Measured on 2026-12-22 by the CI `render-image` job
 ### On the live service
 
 Measured on 2026-12-23 from one machine against
-https://argus-1bql.onrender.com while the instance was already awake.
-Waking from sleep has not been timed on Render yet.
+https://argus-1bql.onrender.com. Request times are for an instance that
+was already awake; the wake from sleep was timed once.
 
 | Step | Result |
 |---|---|
-| Health | 200 in 0.8 s |
+| Wake from sleep (first health request) | 193 s |
+| Health, awake | 200 in 0.8 s |
 | Upload, 8 players | 0.7 s |
 | Upload, 124 players | 1.4 s |
 | First player view (SHAP) | 20.2 s, then 9.2 s for another player |
