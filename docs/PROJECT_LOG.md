@@ -3297,3 +3297,32 @@ existing history.*
   closest available proxy to GitHub's own Mermaid renderer, but isn't
   byte-identical to it); whether GitHub's specific Mermaid version has
   any further syntax restriction beyond what mermaid-cli enforces.
+
+## 2026-12-22 — Review Phase 0: initial checks (read-only)
+
+- `main` and `build` matched origin (0 ahead, 0 behind). All 44 commits by
+  the repo owner, no co-author trailers.
+- This Windows user had no `uv` or Node; installed uv 0.14.0 and Node
+  24.22.3. New virtualenv outside the repo (Python 3.11.18,
+  `uv sync --locked`); the existing `.venv` was left alone.
+- `pytest backend/tests`: 24 passed. `npm ci`, `npm run lint`,
+  `npm run build`: all succeeded.
+- Latest GitHub Actions runs on `main` and `build`: success.
+- Vercel frontend returned 200. Cloud Run `GET /api/v1/health` returned
+  500/503 on repeated tries: backend DOWN, cause not yet diagnosed.
+
+## 2026-12-22 — Review Phase 1: stale code and wording
+
+- `train_isolation_forest()` now uses `n_estimators=300, max_features=0.5`.
+  Checked with an in-memory fit (nothing written): `decision_function` on
+  the test split matched the deployed pickle exactly (max abs diff 0.0,
+  AUC 0.5941 both). No retraining, no artifact changes.
+- "IQR-derived scale" replaced with the real definition,
+  `(p99 - p1) / 4`, in `inference.py` and the model card. Recomputing on
+  `X_test` reproduced the stored medians and scales to within float32
+  precision.
+- `fire_on_target_rate` text corrected from "within 2°" to under 5° on
+  both yaw and pitch, matching the feature code in notebook 02.
+- Dataset described as CS:GO-era per-tick aim telemetry in README, model
+  card and the hf-space README. Older entries in this log are unchanged.
+- After the edits: 24 tests passed; frontend lint and build succeeded.

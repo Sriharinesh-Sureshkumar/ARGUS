@@ -10,8 +10,9 @@ Phase 3.1's hard-clip normalization (clip((raw-p1)/(p99-p1), 0, 1))
 saturated extreme scores to exactly 0.0/1.0, making true positives and
 false positives indistinguishable at the ceiling (3.1 found 2 of 3
 score-1.0 "flagged" players were actually legit). Phase 3.2 replaced
-it with a smooth sigmoid transform centered on the median with an
-IQR-derived scale, which asymptotically approaches 0/1 without fully
+it with a smooth sigmoid transform centered on the median, with
+scale = (p99 - p1) / 4 of the raw score distribution (median taken from
+the same set), which asymptotically approaches 0/1 without fully
 saturating (except where float64 precision itself rounds an extreme
 outlier's sigmoid to 1.0 — a numerical floor, not a design clip).
 """
@@ -61,9 +62,10 @@ def load_models():
 
 
 def _normalize(raw: np.ndarray, median: float, scale: float) -> np.ndarray:
-    """Smooth sigmoid normalization, centered on the median with an
-    IQR-derived scale. Approaches 0/1 asymptotically instead of
-    hard-clipping, preserving relative ranking among extreme outliers."""
+    """Smooth sigmoid normalization, centered on the median, with
+    scale = (p99 - p1) / 4 of the raw score distribution. Approaches 0/1
+    asymptotically instead of hard-clipping, preserving relative ranking
+    among extreme outliers."""
     return 1.0 / (1.0 + np.exp(-(raw - median) / scale))
 
 

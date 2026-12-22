@@ -131,12 +131,16 @@ def get_cleaned_train_test_data(force_recompute: bool = False):
 def train_isolation_forest():
     """Fit the production Isolation Forest: legit-only novelty fit on
     cleaned training data. Beat a mixed fit 0.5866 vs 0.5784 AUC-ROC in
-    Week 1 testing (uncleaned data); this reproduces that result on the
-    cleaned split and saves the model for production use."""
+    Week 1 testing (uncleaned data). Hyperparameters are the grid-search
+    winner from notebooks/04_hyperparameter_tuning.ipynb, so this
+    reproduces the deployed model. Running it overwrites
+    trained_models/isolation_forest.pkl."""
     X_train_cleaned, y_train_cleaned, X_test, y_test = get_cleaned_train_test_data()
     X_train_legit = X_train_cleaned[y_train_cleaned == 0]
 
-    model = IsolationForest(n_estimators=200, contamination="auto", random_state=42)
+    model = IsolationForest(
+        n_estimators=300, max_features=0.5, contamination="auto", random_state=42,
+    )
     model.fit(X_train_legit)
 
     MODELS_DIR.mkdir(parents=True, exist_ok=True)

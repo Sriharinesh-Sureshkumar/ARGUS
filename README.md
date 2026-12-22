@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Sriharinesh-Sureshkumar/ARGUS/actions/workflows/ci.yml/badge.svg)](https://github.com/Sriharinesh-Sureshkumar/ARGUS/actions/workflows/ci.yml)
 
-**A**nomaly **R**ecognition and **G**ame **B**ehaviour **U**nderstanding **S**ystem — upload a CSV of per-player CS2 behaviour features and get back a ranked, explainable suspicion triage list, not a verdict.
+**A**nomaly **R**ecognition and **G**ame **B**ehaviour **U**nderstanding **S**ystem — upload a CSV of per-player aim and firing features and get back a ranked, explainable suspicion triage list for human review, not a verdict.
 
 **Live demo: [argus-gamma-puce.vercel.app](https://argus-gamma-puce.vercel.app)**
 
@@ -33,7 +33,7 @@
 
 ## Overview
 
-ARGUS takes a CSV of per-player CS2 aim/firing-behaviour features and scores every player with a **suspicion score** between 0 and 1, then ranks them. Each player's rank can be opened for a **SHAP-based plain-language explanation** of why their score is what it is, and players are grouped into three behavioural **archetype clusters**, visualised on a 2-D UMAP map. Past uploads are kept in **History**, with delete.
+ARGUS takes a CSV of per-player aim/firing-behaviour features (the models were trained on CS:GO-era data) and scores every player with a **suspicion score** between 0 and 1, then ranks them. Each player's rank can be opened for a **SHAP-based plain-language explanation** of why their score is what it is, and players are grouped into three behavioural **archetype clusters**, visualised on a 2-D UMAP map. Past uploads are kept in **History**, with delete.
 
 **Who it's for**: someone reviewing a batch of players (an admin, an analyst) who wants a prioritised list of "who to look at first," with evidence attached to each entry — not an automated decision-maker.
 
@@ -42,7 +42,7 @@ ARGUS takes a CSV of per-player CS2 aim/firing-behaviour features and scores eve
 - **Not a verdict.** It produces a suspicion score and a rank for human review. Nothing in its output is proof that a player cheated.
 - **Not an automated-ban system.** There is no enforcement action anywhere in this codebase.
 - **Not a single-match analyser.** Scores are computed from aggregate features across a fixed window of 30 engagements per player, not one match or one engagement in isolation.
-- **Not a `.dem` parser.** ARGUS consumes a pre-computed feature CSV only; parsing raw CS2 demo files is unbuilt future work (see [Limitations and future work](#limitations-and-future-work)).
+- **Not a `.dem` parser.** ARGUS consumes a pre-computed feature CSV only; parsing raw demo files is unbuilt future work (see [Limitations and future work](#limitations-and-future-work)).
 
 This is a demo deployment. History resets whenever the backend restarts or scales to zero. The first request after the backend has been idle can take 15 to 30 seconds (cold start). The demo CSV rows (`sample_data/demo_players.csv`) are sampled directly from the model's own training data, so scores on them demonstrate the app working, not model performance — see [Results and honest evaluation](#results-and-honest-evaluation).
 
@@ -87,7 +87,7 @@ The browser talks to a FastAPI backend over HTTPS. The backend loads every model
 
 ```mermaid
 flowchart LR
-    A["Kaggle CS2 per-tick telemetry<br/>cheaters.npy, legit.npy"] --> B["Feature engineering<br/>11 hybrid features per player"]
+    A["Kaggle CS:GO-era per-tick aim telemetry<br/>cheaters.npy, legit.npy"] --> B["Feature engineering<br/>11 hybrid features per player"]
     B --> C["features_hybrid.csv<br/>12000 rows"]
     C --> D["Stratified train and test split<br/>80 percent and 20 percent"]
     D --> E["cleanlab label issue detection<br/>training rows only"]
@@ -97,7 +97,7 @@ flowchart LR
     F --> H["Legit-only novelty-fit subset"]
 ```
 
-The source data is a pre-processed Kaggle dataset of per-tick CS2 behaviour telemetry: `cheaters.npy` (2,000 players) and `legit.npy` (10,000 players), each with 30 engagements of up to 192 ticks. A second dataset, CS2CD (Hugging Face), was evaluated and rejected during scoping — see [Problems faced](#problems-faced-and-how-they-were-solved). Each player's 30 engagements are aggregated into 11 features (max/min for "peak"-style features, mean for the rest):
+The source data is a pre-processed Kaggle dataset of CS:GO-era per-tick aim telemetry: `cheaters.npy` (2,000 players) and `legit.npy` (10,000 players), each with 30 engagements of up to 192 ticks. A second dataset, CS2CD (Hugging Face), was evaluated and rejected during scoping — see [Problems faced](#problems-faced-and-how-they-were-solved). Each player's 30 engagements are aggregated into 11 features (max/min for "peak"-style features, mean for the rest):
 
 | Feature | Meaning |
 |---|---|
@@ -109,7 +109,7 @@ The source data is a pre-processed Kaggle dataset of per-tick CS2 behaviour tele
 | `min_cv_pitch` | Closest vertical approach to the target, degrees |
 | `cv_yaw_std` | Std. dev. of horizontal aim-to-target distance, degrees |
 | `cv_pitch_std` | Std. dev. of vertical aim-to-target distance, degrees |
-| `fire_on_target_rate` | Share of shots fired while aimed within 2° of the target |
+| `fire_on_target_rate` | Share of shots fired while aimed within 5° of the target on both yaw and pitch |
 | `yaw_jerk` | Average horizontal jerk (rate of change of aim speed), °/tick² |
 | `engagement_firing_rate` | Share of ticks during the engagement with a shot fired |
 
@@ -360,9 +360,9 @@ I built this project myself. I wrote the specifications for each phase, made eve
 
 **Future work, not implemented:**
 
-- **Raw `.dem` file parsing ("Path B")** — parsing raw CS2 demo files directly (e.g. with `awpy`/`demoparser2`) to engineer features from scratch, instead of relying on a pre-processed dataset. A legitimate, bounded extension; **not attempted** in this build, due to time/scope.
+- **Raw `.dem` file parsing ("Path B")** — parsing raw Counter-Strike demo files directly (e.g. with `awpy`/`demoparser2`) to engineer features from scratch, instead of relying on a pre-processed dataset. A legitimate, bounded extension; **not attempted** in this build, due to time/scope.
 - **A richer, larger labelled dataset (recommended direction)** — one that includes wallhack-relevant signals, movement/positioning data, and ideally per-engagement cheat-activity labels rather than per-player labels applied uniformly. This directly targets the diagnosed bottleneck (missing information), unlike further modelling iteration on the current dataset.
-- **Video-based computer vision (considered, not recommended)** — extracting aim/timing telemetry from gameplay video via OpenCV was considered and rejected: CS2 is a first-person 3D game, and reconstructing precise aim angles from 2D video frames is a much harder, largely unsolved problem — and unnecessary, since `.dem` files already provide this exact data as structured, ground-truth telemetry.
+- **Video-based computer vision (considered, not recommended)** — extracting aim/timing telemetry from gameplay video via OpenCV was considered and rejected: Counter-Strike is a first-person 3D game, and reconstructing precise aim angles from 2D video frames is a much harder, largely unsolved problem — and unnecessary, since `.dem` files already provide this exact data as structured, ground-truth telemetry.
 
 ## Project reference
 
@@ -460,6 +460,6 @@ The live demo is deployed on Google Cloud Run (backend) and Vercel (frontend). E
 
 ### Datasets and credits
 
-Training data: a pre-processed Kaggle dataset of per-tick CS2 behaviour telemetry (see the dataset's own page for licensing — not recorded in this repo).
+Training data: a pre-processed Kaggle dataset of CS:GO-era per-tick aim telemetry (see the dataset's own page for licensing — not recorded in this repo).
 
 A second dataset, **CS2CD** (Hugging Face), was evaluated and excluded during initial scoping — see [Problems faced](#problems-faced-and-how-they-were-solved). See the dataset's own page for licensing.

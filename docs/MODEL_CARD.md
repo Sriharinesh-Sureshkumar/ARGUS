@@ -10,7 +10,7 @@ in Section 8 rather than guessed.
 
 ARGUS's deployed detector is an **ensemble of an Isolation Forest and a
 PyTorch autoencoder**, both trained in an unsupervised, legit-only
-("novelty detection") fashion on 11 per-player CS2 aim/firing-behaviour
+("novelty detection") fashion on 11 per-player aim/firing-behaviour
 features (source: `docs/PROJECT_LOG.md`, Phase 2.1; `backend/core/model.py`).
 
 - **Isolation Forest** (`sklearn.ensemble.IsolationForest`): fit only on
@@ -58,15 +58,15 @@ suspicion score for human review'").
   (2000,30,192,5)"); it was not built or evaluated to score one match
   or one engagement in isolation.
 - **Raw `.dem` file parsing.** ARGUS consumes a pre-computed feature
-  CSV only ("Path A"); parsing raw CS2 demo files ("Path B") is
+  CSV only ("Path A"); parsing raw demo files ("Path B") is
   explicitly out of scope and listed only as possible future work
   (source: `docs/PROJECT_LOG.md`, "Future Work (V2 / V3 ideas)",
   "Alternative near-term extension").
 
 ## 2. Training data
 
-- **Source dataset**: "a pre-processed Kaggle dataset of per-tick CS2
-  behaviour telemetry" (source: `README.md`, "Datasets and credits").
+- **Source dataset**: "a pre-processed Kaggle dataset of CS:GO-era
+  per-tick aim telemetry" (source: `README.md`, "Datasets and credits").
   The dataset's specific name/URL and licence terms are not recorded in
   this repo (see Section 8).
 - **A second dataset, CS2CD (HuggingFace), was evaluated and
@@ -102,7 +102,7 @@ suspicion score for human review'").
   | `min_cv_pitch` | Closest vertical approach to the target, degrees |
   | `cv_yaw_std` | Std. dev. of horizontal aim-to-target distance, degrees |
   | `cv_pitch_std` | Std. dev. of vertical aim-to-target distance, degrees |
-  | `fire_on_target_rate` | Share of shots fired while aimed within 2° of the target |
+  | `fire_on_target_rate` | Share of shots fired while aimed within 5° of the target on both yaw and pitch |
   | `yaw_jerk` | Average horizontal jerk (rate of change of aim speed), °/tick² |
   | `engagement_firing_rate` | Share of ticks during the engagement with a shot fired |
 
@@ -166,16 +166,11 @@ suspicion score for human review'").
 
 **Isolation Forest** (source: `backend/core/model.py`,
 `train_isolation_forest()`; `docs/PROJECT_LOG.md`, Phase 2.2):
-- `train_isolation_forest()` in `backend/core/model.py` is hardcoded to
-  `n_estimators=200, contamination="auto", random_state=42` — but this
-  is a **stale training script**: the actually-deployed
-  `isolation_forest.pkl` was retrained during hyperparameter tuning
-  with `n_estimators=300, max_features=0.5` (the grid-search winner,
-  AUC-ROC 0.5941) and that version was never written back into
-  `model.py` (source: `docs/PROJECT_LOG.md`, Phase 2.2, "Overwrote
-  backend/trained_models/isolation_forest.pkl (n_estimators=300,
-  max_features=0.5)"). The committed `.pkl` file, not the script, is
-  what the backend actually loads and serves.
+- `n_estimators=300, max_features=0.5, contamination="auto",
+  random_state=42` (the grid-search winner, AUC-ROC 0.5941; source:
+  `docs/PROJECT_LOG.md`, Phase 2.2). `train_isolation_forest()` in
+  `backend/core/model.py` uses the same values. The backend loads the
+  committed `isolation_forest.pkl`, not the script's output.
 - Fit only on legit-labelled rows of the cleaned training split
   (novelty detection), unscaled features (source: `docs/PROJECT_LOG.md`,
   Phase 2.2).
@@ -183,7 +178,9 @@ suspicion score for human review'").
 **Ensemble** (source: `backend/trained_models/scoring_config.json`;
 `backend/core/inference.py`):
 - Each model's raw score is normalised with a sigmoid centered on a
-  fixed median with an IQR-derived scale:
+  fixed median with `scale = (p99 - p1) / 4` of that model's raw score
+  distribution (median and percentiles were computed on the 2,400-row
+  test split):
   `normalized = 1 / (1 + exp(-(raw - median) / scale))`.
   - IF: `median=-0.069349`, `scale=0.051194`.
   - AE: `median=0.109938`, `scale=0.466995`.
