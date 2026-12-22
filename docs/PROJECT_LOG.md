@@ -3345,3 +3345,14 @@ existing history.*
   memory 496 MB.
 - Frontend: wake-up notice added; upload timeout raised to 10 minutes.
 - Not yet done: the Render service itself and the Vercel URL change.
+
+## 2026-12-23 — Review Phase 2 (cont.): Render service live
+
+- Service created by the owner from `build` at `eeb58c6`; first deploy
+  succeeded. URL: https://argus-1bql.onrender.com
+- Live checks, instance awake: health 200 (0.8 s); 8-player upload
+  returned 8 players with scores in [0,1] (0.7 s); 124-player upload
+  1.4 s; SHAP 20.2 s and 9.2 s, cached 0.4 s; clusters and history
+  0.3 s. CORS header allows the Vercel origin.
+- Not yet done: timing a wake from sleep, pointing Vercel at the new
+  URL, and an upload through the website.

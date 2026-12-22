@@ -1,8 +1,7 @@
 # Deploying ARGUS
 
 - **Frontend (Vercel)**: https://argus-gamma-puce.vercel.app
-- **Backend (Render, free web service)**: add the `onrender.com` URL here
-  once the service is created.
+- **Backend (Render, free web service)**: https://argus-1bql.onrender.com
 
 Nothing in this repo creates accounts or services; a person does the
 steps below. CI only builds and tests the image.
@@ -48,6 +47,21 @@ Measured on 2026-12-22 by the CI `render-image` job
 | Upload, 124 players | 1.2 s |
 | First player view (SHAP) | 25.4 s, then 12.2 s for two others |
 | Peak memory | 496 MB of 512 MB, not out-of-memory killed |
+
+### On the live service
+
+Measured on 2026-12-23 from one machine against
+https://argus-1bql.onrender.com while the instance was already awake.
+Waking from sleep has not been timed on Render yet.
+
+| Step | Result |
+|---|---|
+| Health | 200 in 0.8 s |
+| Upload, 8 players | 0.7 s |
+| Upload, 124 players | 1.4 s |
+| First player view (SHAP) | 20.2 s, then 9.2 s for another player |
+| Same player again (cached) | 0.4 s |
+| Clusters, History | 0.3 s each |
 
 - **Waking takes several minutes**: Render's spin-up plus the app's own
   startup. The frontend shows a notice meanwhile.
