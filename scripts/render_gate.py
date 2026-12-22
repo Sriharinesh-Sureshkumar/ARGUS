@@ -17,6 +17,12 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 NAME = "argus-gate"
 BASE = "http://localhost:10000/api/v1"
 STARTUP_LIMIT_S = 900
+REPORT: list[str] = []
+
+
+def report(line: str) -> None:
+    print(line, flush=True)
+    REPORT.append(line.strip())
 
 
 def docker(*args: str) -> str:
@@ -28,7 +34,7 @@ def call(path: str, data: bytes | None = None, headers: dict | None = None):
     request = urllib.request.Request(BASE + path, data=data, headers=headers or {})
     with urllib.request.urlopen(request, timeout=600) as response:
         body = json.load(response)
-    print(f"  {path.split('?')[0]:32s} {time.perf_counter() - started:7.1f} s", flush=True)
+    report(f"  {path.split('?')[0]:32s} {time.perf_counter() - started:7.1f} s")
     return body
 
 
@@ -44,7 +50,7 @@ def upload(csv_path: Path):
 def memory_report() -> None:
     peak = int(docker("exec", NAME, "cat", "/sys/fs/cgroup/memory.peak"))
     stat = dict(line.split() for line in docker("exec", NAME, "cat", "/sys/fs/cgroup/memory.stat").splitlines())
-    print(f"  memory: peak {peak / 2**20:.0f} MB, process memory now {int(stat['anon']) / 2**20:.0f} MB, limit 512 MB")
+    report(f"  memory: peak {peak / 2**20:.0f} MB, process memory now {int(stat['anon']) / 2**20:.0f} MB, limit 512 MB")
 
 
 def wait_for_health() -> float:
@@ -63,7 +69,7 @@ def wait_for_health() -> float:
 
 
 def run_checks() -> None:
-    print(f"  startup until healthy {wait_for_health():.1f} s")
+    report(f"  startup until healthy {wait_for_health():.1f} s")
     memory_report()
 
     analysis = upload(REPO_ROOT / "backend" / "tests" / "fixtures" / "test_8_players.csv")
@@ -88,10 +94,16 @@ def main() -> None:
            "-p", "10000:10000", image)
     try:
         run_checks()
+        report("RESULT: passed")
+    except BaseException as error:
+        report(f"RESULT: failed: {type(error).__name__}: {error}")
+        raise
     finally:
-        print("  out-of-memory killed:", docker("inspect", "-f", "{{.State.OOMKilled}}", NAME))
+        report("out-of-memory killed: " + docker("inspect", "-f", "{{.State.OOMKilled}}", NAME))
         logs = subprocess.run(["docker", "logs", "--tail", "40", NAME], capture_output=True, text=True)
         print(logs.stdout + logs.stderr)
+        # A run annotation is readable without signing in; the job log is not.
+        print("::notice title=Render gate::" + "%0A".join(REPORT), flush=True)
 
 
 if __name__ == "__main__":
