@@ -273,6 +273,43 @@ One `Analysis` (one CSV upload) has many `Player` rows (one per uploaded player)
 
 Full detail, every number cited to its source file, is in [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md). Summary:
 
+### Validation-tuned, test evaluated once
+
+The sigmoid constants, ensemble weight (IF 0.6) and threshold were chosen on
+a validation split carved from the training rows, then the test set was
+scored once. **The live app still runs the previous configuration.**
+
+| Model | AUC-ROC (95% CI) | AUC-PR |
+|---|---|---|
+| Isolation Forest | 0.5841 (0.5543–0.6137) | 0.2097 |
+| Autoencoder (seed 7) | 0.5554 (0.5252–0.5857) | 0.1971 |
+| **Ensemble** | **0.5869 (0.5571–0.6158)** | **0.2122** |
+| Random Forest (supervised) | 0.6243 (0.5929–0.6531) | 0.2675 |
+| Logistic Regression (supervised) | 0.6333 (0.6017–0.6637) | 0.2736 |
+| LightGBM (supervised) | 0.6288 (0.5982–0.6575) | 0.2735 |
+
+- The ensemble is **not distinguishable from Isolation Forest alone**
+  (difference +0.0028, CI −0.0078 to +0.0128). It is better than the
+  autoencoder alone (+0.0315, CI +0.0065 to +0.0569).
+- All three supervised models are distinguishably better than the ensemble
+  (by 0.037 to 0.046).
+- Against the previous ensemble on the same rows the new one is lower by
+  0.0166 (CI 0.0054 to 0.0284). That mixes less training data, label
+  cleaning that no longer sees test labels, and constants no longer tuned on
+  test; the three were not separated.
+- At the best-F1 threshold (0.41) the ensemble flags 1,928 of 2,400 players
+  with precision 0.1821 (CI 0.1757–0.1881) against a cheater share of
+  0.1667, so that threshold is not useful. At 0.5: precision 0.2017
+  (0.1883–0.2157), recall 0.6350 (0.5875–0.6800).
+- Intervals are 2,000 stratified bootstrap resamples of the test set; they
+  do not include variation from retraining.
+- The test set is not fresh: features and hyperparameters were chosen
+  against it in earlier notebooks.
+
+Notebooks `09`–`11` in `backend/notebooks/` produce these numbers.
+
+### Previous (test-tuned), deployed
+
 - **Deployed ensemble AUC-ROC: 0.6033** (later re-measured at 0.6035 after a monotonic normalisation fix — the actually-running production code's number, a noise-level difference from 0.6033).
 - **Supervised reference ceiling: AUC 0.6745** (a Random Forest trained on the same cleaned features — diagnostic only, never deployed; shown to illustrate what a label-aware model could reach on the same data).
 - **Individual deployed models**: Isolation Forest alone 0.5941, autoencoder alone 0.5786 (same test set, percentile-normalised).

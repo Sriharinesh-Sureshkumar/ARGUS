@@ -1,0 +1,89 @@
+{
+  "table": {
+    "Isolation Forest": {
+      "auc_roc": 0.584139375,
+      "ci95": [
+        0.5543271875,
+        0.613746375
+      ],
+      "auc_pr": 0.20970501544418552
+    },
+    "Autoencoder": {
+      "auc_roc": 0.555390625,
+      "ci95": [
+        0.5252443437500001,
+        0.5857304531249999
+      ],
+      "auc_pr": 0.19710570411514122
+    },
+    "Ensemble": {
+      "auc_roc": 0.586894375,
+      "ci95": [
+        0.557115453125,
+        0.615783296875
+      ],
+      "auc_pr": 0.21218746275950595
+    },
+    "Random Forest": {
+      "auc_roc": 0.6243212499999999,
+      "ci95": [
+        0.5928799062500001,
+        0.65312934375
+      ],
+      "auc_pr": 0.26754704572517873
+    },
+    "Logistic Regression": {
+      "auc_roc": 0.6332806249999999,
+      "ci95": [
+        0.60167859375,
+        0.66367490625
+      ],
+      "auc_pr": 0.2736146826580245
+    },
+    "LightGBM": {
+      "auc_roc": 0.6287762499999999,
+      "ci95": [
+        0.59822625,
+        0.657537890625
+      ],
+      "auc_pr": 0.2734715316818557
+    }
+  },
+  "ensemble_differences": {
+    "Random Forest": {
+      "ensemble_minus_it": -0.03742687499999997,
+      "ci95": [
+        -0.07218892187500005,
+        -0.0025207031250001214
+      ],
+      "distinguishable": true
+    },
+    "Logistic Regression": {
+      "ensemble_minus_it": -0.04638624999999996,
+      "ci95": [
+        -0.08599515625000015,
+        -0.005971531250000116
+      ],
+      "distinguishable": true
+    },
+    "LightGBM": {
+      "ensemble_minus_it": -0.04188187499999996,
+      "ci95": [
+        -0.07803095312499991,
+        -0.007583296875000003
+      ],
+      "distinguishable": true
+    }
+  },
+  "logistic_regression": {
+    "C": 0.1,
+    "validation_auc_roc": 0.6007617187500001
+  },
+  "lightgbm": {
+    "num_leaves": 7,
+    "learning_rate": 0.02,
+    "n_estimators": 300,
+    "min_child_samples": 100,
+    "validation_auc_roc": 0.62463671875
+  }
+}

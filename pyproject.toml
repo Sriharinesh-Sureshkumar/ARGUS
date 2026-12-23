@@ -28,6 +28,7 @@ dependencies = [
 [project.optional-dependencies]
 train = [
     "cleanlab>=2.9.0",
+    "lightgbm>=4.7.0",
 ]
 
 [[tool.uv.index]]

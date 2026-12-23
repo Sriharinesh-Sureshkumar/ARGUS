@@ -230,6 +230,49 @@ and 4.3b):
 
 ## 4. Evaluation
 
+### 4.1 Validation-tuned, test evaluated once (not deployed)
+
+Source: `backend/notebooks/09_validation_split.ipynb`,
+`10_confidence_intervals.ipynb`, `11_supervised_baselines.ipynb`; results in
+`backend/trained_models_v2/`.
+
+The 9,600 training rows were split 80/20 (stratified, seed 42) into 7,680
+fitting rows and 1,920 validation rows. `cleanlab` was run on the fitting
+rows only (871 removed), and the unsupervised models were fitted on the
+6,065 legit rows that remained. Constants, weight (IF 0.6, was 0.3) and
+threshold were chosen on validation.
+
+| Model | AUC-ROC (95% CI) | AUC-PR |
+|---|---|---|
+| Isolation Forest | 0.5841 (0.5543–0.6137) | 0.2097 |
+| Autoencoder (seed 7) | 0.5554 (0.5252–0.5857) | 0.1971 |
+| **Ensemble** | **0.5869 (0.5571–0.6158)** | **0.2122** |
+| Random Forest (supervised) | 0.6243 (0.5929–0.6531) | 0.2675 |
+| Logistic Regression (supervised) | 0.6333 (0.6017–0.6637) | 0.2736 |
+| LightGBM (supervised) | 0.6288 (0.5982–0.6575) | 0.2735 |
+
+- The ensemble is **not distinguishable from Isolation Forest alone**
+  (difference +0.0028, CI −0.0078 to +0.0128). It is better than the
+  autoencoder alone (+0.0315, CI +0.0065 to +0.0569).
+- All three supervised models are distinguishably better than the ensemble
+  (by 0.037 to 0.046).
+- Against the previous ensemble on the same rows the new one is lower by
+  0.0166 (CI 0.0054 to 0.0284). That mixes less training data, label
+  cleaning that no longer sees test labels, and constants no longer tuned on
+  test; the three were not separated.
+- At the best-F1 threshold (0.41) the ensemble flags 1,928 of 2,400 players
+  with precision 0.1821 (CI 0.1757–0.1881) against a cheater share of
+  0.1667, so that threshold is not useful. At 0.5: precision 0.2017
+  (0.1883–0.2157), recall 0.6350 (0.5875–0.6800).
+- Intervals are 2,000 stratified bootstrap resamples of the test set; they
+  do not include variation from retraining.
+- The autoencoder depends on its seed: test AUC-ROC 0.5554 to 0.5877 over
+  five seeds (mean 0.5736). Seed 7 was fixed in advance and was the weakest.
+- The test set is not fresh: the features, Isolation Forest settings,
+  autoencoder shape and seed were chosen against it in earlier notebooks.
+
+### 4.2 Previous (test-tuned), deployed
+
 All AUC-ROC numbers below are measured on the **same untouched,
 stratified 2,400-row test split** (20% of the 12,000-row hybrid
 feature table, `random_state=42`), which was never cleaned or
