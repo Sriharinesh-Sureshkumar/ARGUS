@@ -3376,3 +3376,56 @@ existing history.*
   live site with headless Chrome and the sample CSV.
 - Added `docs/DEMO_SCRIPT.md` and a README Demo section. A narrated video
   has not been recorded.
+
+## 2026-12-23 — Review Phase 4: validation split (analysis only)
+
+New notebook `backend/notebooks/09_validation_split.ipynb`; artifacts in
+`backend/trained_models_v2/`. `trained_models/` and `data/` unchanged
+(hashes compared before and after). Production scoring is unchanged.
+
+- Original split, scaler and cleanlab result (1,068 removed) reproduced.
+  Retraining the seed-7 autoencoder matched the deployed weights only
+  approximately (max weight difference 0.0034).
+- 9,600 train split into 7,680 train_fit / 1,920 validation. cleanlab on
+  train_fit only removed 871; models fitted on 6,065 legit rows.
+- Chosen on validation: IF weight 0.6 (was 0.3), best-F1 threshold 0.41
+  (was 0.5).
+- Test, scored once (previous -> validation-tuned), AUC-ROC: IF 0.5941 ->
+  0.5841, AE 0.5786 -> 0.5554, ensemble 0.6035 -> 0.5869. Ensemble AUC-PR
+  0.2358 -> 0.2122. At 0.5: precision 0.2090 -> 0.2017, recall 0.6475 ->
+  0.6350.
+- The drop mixes three changes (less training data, cleanlab no longer
+  seeing test labels, constants not tuned on test); they were not
+  separated.
+- Seed 7 was the weakest of five seeds (AE test AUC 0.5554; 5-seed mean
+  0.5736). It was fixed beforehand and not changed.
+- The test set is not fresh: features and hyperparameters were chosen
+  against it in earlier notebooks.
+
+## 2026-12-23 — Review Phase 5: bootstrap confidence intervals (analysis only)
+
+New notebook `backend/notebooks/10_confidence_intervals.ipynb`; 2,000
+stratified resamples of the test set, seed 42, paired differences.
+
+- AUC-ROC (95% CI): IF 0.5841 [0.5543, 0.6137], AE 0.5554
+  [0.5252, 0.5857], ensemble 0.5869 [0.5571, 0.6158], supervised RF
+  0.6243 [0.5929, 0.6531].
+- Ensemble minus IF +0.0028 [-0.0078, +0.0128]: not distinguishable.
+  Ensemble minus AE +0.0315 [+0.0065, +0.0569]: distinguishable.
+  Ensemble minus RF -0.0374 [-0.0722, -0.0025]: distinguishably worse.
+- Ensemble at 0.41: precision 0.1821 [0.1757, 0.1881], recall 0.8775
+  [0.8450, 0.9075]; the test cheater share is 0.1667.
+- RF here is fitted on cleaned train_fit, so it is below the 0.6745
+  measured earlier on the full uncleaned training set.
+- Intervals cover test-sample variation only, not retraining.
+
+## 2026-12-23 — Review Phase 6: supervised baselines and docs
+
+- `lightgbm` added to the `train` extra. New notebook
+  `backend/notebooks/11_supervised_baselines.ipynb`.
+- Test AUC-ROC (95% CI): Random Forest 0.6243 [0.5929, 0.6531], Logistic
+  Regression 0.6333 [0.6017, 0.6637] (C=0.1), LightGBM 0.6288
+  [0.5982, 0.6575]; ensemble 0.5869. Each supervised model is
+  distinguishably better than the ensemble.
+- README and MODEL_CARD now show the validation-tuned results beside the
+  previous (test-tuned) ones. Production artifacts not swapped.

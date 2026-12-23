@@ -1,0 +1,18 @@
+{
+  "if_score_p1": -0.1240061261520231,
+  "if_score_p99": 0.08432240016665883,
+  "ae_score_p1": 0.014618255449458956,
+  "ae_score_p99": 0.8414286834001531,
+  "if_score_median": -0.07271824629898083,
+  "if_score_scale": 0.05208213157967048,
+  "ae_score_median": 0.12038327008485794,
+  "ae_score_scale": 0.20670260698767354,
+  "ensemble_weight_if": 0.6,
+  "flag_threshold": 0.41,
+  "flag_threshold_precision": 0.18496732026143792,
+  "flag_threshold_recall": 0.884375,
+  "flag_threshold_f1": 0.30594594594594593,
+  "flag_threshold_high_precision_alt": 0.92,
+  "tuned_on": "validation",
+  "ae_seed": 7
+}
