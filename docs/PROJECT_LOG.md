@@ -3453,3 +3453,27 @@ stratified resamples of the test set, seed 42, paired differences.
 - Split indices are those of notebook 09. Channel mean/std are fitted on
   `train_fit` only (`trained_models_seq/channel_stats.json`).
 - Peak private memory 0.75 GB. The cleaned cache is not committed.
+
+## 2026-12-24 — Sequence models Phase 2: training and data checks
+
+- `backend/core/seq_models.py`, `scripts/train_sequence_models.py`,
+  `backend/notebooks/13_sequence_models.ipynb`, 6 tests (39 in total pass).
+  22 configs x 5 seeds (A 6, B 8, C 8). No test player was scored.
+- Validation AUC, mean ± std over seeds 0-4 (seed 7): A conv autoencoder,
+  mean of all 30 errors, 0.5506 ± 0.0036 (0.5486); B attention CNN
+  0.8325 ± 0.0074 (0.8081); C attention GRU 0.8151 ± 0.0091 (0.8046).
+  Isolation Forest + A at IF weight 0.4: 0.5773 ± 0.0022. On the same set
+  Isolation Forest is 0.5668 and LightGBM 0.6246.
+- These are optimistic: validation picked the epoch (B, C), k (A) and config.
+- B and C did better on the uncleaned `train_fit` in every pairing.
+- C reads 4 ticks per step to fit in 4 GB. All A runs and some C runs used
+  all 40 epochs, so they may be slightly undertrained.
+- Data problem 1: 40,404 engagements are listed under more than one player
+  (450 under both a cheater and a legit player). 439 of 1,920 validation and
+  548 of 2,400 test players share an engagement with `train_fit`. Without
+  those validation players B is 0.8186; retrained with related rows kept
+  apart it is 0.8141 ± 0.0173 over 5 folds.
+- Data problem 2: cheaters' shots are more often one tick off the usual
+  3-tick rhythm. That share alone, with no aim data, has validation AUC
+  0.7225. The cause (server, lag, weapon or cheat) is unknown. B retrained
+  on aim only is 0.7814 ± 0.0091, on firing only 0.7355 ± 0.0083.
