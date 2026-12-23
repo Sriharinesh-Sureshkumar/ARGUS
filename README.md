@@ -9,6 +9,7 @@
 ## Table of contents
 
 - [Overview](#overview)
+- [Demo](#demo)
 - [Screenshots](#screenshots)
 - [How it works](#how-it-works)
   - [3.1 System architecture](#31-system-architecture)
@@ -45,6 +46,15 @@ ARGUS takes a CSV of per-player aim/firing-behaviour features (the models were t
 - **Not a `.dem` parser.** ARGUS consumes a pre-computed feature CSV only; parsing raw demo files is unbuilt future work (see [Limitations and future work](#limitations-and-future-work)).
 
 This is a demo deployment. History resets whenever the backend restarts or goes to sleep. The free backend host sleeps after 15 idle minutes, and waking it can take several minutes; the site shows a notice while it does. The demo CSV rows (`sample_data/demo_players.csv`) are sampled directly from the model's own training data, so scores on them demonstrate the app working, not model performance — see [Results and honest evaluation](#results-and-honest-evaluation).
+
+## Demo
+
+![ARGUS demo: upload a CSV, ranked results, one player's explanation, clusters and history](docs/media/demo.gif)
+
+Captured from the live site, [argus-gamma-puce.vercel.app](https://argus-gamma-puce.vercel.app),
+with `sample_data/demo_players.csv`. The backend runs on a free instance that
+sleeps when idle, so the first visit can wait a little over 3 minutes.
+Recording plan for a narrated video: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
 ## Screenshots
 

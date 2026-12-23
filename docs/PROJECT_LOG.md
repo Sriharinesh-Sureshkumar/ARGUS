@@ -3366,3 +3366,13 @@ existing history.*
 - First request to a sleeping instance took 193 s.
 - The live site is still built from `main`, so it has no wake-up notice
   and keeps the 120 s upload timeout until `build` is merged.
+
+## 2026-12-23 — Review Phase 3: demo GIF, screenshots and script
+
+- `main` now includes the Render work (merge `60208ea`); CI passed and the
+  live site shows the wake-up notice.
+- Added `docs/media/demo.gif` (9 frames, 32.7 s) and refreshed the upload,
+  results, player, clusters and history screenshots, captured from the
+  live site with headless Chrome and the sample CSV.
+- Added `docs/DEMO_SCRIPT.md` and a README Demo section. A narrated video
+  has not been recorded.
