@@ -1,0 +1,19 @@
+# ARGUS backend on Render: runtime dependencies only, pinned to the
+# versions in uv.lock. No PyTorch: the autoencoder is served in NumPy
+# (backend/core/ae_numpy.py). No notebook or training tooling.
+fastapi==0.141.1
+joblib==1.5.3
+llvmlite==0.49.0
+numba==0.67.0
+numpy==2.4.6
+pandas==3.0.3
+pydantic==2.13.5
+pynndescent==0.6.0
+python-multipart==0.0.32
+scikit-learn==1.9.0
+scipy==1.17.1
+shap==0.51.0
+sqlalchemy==2.0.54
+starlette==1.7.0
+umap-learn==0.5.12
+uvicorn[standard]==0.53.0

@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Sriharinesh-Sureshkumar/ARGUS/actions/workflows/ci.yml/badge.svg)](https://github.com/Sriharinesh-Sureshkumar/ARGUS/actions/workflows/ci.yml)
 
-**A**nomaly **R**ecognition and **G**ame **B**ehaviour **U**nderstanding **S**ystem — upload a CSV of per-player CS2 behaviour features and get back a ranked, explainable suspicion triage list, not a verdict.
+**A**nomaly **R**ecognition and **G**ame **B**ehaviour **U**nderstanding **S**ystem — upload a CSV of per-player aim and firing features and get back a ranked, explainable suspicion triage list for human review, not a verdict.
 
 **Live demo: [argus-gamma-puce.vercel.app](https://argus-gamma-puce.vercel.app)**
 
@@ -33,7 +33,7 @@
 
 ## Overview
 
-ARGUS takes a CSV of per-player CS2 aim/firing-behaviour features and scores every player with a **suspicion score** between 0 and 1, then ranks them. Each player's rank can be opened for a **SHAP-based plain-language explanation** of why their score is what it is, and players are grouped into three behavioural **archetype clusters**, visualised on a 2-D UMAP map. Past uploads are kept in **History**, with delete.
+ARGUS takes a CSV of per-player aim/firing-behaviour features (the models were trained on CS:GO-era data) and scores every player with a **suspicion score** between 0 and 1, then ranks them. Each player's rank can be opened for a **SHAP-based plain-language explanation** of why their score is what it is, and players are grouped into three behavioural **archetype clusters**, visualised on a 2-D UMAP map. Past uploads are kept in **History**, with delete.
 
 **Who it's for**: someone reviewing a batch of players (an admin, an analyst) who wants a prioritised list of "who to look at first," with evidence attached to each entry — not an automated decision-maker.
 
@@ -42,9 +42,9 @@ ARGUS takes a CSV of per-player CS2 aim/firing-behaviour features and scores eve
 - **Not a verdict.** It produces a suspicion score and a rank for human review. Nothing in its output is proof that a player cheated.
 - **Not an automated-ban system.** There is no enforcement action anywhere in this codebase.
 - **Not a single-match analyser.** Scores are computed from aggregate features across a fixed window of 30 engagements per player, not one match or one engagement in isolation.
-- **Not a `.dem` parser.** ARGUS consumes a pre-computed feature CSV only; parsing raw CS2 demo files is unbuilt future work (see [Limitations and future work](#limitations-and-future-work)).
+- **Not a `.dem` parser.** ARGUS consumes a pre-computed feature CSV only; parsing raw demo files is unbuilt future work (see [Limitations and future work](#limitations-and-future-work)).
 
-This is a demo deployment. History resets whenever the backend restarts or scales to zero. The first request after the backend has been idle can take 15 to 30 seconds (cold start). The demo CSV rows (`sample_data/demo_players.csv`) are sampled directly from the model's own training data, so scores on them demonstrate the app working, not model performance — see [Results and honest evaluation](#results-and-honest-evaluation).
+This is a demo deployment. History resets whenever the backend restarts or goes to sleep. The free backend host sleeps after 15 idle minutes, and waking it can take several minutes; the site shows a notice while it does. The demo CSV rows (`sample_data/demo_players.csv`) are sampled directly from the model's own training data, so scores on them demonstrate the app working, not model performance — see [Results and honest evaluation](#results-and-honest-evaluation).
 
 ## Screenshots
 
@@ -64,7 +64,7 @@ flowchart LR
     subgraph Client["Browser"]
         FE["React + Vite frontend<br/>hosted on Vercel"]
     end
-    subgraph Server["FastAPI backend, Google Cloud Run"]
+    subgraph Server["FastAPI backend, Render free web service"]
         API["API routes<br/>analyze, player, history, clusters, health"]
         IF["Isolation Forest"]
         AE["Autoencoder"]
@@ -81,13 +81,13 @@ flowchart LR
     API --> DB
 ```
 
-The browser talks to a FastAPI backend over HTTPS. The backend loads every model artifact once at startup, scores and clusters uploaded players in-process, computes SHAP explanations lazily (only when a player's detail page is first opened, then caches the result), and stores everything in a single SQLite file inside its own container. The frontend is a static site; the backend is a container, currently Google Cloud Run (see [Deployment](#deployment)).
+The browser talks to a FastAPI backend over HTTPS. The backend loads every model artifact once at startup, scores and clusters uploaded players in-process, computes SHAP explanations lazily (only when a player's detail page is first opened, then caches the result), and stores everything in a single SQLite file inside its own container. The frontend is a static site; the backend is a container, built for Render's free web service (see [Deployment](#deployment)).
 
 ### 3.2 Data and feature pipeline
 
 ```mermaid
 flowchart LR
-    A["Kaggle CS2 per-tick telemetry<br/>cheaters.npy, legit.npy"] --> B["Feature engineering<br/>11 hybrid features per player"]
+    A["Kaggle CS:GO-era per-tick aim telemetry<br/>cheaters.npy, legit.npy"] --> B["Feature engineering<br/>11 hybrid features per player"]
     B --> C["features_hybrid.csv<br/>12000 rows"]
     C --> D["Stratified train and test split<br/>80 percent and 20 percent"]
     D --> E["cleanlab label issue detection<br/>training rows only"]
@@ -97,7 +97,7 @@ flowchart LR
     F --> H["Legit-only novelty-fit subset"]
 ```
 
-The source data is a pre-processed Kaggle dataset of per-tick CS2 behaviour telemetry: `cheaters.npy` (2,000 players) and `legit.npy` (10,000 players), each with 30 engagements of up to 192 ticks. A second dataset, CS2CD (Hugging Face), was evaluated and rejected during scoping — see [Problems faced](#problems-faced-and-how-they-were-solved). Each player's 30 engagements are aggregated into 11 features (max/min for "peak"-style features, mean for the rest):
+The source data is a pre-processed Kaggle dataset of CS:GO-era per-tick aim telemetry: `cheaters.npy` (2,000 players) and `legit.npy` (10,000 players), each with 30 engagements of up to 192 ticks. A second dataset, CS2CD (Hugging Face), was evaluated and rejected during scoping — see [Problems faced](#problems-faced-and-how-they-were-solved). Each player's 30 engagements are aggregated into 11 features (max/min for "peak"-style features, mean for the rest):
 
 | Feature | Meaning |
 |---|---|
@@ -109,7 +109,7 @@ The source data is a pre-processed Kaggle dataset of per-tick CS2 behaviour tele
 | `min_cv_pitch` | Closest vertical approach to the target, degrees |
 | `cv_yaw_std` | Std. dev. of horizontal aim-to-target distance, degrees |
 | `cv_pitch_std` | Std. dev. of vertical aim-to-target distance, degrees |
-| `fire_on_target_rate` | Share of shots fired while aimed within 2° of the target |
+| `fire_on_target_rate` | Share of shots fired while aimed within 5° of the target on both yaw and pitch |
 | `yaw_jerk` | Average horizontal jerk (rate of change of aim speed), °/tick² |
 | `engagement_firing_rate` | Share of ticks during the engagement with a shot fired |
 
@@ -213,7 +213,7 @@ One `Analysis` (one CSV upload) has many `Player` rows (one per uploaded player)
 | Tool | Used for | Why this (not an alternative) | Version |
 |---|---|---|---|
 | Python + uv | Backend language and dependency/environment management | `uv` is the project's package manager throughout (`uv.lock`, `uv sync`); no comparison against pip/Poetry is recorded | Python ≥3.11; uv 0.11.20 observed in use |
-| PyTorch | Autoencoder implementation and training | Project's deep-learning framework; no alternative (e.g. TensorFlow) comparison recorded | torch ≥2.12.0 (2.14.1+cpu in the deployment container) |
+| PyTorch | Autoencoder implementation and training | Project's deep-learning framework; no alternative (e.g. TensorFlow) comparison recorded | torch ≥2.12.0, used for training and tests; the API runs the autoencoder in NumPy |
 | scikit-learn | Isolation Forest, StandardScaler, K-Means, and the Random Forest diagnostic reference model | No alternative-toolkit comparison recorded; used for every classical ML component | 1.9.0 (pinned exactly in the deployment container to match the committed model pickles) |
 | cleanlab | Detects likely-mislabelled training rows via cross-validated prediction confidence | Chosen specifically to test whether label noise explained the unsupervised AUC ceiling — found a measured +0.017 AUC impact, not the primary cause. Training-only; moved to an optional dependency, not installed at runtime | ≥2.9.0 |
 | SHAP | Per-player explanation of `ensemble_score` in terms of the 11 input features | Needed a plain-language, per-feature explanation for human review; cross-checked against a TreeExplainer surrogate for trustworthiness | ≥0.51.0 |
@@ -225,8 +225,8 @@ One `Analysis` (one CSV upload) has many `Player` rows (one per uploaded player)
 | axios | HTTP client for `POST /analyze` | Exposes real per-request upload-progress events (`onUploadProgress`); the plain `fetch()` used elsewhere has no equivalent for a request body | ^1.20.0 |
 | pytest + httpx | Backend test runner | Standard Python testing framework; `httpx` added alongside it because FastAPI's `TestClient` requires it | pytest ≥9.1.1, httpx ≥0.28.1 |
 | GitHub Actions | CI: backend pytest, frontend lint and build, on every push/PR to `main`/`build` | No alternative CI provider comparison recorded | `.github/workflows/ci.yml` |
-| Docker | Container format for the backend | Required by Hugging Face Spaces' Docker SDK option, the original deployment target; the same Dockerfile and staged build were reused unchanged once Cloud Run replaced it | `python:3.11-slim` base |
-| Google Cloud Run | Hosts the live backend | Hugging Face Docker Spaces turned out to require a paid plan; Cloud Run was used instead, reusing the same staged Docker build unchanged | service `argus-api`, `us-central1` |
+| Docker | Container format for the backend | Required by Hugging Face Spaces' Docker SDK option, the original deployment target; Cloud Run reused that build; the Render image (`deploy/render/`) drops PyTorch to fit 512 MB | `python:3.11-slim` base |
+| Render | Hosts the backend | Free web service (512 MB, 0.1 CPU). Replaces Google Cloud Run, which stopped serving when the project's billing account was closed | free plan |
 | Vercel | Hosts the live frontend static site | No alternative-host comparison recorded; used for static hosting with build-time env vars and SPA rewrite support | — |
 
 ## Key design decisions
@@ -360,9 +360,9 @@ I built this project myself. I wrote the specifications for each phase, made eve
 
 **Future work, not implemented:**
 
-- **Raw `.dem` file parsing ("Path B")** — parsing raw CS2 demo files directly (e.g. with `awpy`/`demoparser2`) to engineer features from scratch, instead of relying on a pre-processed dataset. A legitimate, bounded extension; **not attempted** in this build, due to time/scope.
+- **Raw `.dem` file parsing ("Path B")** — parsing raw Counter-Strike demo files directly (e.g. with `awpy`/`demoparser2`) to engineer features from scratch, instead of relying on a pre-processed dataset. A legitimate, bounded extension; **not attempted** in this build, due to time/scope.
 - **A richer, larger labelled dataset (recommended direction)** — one that includes wallhack-relevant signals, movement/positioning data, and ideally per-engagement cheat-activity labels rather than per-player labels applied uniformly. This directly targets the diagnosed bottleneck (missing information), unlike further modelling iteration on the current dataset.
-- **Video-based computer vision (considered, not recommended)** — extracting aim/timing telemetry from gameplay video via OpenCV was considered and rejected: CS2 is a first-person 3D game, and reconstructing precise aim angles from 2D video frames is a much harder, largely unsolved problem — and unnecessary, since `.dem` files already provide this exact data as structured, ground-truth telemetry.
+- **Video-based computer vision (considered, not recommended)** — extracting aim/timing telemetry from gameplay video via OpenCV was considered and rejected: Counter-Strike is a first-person 3D game, and reconstructing precise aim angles from 2D video frames is a much harder, largely unsolved problem — and unnecessary, since `.dem` files already provide this exact data as structured, ground-truth telemetry.
 
 ## Project reference
 
@@ -388,7 +388,8 @@ ARGUS/
 │   └── public/
 ├── sample_data/          # demo_players.csv + its README
 ├── scripts/                # export_runtime_artifacts.py, build_space.py
-├── deploy/hf-space/        # Dockerfile + requirements.txt, reused unchanged for Cloud Run
+├── deploy/render/          # Dockerfile + requirements.txt for the Render backend
+├── deploy/hf-space/        # earlier Dockerfile, used for Cloud Run
 └── docs/
     ├── MODEL_CARD.md      # the model card
     ├── DEPLOYMENT.md      # exact deployment steps
@@ -450,7 +451,7 @@ Both suites run in CI on every push/PR to `main` and `build` (`.github/workflows
 
 ### Deployment
 
-The live demo is deployed on Google Cloud Run (backend) and Vercel (frontend). Exact, reproducible steps — including the `gcloud` commands, one-time IAM grants, CORS configuration, and known limits — are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+The frontend is deployed on Vercel and the backend is built for Render's free web service; both are free. Steps, CORS configuration and measured limits are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ### Project docs index
 
@@ -460,6 +461,6 @@ The live demo is deployed on Google Cloud Run (backend) and Vercel (frontend). E
 
 ### Datasets and credits
 
-Training data: a pre-processed Kaggle dataset of per-tick CS2 behaviour telemetry (see the dataset's own page for licensing — not recorded in this repo).
+Training data: a pre-processed Kaggle dataset of CS:GO-era per-tick aim telemetry (see the dataset's own page for licensing — not recorded in this repo).
 
 A second dataset, **CS2CD** (Hugging Face), was evaluated and excluded during initial scoping — see [Problems faced](#problems-faced-and-how-they-were-solved). See the dataset's own page for licensing.

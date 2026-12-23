@@ -30,12 +30,14 @@ import pandas as pd
 import shap
 
 from core.inference import load_models, score_players
-from core.model import FEATURE_ORDER
+from core.features import FEATURE_ORDER
 
 MODELS_DIR = Path(__file__).resolve().parent.parent / "trained_models"
 
 # Plain-language templates for all 11 features, real units (degrees,
-# ms, %) -- verbatim from Phase 3.1 (05_shap_explainability.ipynb Cell 6).
+# ms, %) -- from Phase 3.1 (05_shap_explainability.ipynb Cell 6), with the
+# fire_on_target_rate threshold corrected to match the feature code (under
+# 5 degrees on both yaw and pitch, 02_feature_engineering.ipynb).
 FEATURE_DESCRIPTIONS = {
     "peak_yaw_delta": "Aim snapped {value:.1f}° in a single tick (~15.6ms)",
     "peak_pitch_delta": "Aim pitch snapped {value:.1f}° vertically in a single tick (~15.6ms)",
@@ -45,7 +47,7 @@ FEATURE_DESCRIPTIONS = {
     "min_cv_pitch": "Got as close as {value:.2f}° from the target's vertical position",
     "cv_yaw_std": "Horizontal aim-to-target distance varied by {value:.2f}° (std dev) across the engagement",
     "cv_pitch_std": "Vertical aim-to-target distance varied by {value:.2f}° (std dev) across the engagement",
-    "fire_on_target_rate": "{value:.0%} of shots fired while aimed within 2° of the target",
+    "fire_on_target_rate": "{value:.0%} of shots fired while aimed within 5° of the target on both yaw and pitch",
     "yaw_jerk": "Aim direction changed abruptly, averaging {value:.2f}°/tick² of horizontal jerk",
     "engagement_firing_rate": "Fired on {value:.0%} of ticks during the engagement",
 }

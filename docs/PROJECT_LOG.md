@@ -3297,3 +3297,72 @@ existing history.*
   closest available proxy to GitHub's own Mermaid renderer, but isn't
   byte-identical to it); whether GitHub's specific Mermaid version has
   any further syntax restriction beyond what mermaid-cli enforces.
+
+## 2026-12-22 — Review Phase 0: initial checks (read-only)
+
+- `main` and `build` matched origin (0 ahead, 0 behind). All 44 commits by
+  the repo owner, no co-author trailers.
+- This Windows user had no `uv` or Node; installed uv 0.14.0 and Node
+  24.22.3. New virtualenv outside the repo (Python 3.11.18,
+  `uv sync --locked`); the existing `.venv` was left alone.
+- `pytest backend/tests`: 24 passed. `npm ci`, `npm run lint`,
+  `npm run build`: all succeeded.
+- Latest GitHub Actions runs on `main` and `build`: success.
+- Vercel frontend returned 200. Cloud Run `GET /api/v1/health` returned
+  500/503 on repeated tries: backend DOWN, cause not yet diagnosed.
+
+## 2026-12-22 — Review Phase 1: stale code and wording
+
+- `train_isolation_forest()` now uses `n_estimators=300, max_features=0.5`.
+  Checked with an in-memory fit (nothing written): `decision_function` on
+  the test split matched the deployed pickle exactly (max abs diff 0.0,
+  AUC 0.5941 both). No retraining, no artifact changes.
+- "IQR-derived scale" replaced with the real definition,
+  `(p99 - p1) / 4`, in `inference.py` and the model card. Recomputing on
+  `X_test` reproduced the stored medians and scales to within float32
+  precision.
+- `fire_on_target_rate` text corrected from "within 2°" to under 5° on
+  both yaw and pitch, matching the feature code in notebook 02.
+- Dataset described as CS:GO-era per-tick aim telemetry in README, model
+  card and the hf-space README. Older entries in this log are unchanged.
+- After the edits: 24 tests passed; frontend lint and build succeeded.
+
+## 2026-12-22 — Review Phase 2: live demo moved to a free host
+
+- Cause of the Cloud Run outage, from its request log: "billing is
+  disabled for this project". The billing account is closed and under
+  Google's review. Decision: move the backend to Render's free tier.
+- The API now runs the autoencoder in NumPy (`core/ae_numpy.py`), so it
+  no longer imports PyTorch. Weights exported to
+  `trained_models_v2/runtime_export/`; `trained_models/` unchanged.
+- Parity with PyTorch: latent values and scores agree within 1e-6.
+  Reconstructed values differ by up to 5.2e-6 (float32 rounding; both
+  libraries are about equally far from a float64 reference), so that one
+  test tolerance is 1e-5.
+- 28 tests passed (24 existing, 4 new); frontend lint and build passed.
+- CI gate (512 MB, 0.1 CPU container): passed. Startup 240 s, uploads
+  0.6 s (8 rows) and 1.2 s (124 rows), SHAP 25.4 s then 12.2 s, peak
+  memory 496 MB.
+- Frontend: wake-up notice added; upload timeout raised to 10 minutes.
+- Not yet done: the Render service itself and the Vercel URL change.
+
+## 2026-12-23 — Review Phase 2 (cont.): Render service live
+
+- Service created by the owner from `build` at `eeb58c6`; first deploy
+  succeeded. URL: https://argus-1bql.onrender.com
+- Live checks, instance awake: health 200 (0.8 s); 8-player upload
+  returned 8 players with scores in [0,1] (0.7 s); 124-player upload
+  1.4 s; SHAP 20.2 s and 9.2 s, cached 0.4 s; clusters and history
+  0.3 s. CORS header allows the Vercel origin.
+- Not yet done: timing a wake from sleep, pointing Vercel at the new
+  URL, and an upload through the website.
+
+## 2026-12-23 — Review Phase 2 (done): website on the new backend
+
+- Vercel `VITE_API_BASE_URL` now points at Render; the deployed bundle
+  contains the Render URL and no Cloud Run URL.
+- Through the website: 8-player upload, results, one player's
+  explanation, Clusters and History all loaded; no console errors.
+- First request to a sleeping instance took 193 s.
+- The live site is still built from `main`, so it has no wake-up notice
+  and keeps the 120 s upload timeout until `build` is merged.

@@ -10,8 +10,9 @@ Phase 3.1's hard-clip normalization (clip((raw-p1)/(p99-p1), 0, 1))
 saturated extreme scores to exactly 0.0/1.0, making true positives and
 false positives indistinguishable at the ceiling (3.1 found 2 of 3
 score-1.0 "flagged" players were actually legit). Phase 3.2 replaced
-it with a smooth sigmoid transform centered on the median with an
-IQR-derived scale, which asymptotically approaches 0/1 without fully
+it with a smooth sigmoid transform centered on the median, with
+scale = (p99 - p1) / 4 of the raw score distribution (median taken from
+the same set), which asymptotically approaches 0/1 without fully
 saturating (except where float64 precision itself rounds an extreme
 outlier's sigmoid to 1.0 — a numerical floor, not a design clip).
 """
@@ -23,9 +24,9 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-import torch
 
-from core.model import FEATURE_ORDER, Autoencoder
+from core.ae_numpy import load_autoencoder
+from core.features import FEATURE_ORDER
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 MODELS_DIR = BASE_DIR / "trained_models"
@@ -36,16 +37,7 @@ def load_models():
     scoring_config.json normalization bounds / ensemble weight."""
     iso_forest = joblib.load(MODELS_DIR / "isolation_forest.pkl")
 
-    with open(MODELS_DIR / "autoencoder_config.json", encoding="utf-8") as f:
-        ae_config = json.load(f)
-
-    autoencoder = Autoencoder(
-        input_dim=ae_config["input_dim"],
-        hidden_dim=ae_config["hidden_dim"],
-        bottleneck_dim=ae_config["bottleneck_dim"],
-    )
-    autoencoder.load_state_dict(torch.load(MODELS_DIR / "autoencoder.pt", map_location="cpu"))
-    autoencoder.eval()
+    autoencoder = load_autoencoder()
 
     scaler = joblib.load(MODELS_DIR / "scaler.pkl")
 
@@ -61,9 +53,10 @@ def load_models():
 
 
 def _normalize(raw: np.ndarray, median: float, scale: float) -> np.ndarray:
-    """Smooth sigmoid normalization, centered on the median with an
-    IQR-derived scale. Approaches 0/1 asymptotically instead of
-    hard-clipping, preserving relative ranking among extreme outliers."""
+    """Smooth sigmoid normalization, centered on the median, with
+    scale = (p99 - p1) / 4 of the raw score distribution. Approaches 0/1
+    asymptotically instead of hard-clipping, preserving relative ranking
+    among extreme outliers."""
     return 1.0 / (1.0 + np.exp(-(raw - median) / scale))
 
 
@@ -110,10 +103,8 @@ def score_players(features, models: dict | None = None, timings: dict | None = N
     timings["score.scaler_transform"] = time.perf_counter() - t
 
     t = time.perf_counter()
-    with torch.no_grad():
-        X_tensor = torch.tensor(X_scaled, dtype=torch.float32)
-        reconstruction = autoencoder(X_tensor)
-        ae_score_raw = torch.mean((reconstruction - X_tensor) ** 2, dim=1).numpy()
+    X_float = np.asarray(X_scaled, dtype=np.float32)
+    ae_score_raw = np.mean((autoencoder(X_float) - X_float) ** 2, axis=1)
     timings["score.ae_forward_pass"] = time.perf_counter() - t
 
     t = time.perf_counter()

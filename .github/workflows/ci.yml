@@ -20,6 +20,18 @@ jobs:
       - run: uv sync
       - run: uv run pytest -q
 
+  # The deployed image, run under Render's free-tier limits.
+  render-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: docker build -f deploy/render/Dockerfile -t argus-render .
+      - run: python scripts/render_gate.py argus-render
+
   frontend:
     runs-on: ubuntu-latest
     defaults:

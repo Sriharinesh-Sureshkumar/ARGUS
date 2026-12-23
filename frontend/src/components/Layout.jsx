@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 
 import Navbar from './Navbar.jsx'
+import ServerWakeNotice from './ServerWakeNotice.jsx'
 
 // Shared page frame. <Outlet /> is where React Router renders the page
 // that matches the current URL.
@@ -29,6 +30,7 @@ export default function Layout() {
         Skip to main content
       </a>
       <Navbar />
+      <ServerWakeNotice />
       <main
         id="main-content"
         ref={mainRef}

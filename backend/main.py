@@ -23,7 +23,7 @@ from api.routes import analyze, clusters, health, history, player
 from core.clustering import cluster_and_embed, load_clustering_artifacts
 from core.explainer import init_explainer
 from core.inference import load_models, score_players
-from core.model import FEATURE_ORDER
+from core.features import FEATURE_ORDER
 from db.models import Base
 from db.session import engine
 

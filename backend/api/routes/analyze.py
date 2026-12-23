@@ -42,7 +42,7 @@ from api.schemas import AnalysisResponse, PlayerSummary
 from core.clustering import cluster_and_embed
 from core.config import MAX_ROWS, MAX_UPLOAD_BYTES
 from core.inference import score_players
-from core.model import FEATURE_ORDER
+from core.features import FEATURE_ORDER
 from db import crud
 from db.session import get_db
 

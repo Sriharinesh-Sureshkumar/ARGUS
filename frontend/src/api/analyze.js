@@ -2,16 +2,17 @@ import axios from 'axios'
 
 import { API_BASE_URL } from './client.js'
 
-// POST /analyze: upload a player-stats CSV for scoring. 120s timeout --
-// scoring + clustering is fast once warm (Phase 4.1.7), but a cold UMAP
-// JIT compile or a large (near-5000-row) batch can take a while.
+// POST /analyze: upload a player-stats CSV for scoring. 10 minute timeout:
+// scoring is fast once the backend is warm, but an upload sent while the
+// free host is still waking up has to wait for it (about 4 minutes of
+// startup measured at 0.1 CPU), and large batches take longer too.
 export function uploadCsv(file, { onUploadProgress, signal } = {}) {
   const formData = new FormData()
   formData.append('file', file)
 
   return axios
     .post(`${API_BASE_URL}/analyze`, formData, {
-      timeout: 120000,
+      timeout: 600000,
       signal,
       onUploadProgress: (event) => {
         if (!onUploadProgress || !event.total) return
