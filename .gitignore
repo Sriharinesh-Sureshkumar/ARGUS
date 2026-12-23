@@ -29,3 +29,6 @@ wandb/
 
 # Runtime SQLite database (Phase 4.1 FastAPI backend)
 argus.db
+
+# Cleaned tick cache for the sequence models (~1.4 GB)
+backend/trained_models_seq/cache/

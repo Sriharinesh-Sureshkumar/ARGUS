@@ -3429,3 +3429,27 @@ stratified resamples of the test set, seed 42, paired differences.
   distinguishably better than the ensemble.
 - README and MODEL_CARD now show the validation-tuned results beside the
   previous (test-tuned) ones. Production artifacts not swapped.
+
+## 2026-12-24 — Sequence models Phase 0: orientation checks
+
+- `build` and `main` matched origin; 28 backend tests, frontend lint and
+  build passed. Branch `feat/sequence-models` created from `build`.
+- The live backend serves the previous (test-tuned) config; its scores for
+  the 124-player sample equal the local API's. Waking took 207.5 s.
+- The validation-tuned results were re-read from saved outputs and match.
+- cleanlab removed 536 of the 1,280 `train_fit` cheaters, judged on the 11
+  aggregated features. The supervised sequence models may therefore also
+  try the uncleaned `train_fit`, selected on validation only.
+
+## 2026-12-24 — Sequence models Phase 1: raw tick pipeline
+
+- `backend/core/sequences.py`, `backend/notebooks/12_sequence_data.ipynb`,
+  `backend/tests/test_sequences.py` (5 tests; 33 in total pass).
+- Same cleaning as notebook 02: 4,745 yaw ticks clipped, 0 pitch. The 47
+  leading ticks it left empty (37 players) are set to 0.
+- Rows checked against `features_hybrid.csv`: three features match for all
+  12,000 players, `peak_yaw_delta` for 11,997. The other 3 have an
+  engagement starting on an artifact, which the old aggregation skipped.
+- Split indices are those of notebook 09. Channel mean/std are fitted on
+  `train_fit` only (`trained_models_seq/channel_stats.json`).
+- Peak private memory 0.75 GB. The cleaned cache is not committed.
