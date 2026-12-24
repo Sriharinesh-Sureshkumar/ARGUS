@@ -45,6 +45,8 @@ ARGUS takes a CSV of per-player aim/firing-behaviour features (the models were t
 - **Not a single-match analyser.** Scores are computed from aggregate features across a fixed window of 30 engagements per player, not one match or one engagement in isolation.
 - **Not a `.dem` parser.** ARGUS consumes a pre-computed feature CSV only; parsing raw demo files is unbuilt future work (see [Limitations and future work](#limitations-and-future-work)).
 
+The live app runs an ensemble of two anomaly detectors on 11 features per player. A stronger anomaly detector, which learns normal play from raw ticks, is trained and evaluated but **not deployed**: see [Results](#results-and-honest-evaluation).
+
 This is a demo deployment. History resets whenever the backend restarts or goes to sleep. The free backend host sleeps after 15 idle minutes, and waking it can take several minutes; the site shows a notice while it does. The demo CSV rows (`sample_data/demo_players.csv`) are sampled directly from the model's own training data, so scores on them demonstrate the app working, not model performance — see [Results and honest evaluation](#results-and-honest-evaluation).
 
 ## Demo
@@ -273,7 +275,58 @@ One `Analysis` (one CSV upload) has many `Player` rows (one per uploaded player)
 
 Full detail, every number cited to its source file, is in [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md). Summary:
 
-### Validation-tuned, test evaluated once
+### Best anomaly detector: predicting the next tick (not deployed)
+
+ARGUS is an anomaly detection project: its detectors learn from legitimate
+players and flag what looks different. The newest one reads raw ticks instead
+of 11 summary features. A small causal network learns to predict a legitimate
+player's next aim movement and shot; a player is scored by how far their
+pattern of surprise over time is from the normal one.
+
+| Model | Trained on cheaters? | Test AUC-ROC (95% CI) | AUC-PR | Cheaters in top 100 |
+|---|---|---|---|---|
+| Isolation Forest (11 features) | No | 0.584 (0.554–0.614) | 0.210 | 23 |
+| Ensemble, validation-tuned (11 features) | No | 0.587 (0.557–0.616) | 0.212 | 22 |
+| Conv autoencoder (ticks) | No | 0.543 (0.511–0.573) | 0.192 | 25 |
+| Next-tick detector, aim surprise only | No | 0.674 (0.641–0.703) | 0.380 | 61 |
+| **Next-tick detector, aim and firing** | **No** | **0.698 (0.669–0.726)** | **0.420** | **68** |
+| *Comparison:* Logistic Regression (11 features) | Yes | 0.633 (0.602–0.664) | 0.274 | 38 |
+| *Comparison:* CNN with attention (ticks) | Yes | 0.797 (0.769–0.824) | 0.618 | 92 |
+
+2,400 test players, of whom 400 are cheaters; picking 100 at random finds about 17.
+
+- **It beats the previous best anomaly detector**: +0.111 AUC over the ensemble
+  (CI +0.073 to +0.148). Over seeds 0–4 its AUC is 0.699 ± 0.002.
+- **It also beats the supervised models built on the 11 features**, by +0.065
+  (CI +0.027 to +0.104) over Logistic Regression. The aim-only score does not
+  clearly beat it (+0.040, CI −0.000 to +0.084).
+- **The supervised CNN is a comparison, not the product.** It shows how much
+  signal the ticks hold, and it is still 0.099 better (CI 0.069 to 0.129).
+- **Earlier conclusion corrected.** "The ceiling is in the data" holds only for
+  the 11 aggregated features. Averaging a player's ticks discards signal.
+- **Not every tick model helped.** The conv autoencoder scored below Isolation
+  Forest (−0.041, CI −0.079 to −0.006).
+
+Read these with care:
+
+- **"Semi-supervised" is the precise term.** No cheater is used in training, but
+  labels picked out the legitimate players, and the version was chosen from 32
+  combinations on validation labels.
+- **The test set is not fresh.** It was used in earlier feature design, and this
+  detector was designed after seeing other models' test results. The settings
+  were frozen before its single test run.
+- **Shot timing.** Cheaters' shots fall off the usual 3-tick rhythm more often,
+  for unknown reasons. Among validation players with similar timing the
+  detector's AUC goes from 0.693 to 0.667, so little of it is this pattern. For
+  the CNN it goes from 0.833 to 0.784. Other recording differences are possible.
+- **With 1% cheaters**, the same hit rates would make about 10 of the top 100
+  cheaters, not 68.
+- Intervals do not include variation from retraining.
+
+Details, related research and limits: [model card, section 4.5](docs/MODEL_CARD.md).
+Why it is not live yet: [`docs/SERVING_OPTIONS.md`](docs/SERVING_OPTIONS.md).
+
+### 11-feature models: validation-tuned, test evaluated once
 
 The sigmoid constants, ensemble weight (IF 0.6) and threshold were chosen on
 a validation split carved from the training rows, then the test set was
@@ -377,6 +430,9 @@ timeline
 | 5.3 | Deployment files prepared (Hugging Face Space + Vercel) | Not deployed yet; Docker unavailable locally, verified via a clean venv instead |
 | 5.4 | Real deployment | Hugging Face dropped (paid plan required); deployed to Cloud Run + Vercel instead |
 | 5.5 | This README rewrite | Reorganised into the structure you're reading now |
+| Validation split | Re-tuned on a validation split, confidence intervals, supervised baselines | Validation-tuned ensemble AUC 0.587; the earlier 0.6035 was tuned on the test set |
+| Sequence models 1-5 | Autoencoder, CNN and GRU on raw ticks; review-budget and calibration analysis | Unsupervised autoencoder no better; supervised CNN 0.797, used as a comparison |
+| Next-tick detector | Predicts normal play from raw ticks, trained on legit players only | Best anomaly detector, AUC 0.698; not deployed |
 
 <!-- Owner: review and edit these in your own words -->
 ## What I learned
@@ -396,19 +452,22 @@ I built this project myself. I wrote the specifications for each phase, made eve
 
 ## Limitations and future work
 
-- **Low AUC means the score is a weak signal.** 0.60 AUC-ROC is above chance but far from a strong classifier; at the default threshold, 4 of 5 flagged players are false positives.
+- **Low AUC means the deployed score is a weak signal.** 0.60 AUC-ROC is above chance but far from a strong classifier; at the default threshold, 4 of 5 flagged players are false positives.
 - **Out-of-range inputs can saturate near 1.0.** Scoring uses a sigmoid fixed to the training distribution; inputs far outside it can still push toward a ceiling score without that implying certainty.
 - **The bundled demo scores are not evidence of anything.** `sample_data/demo_players.csv` is sampled directly from the model's own training data.
 - **Archetype cluster separation is small** (0.073 average-score spread on a real analysis) — archetypes describe playing style, not suspicion level.
 - **Label dilution.** A cheater's label applies uniformly across all 30 of a player's engagements even though the cheat behaviour is unlikely active in all of them — unresolved; engagement-level modelling was tested as a fix and failed outright.
 - **Missing behavioural signal.** The dataset only captures 5 aim/firing channels — no wallhack-relevant signal (e.g. rotation toward not-yet-visible enemies) and no movement/positioning data.
+- **CS:GO-era data only.** Nothing here was tested on CS2.
+- **Cheats can adapt.** Published work on GAN-based aimbots shows that cheats can be built to stay hidden from automatic and manual checks. That applies to any behaviour-based detector, including this one.
 - **Upload limits**: `.csv` only, 10 MiB, 5,000 rows per upload, both overridable via `ARGUS_MAX_UPLOAD_BYTES`/`ARGUS_MAX_ROWS`.
 - **SQLite history is not persistent in the live deployment** — it is wiped on every container restart, redeploy, or scale-to-zero.
 
 **Future work, not implemented:**
 
+- **Serving the next-tick detector.** It is small enough (214 KB, about 7 ms per player on a laptop without PyTorch), but the app accepts 11 features, not raw ticks. See [`docs/SERVING_OPTIONS.md`](docs/SERVING_OPTIONS.md).
 - **Raw `.dem` file parsing ("Path B")** — parsing raw Counter-Strike demo files directly (e.g. with `awpy`/`demoparser2`) to engineer features from scratch, instead of relying on a pre-processed dataset. A legitimate, bounded extension; **not attempted** in this build, due to time/scope.
-- **A richer, larger labelled dataset (recommended direction)** — one that includes wallhack-relevant signals, movement/positioning data, and ideally per-engagement cheat-activity labels rather than per-player labels applied uniformly. This directly targets the diagnosed bottleneck (missing information), unlike further modelling iteration on the current dataset.
+- **A richer, larger labelled dataset (recommended direction)** — one that includes wallhack-relevant signals, movement/positioning data, and ideally per-engagement cheat-activity labels rather than per-player labels applied uniformly. This targets information the current dataset does not contain.
 - **Video-based computer vision (considered, not recommended)** — extracting aim/timing telemetry from gameplay video via OpenCV was considered and rejected: Counter-Strike is a first-person 3D game, and reconstructing precise aim angles from 2D video frames is a much harder, largely unsolved problem — and unnecessary, since `.dem` files already provide this exact data as structured, ground-truth telemetry.
 
 ## Project reference
@@ -422,8 +481,10 @@ ARGUS/
 │   ├── core/             # model.py, inference.py, clustering.py, explainer.py, config.py
 │   ├── db/               # SQLAlchemy models, session, CRUD
 │   ├── trained_models/   # committed model weights + the SHAP background artifact
+│   ├── trained_models_v2/ # validation-tuned 11-feature models (not deployed)
+│   ├── trained_models_seq/ # raw-tick models and their results (not deployed)
 │   ├── data/              # training fixtures (gitignored except via the export script)
-│   ├── notebooks/         # Phase 1-3 research notebooks
+│   ├── notebooks/         # research notebooks 01-16
 │   └── tests/
 ├── frontend/
 │   ├── src/
@@ -505,6 +566,8 @@ The frontend is deployed on Vercel and the backend is built for Render's free we
 - [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) — what the model was trained on, how it performs, and where it should not be trusted.
 - [`docs/PROJECT_LOG.md`](docs/PROJECT_LOG.md) — the full phase-by-phase decision history this README is built from.
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — exact steps to deploy the backend and frontend.
+- [`docs/SERVING_OPTIONS.md`](docs/SERVING_OPTIONS.md) — what it would take to serve the next-tick detector.
+- [`docs/CALIBRATION_PROPOSAL.md`](docs/CALIBRATION_PROPOSAL.md) — why the suspicion score is not a probability.
 
 ### Datasets and credits
 

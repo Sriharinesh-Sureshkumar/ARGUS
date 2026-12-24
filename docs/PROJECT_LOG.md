@@ -3529,3 +3529,39 @@ stratified resamples of the test set, seed 42, paired differences.
 - Platt left every AUC unchanged; isotonic lowered each by 0.002 to 0.010.
 - Serving unchanged. `docs/CALIBRATION_PROPOSAL.md` recommends labelling the
   score "not a probability" and not showing a calibrated number for now.
+
+## 2026-12-24 — Next-tick anomaly detector
+
+- `scripts/train_forecast_model.py`: a causal Conv1D network trained on legit
+  players only predicts the next tick's aim movement and shot; players are
+  scored by how far their surprise-over-time profile is from the legit one.
+- Search on validation: 4 configs, 8 scores each, seeds 0-4. Best: width 64,
+  last 64 ticks, profile distance on aim and firing, 0.6926 ± 0.0032 (aim only
+  0.6663 ± 0.0029). Isolation Forest there is 0.5668, with A 0.5773.
+- Frozen, then the test set was scored once
+  (`scripts/evaluate_forecast_test.py`). AUC-ROC 0.698 (0.669-0.726; seeds 0-4
+  0.699 ± 0.002; seed 7 0.704), AUC-PR 0.420. Aim only 0.674 (0.641-0.703).
+- Paired differences: ensemble +0.111 [+0.073, +0.148], Isolation Forest +0.114
+  [+0.075, +0.150], Logistic Regression +0.065 [+0.027, +0.104], B -0.099
+  [-0.129, -0.069]. Aim only minus Logistic Regression +0.040 [-0.000, +0.084].
+- On the 1,852 test players with no copied engagement: 0.694 (0.662-0.726).
+- `scripts/check_forecast_results.py`: 68 cheaters in the test top 100 (60-80;
+  seeds 68.4 ± 2.2), aim only 61 (53-72). On validation, comparing only players
+  with similar shot timing, AUC goes from 0.693 to 0.667 (B: 0.833 to 0.784).
+- Semi-supervised: labels chose the legit players and the version. The design
+  came after other models' test results were known.
+
+## 2026-12-24 — Sequence models Phase 6: docs, limits, serving options
+
+- Decision: ARGUS stays an anomaly detection project. The supervised CNN and GRU
+  are comparisons only, and no more supervised models are planned.
+- README results now lead with the next-tick detector; MODEL_CARD 4.5 covers all
+  temporal models, related research and limits. "The ceiling is in the data" is
+  now stated for the 11 aggregated features only.
+- `docs/SERVING_OPTIONS.md`, measured with `scripts/measure_forecast_serving.py`:
+  a NumPy version ranks 200 validation players the same as PyTorch; 214 KB,
+  7.3 ms per player and 2.3 MB of extra memory on the laptop. ONNX Runtime was
+  not measured. Recommendation: keep it offline, because the app accepts 11
+  features and not raw ticks.
+- Checks: 42 backend tests pass, frontend lint and build pass, the 35 earlier
+  model and data files are unchanged. Nothing was deployed.
