@@ -29,7 +29,7 @@ function ScoreStat({ label, value }) {
 }
 
 const SCATTER_INFO_TEXT =
-  'Each dot is a player, positioned by a 2D projection (UMAP) of their feature values. Players with similar behaviour sit closer together.'
+  'Each dot is a player, positioned by a 2D map (UMAP) of how the autoencoder summarises their features. Players with similar behaviour sit closer together.'
 const SHAP_INFO_TEXT =
   "Each bar shows how much a feature pushed this player's score up (positive) or down (negative), using SHAP. Longer bar = bigger influence."
 

@@ -1,7 +1,7 @@
 """Shared pytest fixtures for the ARGUS backend test suite.
 
 Every fixture that touches a database points at a throwaway SQLite
-file under pytest's own tmp_path -- never backend/argus.db, the real
+file under pytest's own tmp_path -- never argus.db, the real
 local database. db.session's module-level engine/SessionLocal (and
 main.py's/health.py's own `engine` names, imported by reference at
 module-load time) are redirected to a session-startup throwaway file
@@ -28,7 +28,7 @@ import db.session as db_session  # noqa: E402
 from db.models import Base  # noqa: E402
 
 FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
-REAL_DB_URL = "sqlite:///./argus.db"  # the literal URL hardcoded in db/session.py
+REAL_DB_URL = "sqlite:///./argus.db"  # the default in db/session.py
 
 
 def _make_sqlite_engine(db_path: Path):
@@ -45,7 +45,7 @@ def _app(tmp_path_factory):
     db.session's engine/SessionLocal are redirected to a throwaway
     SQLite file *before* `main` is imported and before the app's
     lifespan runs its Base.metadata.create_all() -- the real
-    backend/argus.db is never opened by this fixture. Per-test DB
+    argus.db is never opened by this fixture. Per-test DB
     isolation is layered on top by the `test_db` fixture below, which
     overrides the get_db dependency with a fresh file per test; this
     session-level engine only ever backs the one-time startup

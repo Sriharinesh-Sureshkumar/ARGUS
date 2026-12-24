@@ -31,6 +31,7 @@
   - [Tests and CI](#tests-and-ci)
   - [Deployment](#deployment)
   - [Project docs index](#project-docs-index)
+  - [Datasets and credits](#datasets-and-credits)
 
 ## Overview
 
@@ -47,7 +48,7 @@ ARGUS takes a CSV of per-player aim/firing-behaviour features (the models were t
 
 The live app runs an ensemble of two anomaly detectors on 11 features per player. A stronger anomaly detector, which learns normal play from raw ticks, is trained and evaluated but **not deployed**: see [Results](#results-and-honest-evaluation).
 
-This is a demo deployment. History resets whenever the backend restarts or goes to sleep. The free backend host sleeps after 15 idle minutes, and waking it can take several minutes; the site shows a notice while it does. The demo CSV rows (`sample_data/demo_players.csv`) are sampled directly from the model's own training data, so scores on them demonstrate the app working, not model performance — see [Results and honest evaluation](#results-and-honest-evaluation).
+This is a demo deployment. History resets whenever the backend restarts or goes to sleep. The free backend host sleeps after 15 idle minutes, and waking it takes 3 to 4 minutes (193 s and 207.5 s when timed); the site shows a notice while it does. The 124 demo rows (`sample_data/demo_players.csv`) were sampled from the project's own dataset, and 96 of them are training rows, so scores on them demonstrate the app working, not model performance — see [Results and honest evaluation](#results-and-honest-evaluation).
 
 ## Demo
 
@@ -55,7 +56,7 @@ This is a demo deployment. History resets whenever the backend restarts or goes 
 
 Captured from the live site, [argus-gamma-puce.vercel.app](https://argus-gamma-puce.vercel.app),
 with `sample_data/demo_players.csv`. The backend runs on a free instance that
-sleeps when idle, so the first visit can wait a little over 3 minutes.
+sleeps when idle, so the first visit can wait 3 to 4 minutes.
 Recording plan for a narrated video: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
 ## Screenshots
@@ -102,8 +103,9 @@ flowchart LR
     A["Kaggle CS:GO-era per-tick aim telemetry<br/>cheaters.npy, legit.npy"] --> B["Feature engineering<br/>11 hybrid features per player"]
     B --> C["features_hybrid.csv<br/>12000 rows"]
     C --> D["Stratified train and test split<br/>80 percent and 20 percent"]
-    D --> E["cleanlab label issue detection<br/>training rows only"]
-    E --> F["Cleaned training split"]
+    C --> E["cleanlab label issue detection<br/>cross-validated on all rows"]
+    D --> F["Cleaned training split<br/>flagged training rows removed"]
+    E --> F
     D --> G["StandardScaler fit on training rows"]
     G --> F
     F --> H["Legit-only novelty-fit subset"]
@@ -125,7 +127,7 @@ The source data is a pre-processed Kaggle dataset of CS:GO-era per-tick aim tele
 | `yaw_jerk` | Average horizontal jerk (rate of change of aim speed), °/tick² |
 | `engagement_firing_rate` | Share of ticks during the engagement with a shot fired |
 
-The resulting 12,000-row feature table (10,000 legit / 2,000 cheater, 16.67%/83.33%) is split 80/20 (stratified, `random_state=42`) into train/test. `cleanlab`'s label-issue detection runs on the training split only — the test split is never touched by cleaning — and flagged rows are removed from training only. Both the Isolation Forest and the autoencoder are then fit on the **legit-only** subset of that cleaned training split (a novelty-detection fit, not a mixed one).
+The resulting 12,000-row feature table (10,000 legit / 2,000 cheater, 16.67%/83.33%) is split 80/20 (stratified, `random_state=42`) into train/test. For the deployed models, `cleanlab`'s label-issue detection used cross-validated predictions over all 12,000 rows, and flagged rows were removed from training only. No test row was removed or changed, but test labels did influence which training rows were dropped. The later validation-tuned models avoid this by running `cleanlab` on their fitting rows only. Both the Isolation Forest and the autoencoder are then fit on the **legit-only** subset of that cleaned training split (a novelty-detection fit, not a mixed one).
 
 ### 3.3 Training and scoring
 
@@ -141,7 +143,7 @@ flowchart LR
     G --> I["UMAP 2D projection<br/>display only"]
 ```
 
-An Isolation Forest and an 11→8→5→8→11 PyTorch autoencoder are both trained only on legit-labelled rows. Each model's raw score is passed through a sigmoid fixed at training time (median/scale constants baked into `backend/trained_models/scoring_config.json`, not recomputed per upload), then combined as `ensemble_score = 0.3 * if_score + 0.7 * ae_score`. Separately, the autoencoder's 5-dimensional latent space feeds a K-Means (k=3) archetype clustering and a UMAP 2-D projection used only for the Clusters page scatter plot — clustering and UMAP play no part in the suspicion score itself.
+An Isolation Forest and an 11→8→5→8→11 PyTorch autoencoder are both trained only on legit-labelled rows. Each model's raw score is passed through a fixed sigmoid (median/scale constants stored in `backend/trained_models/scoring_config.json`, computed on the 2,400-row test split and not recomputed per upload), then combined as `ensemble_score = 0.3 * if_score + 0.7 * ae_score`. Separately, the autoencoder's 5-dimensional latent space feeds a K-Means (k=3) archetype clustering and a UMAP 2-D projection used only for the Clusters page scatter plot — clustering and UMAP play no part in the suspicion score itself.
 
 ### 3.4 Request flow
 
@@ -169,7 +171,7 @@ sequenceDiagram
     P-->>U: Player detail with explanation
 ```
 
-`POST /analyze` validates, scores, clusters, and stores every row in one synchronous request — SHAP is deliberately **not** computed here, since doing so made uploads ~2.5s/player. The first `GET /player/{id}` for a given player computes its 11 SHAP values once (a few seconds) and caches them in the database; every later view of that same player is a cache read. All seven endpoints are under `/api/v1`:
+`POST /analyze` validates, scores, clusters, and stores every row in one synchronous request — SHAP is deliberately **not** computed here, since doing so made uploads ~2.5s/player. The first `GET /player/{id}` for a given player computes its 11 SHAP values once (a few seconds locally, 9 to 20 s on the free host) and caches them in the database; every later view of that same player is a cache read. All seven endpoints are under `/api/v1`:
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -231,12 +233,12 @@ One `Analysis` (one CSV upload) has many `Player` rows (one per uploaded player)
 | SHAP | Per-player explanation of `ensemble_score` in terms of the 11 input features | Needed a plain-language, per-feature explanation for human review; cross-checked against a TreeExplainer surrogate for trustworthiness | ≥0.51.0 |
 | UMAP (umap-learn) | 2-D projection of the autoencoder's latent space for the Clusters page scatter plot | Added to close a visualisation gap in the original plan; display only, no alternative comparison recorded | ≥0.5.12 |
 | FastAPI | Backend web framework serving the 7 REST endpoints | No alternative-framework comparison recorded | ≥0.141.1 |
-| SQLAlchemy + SQLite | ORM and storage for analyses/players/SHAP values | SQLite specifically: "single-operator local tool, no concurrent users, no cloud deployment. Supabase adds an external-dependency risk" | SQLAlchemy ≥2.0.54 |
+| SQLAlchemy + SQLite | ORM and storage for analyses/players/SHAP values | SQLite specifically: "single-operator local tool, no concurrent users, no cloud deployment. Supabase adds an external dependency risk" (written before the app was hosted; see [design decision 6](#key-design-decisions)) | SQLAlchemy ≥2.0.54 |
 | Pydantic | Request/response schema validation, the standard `{code, message, fix}` error shape | Ships with FastAPI; no separate comparison recorded | bundled with FastAPI |
 | React + Vite + Tailwind CSS | Frontend framework, build tool, styling | React: "full visual control for demo day; Streamlit's visual ceiling too low." Vite/Tailwind: scaffolded from the official Vite React template; no alternative comparison recorded for either | react ^19.2.8, vite ^8.3.0, tailwindcss ^4.3.3 |
-| axios | HTTP client for `POST /analyze` | Exposes real per-request upload-progress events (`onUploadProgress`); the plain `fetch()` used elsewhere has no equivalent for a request body | ^1.20.0 |
+| axios | HTTP client for every API call except the `/health` check, which uses `fetch()` | Exposes real per-request upload-progress events (`onUploadProgress`); plain `fetch()` has no equivalent for a request body | ^1.20.0 |
 | pytest + httpx | Backend test runner | Standard Python testing framework; `httpx` added alongside it because FastAPI's `TestClient` requires it | pytest ≥9.1.1, httpx ≥0.28.1 |
-| GitHub Actions | CI: backend pytest, frontend lint and build, on every push/PR to `main`/`build` | No alternative CI provider comparison recorded | `.github/workflows/ci.yml` |
+| GitHub Actions | CI: backend pytest, frontend lint and build, and a memory test of the Render image, on every push/PR to `main`/`build` | No alternative CI provider comparison recorded | `.github/workflows/ci.yml` |
 | Docker | Container format for the backend | Required by Hugging Face Spaces' Docker SDK option, the original deployment target; Cloud Run reused that build; the Render image (`deploy/render/`) drops PyTorch to fit 512 MB | `python:3.11-slim` base |
 | Render | Hosts the backend | Free web service (512 MB, 0.1 CPU). Replaces Google Cloud Run, which stopped serving when the project's billing account was closed | free plan |
 | Vercel | Hosts the live frontend static site | No alternative-host comparison recorded; used for static hosting with build-time env vars and SPA rewrite support | — |
@@ -249,7 +251,7 @@ One `Analysis` (one CSV upload) has many `Player` rows (one per uploaded player)
 
 3. **Fixed-reference sigmoid normalisation, not per-upload recomputation.** *Why*: scores need to be comparable across different uploads, and a fixed reference fixed a prior bug where hard-clipping made true and false positives indistinguishable at the score ceiling. *Trade-off*: inputs far outside the training distribution can still push toward (though, after the fix, rarely exactly reach) a ceiling score without that implying certainty.
 
-4. **Lazy, cached SHAP computation, not eager.** *Why*: eager SHAP on every player during `/analyze` made an 8-player upload take 20.02s (2.50s/player) — unacceptable for realistic batch sizes. *Trade-off*: the first view of each player's detail page is slow (a few seconds); concurrent requests for the same uncached player originally raced and duplicated cache rows, requiring explicit locks to fix (see [Problems faced](#problems-faced-and-how-they-were-solved)).
+4. **Lazy, cached SHAP computation, not eager.** *Why*: eager SHAP on every player during `/analyze` made an 8-player upload take 20.02s (2.50s/player) — unacceptable for realistic batch sizes. *Trade-off*: the first view of each player's detail page is slow (a few seconds locally, 9 to 20 s on the free host); concurrent requests for the same uncached player originally raced and duplicated cache rows, requiring explicit locks to fix (see [Problems faced](#problems-faced-and-how-they-were-solved)).
 
 5. **Ranked triage, not binary flagging.**
 
@@ -263,7 +265,7 @@ One `Analysis` (one CSV upload) has many `Player` rows (one per uploaded player)
 
    *Why*: at the F1-optimal threshold, precision was only 0.209; the high-precision alternative only reached 0.40 precision at 0.07 recall. Neither is acceptable for a binary "flagged = accusation" system. *Trade-off*: requires a human reviewer to look at ranked, explained evidence rather than giving a simple automated answer — `is_flagged` is kept only as a secondary indicator.
 
-6. **SQLite, not PostgreSQL/Supabase.** *Why*: "single-operator local tool, no concurrent users, no cloud deployment. Supabase adds an external dependency risk." *Trade-off*: in the live deployment, history lives inside the backend container's own filesystem, so it is wiped on every restart, redeploy, or scale-to-zero.
+6. **SQLite, not PostgreSQL/Supabase.** *Why*: "single-operator local tool, no concurrent users, no cloud deployment. Supabase adds an external dependency risk." That was written before the app was hosted online; SQLite was kept for the demo. *Trade-off*: in the live deployment, history lives inside the backend container's own filesystem, so it is wiped on every restart, redeploy, or sleep.
 
 7. **React, not Streamlit.** *Why*: "full visual control for demo day; Streamlit's visual ceiling too low." *Trade-off*: considerably more implementation work — routing, state machines, design tokens, and a full accessibility pass — than a Streamlit app would have needed.
 
@@ -364,7 +366,7 @@ Notebooks `09`–`11` in `backend/notebooks/` produce these numbers.
 ### Previous (test-tuned), deployed
 
 - **Deployed ensemble AUC-ROC: 0.6033** (later re-measured at 0.6035 after a monotonic normalisation fix — the actually-running production code's number, a noise-level difference from 0.6033).
-- **Supervised reference ceiling: AUC 0.6745** (a Random Forest trained on the same cleaned features — diagnostic only, never deployed; shown to illustrate what a label-aware model could reach on the same data).
+- **Supervised reference for the 11 features: AUC 0.6745** (a Random Forest trained on the same cleaned features — diagnostic only, never deployed). It is not a ceiling for the data: the CNN on raw ticks reaches 0.797.
 - **Individual deployed models**: Isolation Forest alone 0.5941, autoencoder alone 0.5786 (same test set, percentile-normalised).
 
 | Threshold | Precision | Recall | F1 | Flagged | False positives |
@@ -372,9 +374,9 @@ Notebooks `09`–`11` in `backend/notebooks/` produce these numbers.
 | 0.50 (default, F1-optimal) | 0.2090 | 0.6475 | 0.3160 | 1,239 | 980 |
 | 0.8275 (high-precision alternative) | 0.4000 | 0.0700 | 0.1191 | 70 | 42 |
 
-**No separate validation set was used** for any hyperparameter sweep or the threshold search above — every one was evaluated directly against the same untouched 2,400-row test set. The only validation split anywhere in the pipeline is the autoencoder's internal 90/10 split of its own legit-only training rows, used solely for early stopping. This means the reported numbers may be optimistically biased by repeated evaluation against the same test set — a visible methodological caveat, not a hidden one.
+**No separate validation set was used for this configuration**, in any hyperparameter sweep or the threshold search above — every one was evaluated directly against the same untouched 2,400-row test set. Its only validation split is the autoencoder's internal 90/10 split of its own legit-only training rows, used solely for early stopping. This means the reported numbers may be optimistically biased by repeated evaluation against the same test set — a visible methodological caveat, not a hidden one.
 
-**Archetype cluster separation is small**: on a real (non-training-saturated) 124-player analysis, the average `ensemble_score` spread across the three clusters was 0.073 (0.584 high − 0.511 low) — archetypes describe playing style, not suspicion level.
+**Archetype cluster separation is small**: on the 124 demo players (96 of them training rows), the average `ensemble_score` spread across the three clusters was 0.073 (0.584 high − 0.511 low) — archetypes describe playing style, not suspicion level.
 
 **SHAP findings**: `min_cv_pitch` (closest vertical approach to the target) dominates feature importance by roughly 9–15x over the next feature, confirmed independently by both `KernelExplainer` and a `TreeExplainer` cross-check. A feature-ablation test found `min_cv_pitch` alone captures 96% of the full model's AUC, but its score correlation with the full 11-feature model is only 0.64 — meaning the other 10 features change *which* players get flagged, not just by how much, so all 11 were kept in production.
 
@@ -382,7 +384,7 @@ Notebooks `09`–`11` in `backend/notebooks/` produce these numbers.
 
 | Problem | What happened | Root cause | Fix | Lesson |
 |---|---|---|---|---|
-| CS2CD dataset turned out unlabelled | A second candidate dataset (Hugging Face) was inspected directly during scoping | It was raw, unlabelled, ~735M-row per-tick telemetry, not the pre-windowed labelled dataset its source paper described, with no usable cheat labels in the public repo | Rejected entirely; used the Kaggle dataset instead | Inspect a dataset directly before committing to it, even when its paper describes something else |
+| CS2CD dataset rejected | A second candidate dataset (Hugging Face) was inspected during scoping | The inspection found raw per-tick telemetry (~735M rows) and no usable cheat labels. Its dataset card does describe labels: files with at least one banned player were labelled by hand. The two were not reconciled | Used the Kaggle dataset instead | Check a dataset against its own card and paper before rejecting it, and write down exactly what was looked at |
 | cleanlab evaluation leakage | Cleaning + a fresh train/test re-split pushed AUC to 0.8820 | The fresh re-split removed the model's hardest cases from the *test* set too, inflating the score artificially | Re-ran with flagged rows removed from training only, test set left untouched → real AUC 0.6745 | A sudden metric jump that breaks a consistent pattern across many prior experiments is a signal to re-check the evaluation, not a result to celebrate |
 | Autoencoder lucky seed | A single training run reached AUC 0.6003, picked as the production model | Re-training with 5 different seeds (otherwise identical config) gave a range of 0.5699–0.6003, mean 0.5819 — the adopted run was a high outlier, 1.45 std devs above the mean | Replaced the deployed checkpoint with the seed closest to the 5-seed mean (0.5786) | A single training run's metric can be a lucky draw; check seed variance before trusting it |
 | Score saturation | Hard-clipping raw scores to [0,1] made two "flagged" players indistinguishable at a tied score of exactly 1.0 — one was a true cheater, the other legit | The clip function saturated extreme scores to the exact boundary, discarding information about *how* extreme they were | Replaced with a smooth sigmoid transform (fixed median/scale); AUC unchanged (monotonic transform) but scores no longer tie at the ceiling | A score calibration choice can silently destroy the information a human reviewer needs, even with identical AUC |
@@ -405,6 +407,8 @@ timeline
     Phase 3 : SHAP explainability : score saturation fix : ranked triage reframing
     Phase 4 : FastAPI backend : React frontend : accessibility pass : CORS fix
     Phase 5 : Model card : backend tests and CI : deployment to Cloud Run and Vercel
+    Review : Backend moved to Render : validation split and confidence intervals
+    Sequence models : Raw-tick models : next-tick anomaly detector
 ```
 
 | Phase | What was done | Outcome |
@@ -426,12 +430,14 @@ timeline
 | 4.4 | README, docs, screenshots | First public-facing documentation written |
 | 4.5/4.5b | Verification of the pushed branch | Found and fixed hardcoded CORS |
 | 5.1 | Model card | `docs/MODEL_CARD.md` written, every fact cited |
-| 5.2 | Backend tests + CI | 24 tests, GitHub Actions workflow |
+| 5.2 | Backend tests + CI | 22 tests (42 now), GitHub Actions workflow |
 | 5.3 | Deployment files prepared (Hugging Face Space + Vercel) | Not deployed yet; Docker unavailable locally, verified via a clean venv instead |
 | 5.4 | Real deployment | Hugging Face dropped (paid plan required); deployed to Cloud Run + Vercel instead |
 | 5.5 | This README rewrite | Reorganised into the structure you're reading now |
-| Validation split | Re-tuned on a validation split, confidence intervals, supervised baselines | Validation-tuned ensemble AUC 0.587; the earlier 0.6035 was tuned on the test set |
-| Sequence models 1-5 | Autoencoder, CNN and GRU on raw ticks; review-budget and calibration analysis | Unsupervised autoencoder no better; supervised CNN 0.797, used as a comparison |
+| Review 0–2 | Found the Cloud Run backend down (billing account closed) and moved it to Render's free tier | API runs the autoencoder in NumPy instead of PyTorch to fit 512 MB |
+| Review 3 | Demo GIF, new screenshots, demo script | Captured from the live site |
+| Review 4–6 | Re-tuned on a validation split, confidence intervals, supervised baselines | Validation-tuned ensemble AUC 0.587; the earlier 0.6035 was tuned on the test set |
+| Sequence models 0–6 | Autoencoder, CNN and GRU on raw ticks; review-budget and calibration analysis | Unsupervised autoencoder no better; supervised CNN 0.797, used as a comparison |
 | Next-tick detector | Predicts normal play from raw ticks, trained on legit players only | Best anomaly detector, AUC 0.698; not deployed |
 
 <!-- Owner: review and edit these in your own words -->
@@ -453,15 +459,15 @@ I built this project myself. I wrote the specifications for each phase, made eve
 ## Limitations and future work
 
 - **Low AUC means the deployed score is a weak signal.** 0.60 AUC-ROC is above chance but far from a strong classifier; at the default threshold, 4 of 5 flagged players are false positives.
-- **Out-of-range inputs can saturate near 1.0.** Scoring uses a sigmoid fixed to the training distribution; inputs far outside it can still push toward a ceiling score without that implying certainty.
-- **The bundled demo scores are not evidence of anything.** `sample_data/demo_players.csv` is sampled directly from the model's own training data.
-- **Archetype cluster separation is small** (0.073 average-score spread on a real analysis) — archetypes describe playing style, not suspicion level.
+- **Out-of-range inputs can saturate near 1.0.** Scoring uses a sigmoid with fixed constants (computed on the test split); inputs far outside that range can still push toward a ceiling score without that implying certainty.
+- **The bundled demo scores are not evidence of anything.** `sample_data/demo_players.csv` was sampled from the project's own dataset: 96 of its 124 rows are training rows.
+- **Archetype cluster separation is small** (0.073 average-score spread on the 124 demo players) — archetypes describe playing style, not suspicion level.
 - **Label dilution.** A cheater's label applies uniformly across all 30 of a player's engagements even though the cheat behaviour is unlikely active in all of them — unresolved; engagement-level modelling was tested as a fix and failed outright.
 - **Missing behavioural signal.** The dataset only captures 5 aim/firing channels — no wallhack-relevant signal (e.g. rotation toward not-yet-visible enemies) and no movement/positioning data.
 - **CS:GO-era data only.** Nothing here was tested on CS2.
 - **Cheats can adapt.** Published work on GAN-based aimbots shows that cheats can be built to stay hidden from automatic and manual checks. That applies to any behaviour-based detector, including this one.
 - **Upload limits**: `.csv` only, 10 MiB, 5,000 rows per upload, both overridable via `ARGUS_MAX_UPLOAD_BYTES`/`ARGUS_MAX_ROWS`.
-- **SQLite history is not persistent in the live deployment** — it is wiped on every container restart, redeploy, or scale-to-zero.
+- **SQLite history is not persistent in the live deployment** — it is wiped on every container restart, redeploy, or sleep.
 
 **Future work, not implemented:**
 
@@ -478,12 +484,13 @@ I built this project myself. I wrote the specifications for each phase, made eve
 ARGUS/
 ├── backend/
 │   ├── api/             # FastAPI routes, Pydantic schemas, error shaping
-│   ├── core/             # model.py, inference.py, clustering.py, explainer.py, config.py
+│   ├── core/             # serving: inference, ae_numpy, clustering, explainer, features, config
+│   │                     # training only: model, sequences, seq_models, forecast_model
 │   ├── db/               # SQLAlchemy models, session, CRUD
 │   ├── trained_models/   # committed model weights + the SHAP background artifact
 │   ├── trained_models_v2/ # validation-tuned 11-feature models (not deployed)
 │   ├── trained_models_seq/ # raw-tick models and their results (not deployed)
-│   ├── data/              # training fixtures (gitignored except via the export script)
+│   ├── data/              # dataset, features and splits (gitignored, not in the repo)
 │   ├── notebooks/         # research notebooks 01-16
 │   └── tests/
 ├── frontend/
@@ -495,13 +502,15 @@ ARGUS/
 │   │   └── styles/        # tokens.css -- the only place colours are defined
 │   └── public/
 ├── sample_data/          # demo_players.csv + its README
-├── scripts/                # export_runtime_artifacts.py, build_space.py
+├── scripts/                # training, single-run test evaluation, checks, exports, CI memory test
 ├── deploy/render/          # Dockerfile + requirements.txt for the Render backend
 ├── deploy/hf-space/        # earlier Dockerfile, used for Cloud Run
 └── docs/
     ├── MODEL_CARD.md      # the model card
     ├── DEPLOYMENT.md      # exact deployment steps
     ├── PROJECT_LOG.md     # full phase-by-phase decision history
+    ├── SERVING_OPTIONS.md, CALIBRATION_PROPOSAL.md, DEMO_SCRIPT.md
+    ├── media/             # demo GIF and result charts
     ├── mockups/
     └── screenshots/
 ```
@@ -522,14 +531,14 @@ npm run dev
 # -> http://localhost:5173
 ```
 
-Environment variables (both have a committed `.env.example`):
+Environment variables (both folders have a committed `.env.example`). Vite reads `frontend/.env.local` by itself. The backend does **not** load `backend/.env` by itself: set the variables in the shell, or add `--env-file backend/.env` to the `uvicorn` command.
 
 | Variable | Where | Default | Purpose |
 |---|---|---|---|
 | `VITE_API_BASE_URL` | `frontend/.env.local` | `http://localhost:8000/api/v1` | Where the frontend sends API requests (build-time only) |
-| `LOG_LEVEL` | `backend/.env` or shell | `INFO` | `DEBUG` also logs per-request timing and SHAP cache hit/miss |
-| `CORS_ORIGINS` | `backend/.env` or shell | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated origins the API accepts requests from |
-| `ARGUS_DB_PATH` | `backend/.env` or shell | `./argus.db` | SQLite file path — overridable for a container's writable mount |
+| `LOG_LEVEL` | shell or `--env-file` | `INFO` | `DEBUG` also logs per-request timing and SHAP cache hit/miss |
+| `CORS_ORIGINS` | shell or `--env-file` | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated origins the API accepts requests from |
+| `ARGUS_DB_PATH` | shell or `--env-file` | `./argus.db` | SQLite file path — overridable for a container's writable mount |
 
 **Changing ports**: if the frontend runs anywhere other than `http://localhost:5173`, the backend will reject its requests with a CORS error unless `CORS_ORIGINS` is set to match.
 
@@ -539,7 +548,7 @@ Training-only tooling (notebooks, retraining, `scripts/export_runtime_artifacts.
 
 ### Tests and CI
 
-Backend tests (`backend/tests/`) hit a real FastAPI `TestClient` against the real committed model artifacts — nothing is mocked — but every database read/write is redirected to a throwaway SQLite file; the real `backend/argus.db` is never opened.
+Backend tests (`backend/tests/`) hit a real FastAPI `TestClient` against the real committed model artifacts — nothing is mocked — but every database read/write is redirected to a throwaway SQLite file; the real `argus.db` (created in the folder the backend is started from) is never opened. Tests that need the dataset are skipped where it is missing, as in CI.
 
 ```bash
 uv sync
@@ -555,11 +564,11 @@ npm run lint
 npm run build
 ```
 
-Both suites run in CI on every push/PR to `main` and `build` (`.github/workflows/ci.yml`).
+Both suites run in CI on every push/PR to `main` and `build` (`.github/workflows/ci.yml`). A third job builds the Render image and runs it with 512 MB and 0.1 CPU.
 
 ### Deployment
 
-The frontend is deployed on Vercel and the backend is built for Render's free web service; both are free. Steps, CORS configuration and measured limits are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+The frontend is deployed on Vercel and the backend runs on Render's free web service; both are free. Steps, CORS configuration and measured limits are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ### Project docs index
 
@@ -568,6 +577,7 @@ The frontend is deployed on Vercel and the backend is built for Render's free we
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — exact steps to deploy the backend and frontend.
 - [`docs/SERVING_OPTIONS.md`](docs/SERVING_OPTIONS.md) — what it would take to serve the next-tick detector.
 - [`docs/CALIBRATION_PROPOSAL.md`](docs/CALIBRATION_PROPOSAL.md) — why the suspicion score is not a probability.
+- [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) — recording plan for a narrated demo video.
 
 ### Datasets and credits
 

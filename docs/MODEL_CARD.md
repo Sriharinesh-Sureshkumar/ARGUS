@@ -24,8 +24,8 @@ deployed**; see Section 4.5.
   trained only on legit-labelled rows; reconstruction error on a new
   player is the anomaly signal (source: `backend/core/model.py`,
   `Autoencoder`; `docs/PROJECT_LOG.md`, Phase 2.1).
-- **Ensemble**: each model's raw score is passed through a **sigmoid
-  normalisation fixed at training time** (not recomputed per upload),
+- **Ensemble**: each model's raw score is passed through a **fixed
+  sigmoid normalisation** (constants not recomputed per upload; Section 3),
   then combined as a weighted average,
   `ensemble_score = 0.3 * if_score + 0.7 * ae_score`
   (source: `backend/trained_models/scoring_config.json`,
@@ -45,15 +45,14 @@ deployed**; see Section 4.5.
 **Intended use**: triage and ranking of uploaded players for **human
 review** — producing a suspicion score (0–1) and rank so an
 investigator can prioritise which players to look at first (source:
-`README.md`, "Honest results"; `docs/PROJECT_LOG.md`, Phase 3.3,
+`README.md`, "Key design decisions"; `docs/PROJECT_LOG.md`, Phase 3.3,
 "reframe ARGUS's product behavior from 'binary flag' to 'ranked
 suspicion score for human review'").
 
 **Out of scope / not supported**:
 - **Automated bans or any automated enforcement action.** The system
   produces a ranked suspicion score for human review, explicitly *not*
-  a verdict (source: `README.md`, "This is a triage tool... nothing in
-  its output should be treated as proof of cheating"; `docs/PROJECT_LOG.md`,
+  a verdict (source: `README.md`, "What ARGUS is NOT"; `docs/PROJECT_LOG.md`,
   Phase 3.3).
 - **Single-match analysis.** The model scores a player from
   aggregate, per-player features computed across a fixed window of 30
@@ -73,11 +72,11 @@ suspicion score for human review'").
   The dataset's specific name/URL and licence terms are not recorded in
   this repo (see Section 8).
 - **A second dataset, CS2CD (HuggingFace), was evaluated and
-  rejected** during scoping: it turned out to be raw, unlabelled,
-  ~735M-row per-tick telemetry rather than the pre-windowed labelled
-  dataset its paper described, with no usable cheat labels in the
-  public repo (source: `docs/PROJECT_LOG.md`, Phase 0; `README.md`,
-  "Datasets and credits").
+  rejected** during scoping: the inspection found raw per-tick telemetry
+  (~735M rows) and no usable cheat labels (source: `docs/PROJECT_LOG.md`,
+  Phase 0). Its dataset card does describe labels: files with at least one
+  banned player were labelled by hand (Section 4.5). The two were not
+  reconciled.
 - **Row counts**: `cheaters.npy` shape `(2000, 30, 192, 5)`, `legit.npy`
   shape `(10000, 30, 192, 5)` — 2,000 cheater players and 10,000 legit
   players, each with 30 engagements of up to 192 ticks across 5 raw
@@ -92,8 +91,8 @@ suspicion score for human review'").
   legit / 2,000 cheater, matching X_train.npy + X_test.npy = 9,600 +
   2,400 = 12,000 exactly").
 - **11 features** (all computed per-player, aggregated across that
-  player's 30 engagements; source: `README.md`, "Upload format";
-  `backend/core/model.py`, `FEATURE_ORDER`):
+  player's 30 engagements; source: `README.md`, "Data and feature pipeline";
+  `backend/core/features.py`, `FEATURE_ORDER`):
 
   | Feature | Meaning |
   |---|---|
@@ -120,7 +119,8 @@ suspicion score for human review'").
   (`n_estimators=200`, `class_weight="balanced"`, `random_state=42`)
   predicted probabilities over the full 12,000-row feature table, and
   flagged rows were removed **from the training split only** — the test
-  split was left untouched (source: `backend/core/model.py`,
+  split was left untouched, though its labels influenced which training
+  rows were flagged (source: `backend/core/model.py`,
   `get_cleaned_train_test_data()`; `docs/PROJECT_LOG.md`, Phase 1.6/1.6.5).
   1,350 of 12,000 rows (11.25%) were flagged in the original Week-1 run
   (source: `docs/PROJECT_LOG.md`, Phase 1.6). 63% of the flagged issues
@@ -211,9 +211,9 @@ suspicion score for human review'").
 **UMAP** (source: `backend/notebooks/08_clustering.ipynb`):
 - `umap.UMAP(n_components=2, random_state=42)` fit on the same
   5-dimensional autoencoder latent space. `n_neighbors`/`min_dist` are
-  not set explicitly in the notebook, so they use umap-learn's library
-  defaults — the exact default values are not recorded in this repo
-  (not read from the installed library version).
+  not set in the notebook, so the library defaults apply: 15 and 0.1, with
+  the Euclidean metric (source: read from the saved
+  `backend/trained_models/umap_model.pkl`).
 
 **SHAP** (source: `backend/core/explainer.py`;
 `scripts/export_runtime_artifacts.py`; `docs/PROJECT_LOG.md`, Phase 3.1
@@ -291,21 +291,18 @@ evaluated on the ORIGINAL, untouched test set").
   sigmoid-normalization fix in Phase 3.2 (monotonic transform, "AUC-ROC
   unchanged... difference is noise-level") — this 0.6035 is the number
   for the scoring code actually running in production today (source:
-  `docs/PROJECT_LOG.md`, Phase 2.3, Phase 3.2; `README.md` states
-  0.6033, citing Phase 2.3 specifically, not the later 0.6035
-  re-measurement).
-- **Supervised reference ceiling: AUC 0.6745** (Random Forest,
+  `docs/PROJECT_LOG.md`, Phase 2.3, Phase 3.2).
+- **Supervised reference for the 11 features: AUC 0.6745** (Random Forest,
   cleanlab-cleaned training data, same untouched test set) — a
   **diagnostic-only** model, never deployed; included to show what a
   label-aware model could reach on the same features (source:
-  `docs/PROJECT_LOG.md`, "FINAL WEEK 1 OUTCOME"; `README.md`, "Honest
-  results").
+  `docs/PROJECT_LOG.md`, "FINAL WEEK 1 OUTCOME"). It is not a
+  ceiling for the data: the CNN on raw ticks reaches 0.797 (Section 4.5).
 - **Individual deployed-model AUC-ROC** (same test set, Phase 2.3
   final config): Isolation Forest alone 0.5941 (percentile-normalized);
   Autoencoder alone 0.5786 (seed=7, percentile-normalized) (source:
   `docs/PROJECT_LOG.md`, Phase 2.3).
-- **Validation-set usage for sweeps/threshold — explicitly NO, not a
-  separate validation set.** Every hyperparameter sweep (the
+- **No separate validation set was used for this configuration.** Every hyperparameter sweep (the
   Isolation-Forest 3×3 grid and the autoencoder 3×2 grid in Phase 2.2,
   the ensemble-weight sweep in Phase 2.2 and 2.3, and the F1-optimal
   threshold search in Phase 3.2) was evaluated directly against the
@@ -314,8 +311,8 @@ evaluated on the ORIGINAL, untouched test set").
   Phase 2.2 — "AUC-ROC decreased monotonically as w increased... Best:
   w=0.3, AUC-ROC 0.5987" measured the same way as every other sweep
   entry in that phase; Phase 3.2 — "Threshold selection on the full
-  2400-player test set"). The **only** validation split anywhere in
-  this pipeline is the autoencoder's internal 90/10 split of its
+  2400-player test set"). The **only** validation split in
+  this configuration is the autoencoder's internal 90/10 split of its
   legit-only **training** rows, used solely for early-stopping during
   AE training (source: `backend/notebooks/03_autoencoder.ipynb`), which
   is separate from, and does not substitute for, a held-out set for
@@ -526,23 +523,23 @@ cannot be compared.
   triage rather than binary flagging (source: `docs/PROJECT_LOG.md`,
   Phase 3.3).
 - **Out-of-range inputs can saturate near 1.0.** Scoring uses a
-  sigmoid fixed to the training distribution's median/scale, not
-  recomputed per upload; inputs far outside that distribution push
+  sigmoid with a fixed median and scale (computed on the test split), not
+  recomputed per upload; inputs far outside that range push
   toward (but, after the Phase 3.2 fix, no longer exactly reach, except
   at float-precision limits) a ceiling score without that implying
-  certainty (source: `README.md`, "Honest results"; `docs/PROJECT_LOG.md`,
+  certainty (source: `docs/PROJECT_LOG.md`,
   Phase 3.2 — one documented edge case where the `ae_score` *component*
   hits exactly 1.0 for 4/2,400 test players due to float32 underflow,
   though this never saturates the final `ensemble_score` since the IF
   weight is never saturated).
-- **`demo_players.csv` / `real_sample_124.csv` are training rows, not
-  held-out evidence.** Both are sampled directly from the model's own
-  training data (`features_hybrid.csv`, `pandas.sample(n=124,
-  random_state=42)`) — scores on them demonstrate the app working, not
-  model performance (source: `sample_data/README.md`; `README.md`,
-  "Honest results"; `docs/PROJECT_LOG.md`, Phase 4.2.2b, 4.3b).
-- **Archetype cluster separation is small.** On a real (non-training-saturated)
-  124-player analysis, the average `ensemble_score` spread across the
+- **`demo_players.csv` is not held-out evidence.** Its 124 rows were sampled
+  from the full feature table (`features_hybrid.csv`, `pandas.sample(n=124,
+  random_state=42)`): 96 are training rows and 28 are test rows — scores on them demonstrate the app working, not
+  model performance (source: `sample_data/README.md`; row counts from
+  `backend/trained_models_v2/split_indices_v2.npz`; `docs/PROJECT_LOG.md`,
+  Phase 4.2.2b, 4.3b).
+- **Archetype cluster separation is small.** On the same 124
+  demo players, the average `ensemble_score` spread across the
   three archetype clusters was **0.073** (0.584 high cluster − 0.511
   low cluster) — well under the 0.15 threshold the frontend itself
   uses to decide whether to show a "scores are similar across
@@ -572,7 +569,7 @@ cannot be compared.
 - **Application upload limits**: `.csv` files only, **10 MiB** max,
   **5,000 rows** max per upload, both overridable via
   `ARGUS_MAX_UPLOAD_BYTES` / `ARGUS_MAX_ROWS` env vars (source:
-  `backend/core/config.py`; `README.md`, "Upload format"). A measured
+  `backend/core/config.py`; `README.md`, "Limitations and future work"). A measured
   20,000-row upload took 36.7s end-to-end; cost appears to grow faster
   than linearly with row count (unprofiled) (source:
   `docs/PROJECT_LOG.md`, Phase 4.1.9).
@@ -591,16 +588,16 @@ cannot be compared.
   **human reviewer** to look at ranked, explained evidence before any
   action is taken; it does not and should not make that decision
   itself (source: `docs/PROJECT_LOG.md`, Phase 3.3; `README.md`,
-  "Honest results").
+  "What ARGUS is NOT").
 - **The score is a ranking signal, not proof.** An `ensemble_score`
   close to 1.0 means a player's behaviour is unusual relative to the
   training population under this specific 11-feature model — it is
   not, and is not presented as, evidence that cheating occurred
-  (source: `README.md`, "Honest results"; `docs/PROJECT_LOG.md`, Phase 3.3).
+  (source: `README.md`, "What ARGUS is NOT"; `docs/PROJECT_LOG.md`, Phase 3.3).
 
 ## 7. How to reproduce
 
-Exact commands from `README.md`, "Quick start":
+Exact commands from `README.md`, "Run locally":
 
 ```bash
 # Backend (from the repo root)
@@ -622,17 +619,23 @@ uv sync --extra train
 uv run python scripts/export_runtime_artifacts.py
 ```
 
-(source: `README.md`, "Quick start"; `pyproject.toml`,
+(source: `README.md`, "Run locally"; `pyproject.toml`,
 `[project.optional-dependencies] train`; `scripts/export_runtime_artifacts.py`
 docstring)
 
-Training itself is not captured as a single runnable pipeline script —
-it is documented narratively, phase by phase, across
-`backend/notebooks/01_eda.ipynb` through `08_clustering.ipynb` and
-`docs/PROJECT_LOG.md` (source: `README.md`, "Architecture" — "The
-offline training pipeline... is documented narratively, phase by
-phase, in docs/PROJECT_LOG.md rather than as a single committed
-pipeline script").
+There is no single pipeline script. The dataset is not in the repo, and the
+steps below need it in `backend/data/`:
+
+- **Deployed models**: notebooks `01`–`08`.
+- **Validation split, intervals, supervised baselines**: notebooks `09`–`11`.
+- **Models on raw ticks**: notebook `12` (data), `scripts/train_sequence_models.py`,
+  notebook `13` (selection), `scripts/evaluate_sequence_test.py`, notebooks
+  `14`–`16`.
+- **Next-tick detector**: `scripts/train_forecast_model.py`,
+  `scripts/evaluate_forecast_test.py`, `scripts/check_forecast_results.py`.
+
+Both evaluation scripts refuse to score the test set a second time.
+`docs/PROJECT_LOG.md` records what was done in each phase.
 
 ## 8. Not recorded in the repo
 
@@ -640,11 +643,6 @@ pipeline script").
   terms (`README.md` only says "a pre-processed Kaggle dataset... see
   the dataset's own page for licensing — not recorded in this repo").
 - CS2CD's (HuggingFace) license terms (same caveat, `README.md`).
-- umap-learn's exact `n_neighbors` / `min_dist` values used for the
-  production UMAP projection — the notebook only sets `n_components=2`
-  and `random_state=42`, leaving the rest at the installed library's
-  defaults, and the resolved default values are not captured anywhere
-  in the repo.
 - The exact epoch count / training run for the **very first**
   (Phase 2.1) autoencoder checkpoint before Phase 2.2/2.3 retrained
   it — Phase 2.1 only records "59 epochs before early stopping... final
@@ -662,25 +660,5 @@ pipeline script").
   faster-than-linear-looking cost growth between them).
 - Any uptime or load measurement of a hosted deployment. Hosting steps
   and pre-deployment measurements are in `docs/DEPLOYMENT.md`.
-- A model/package version number for `umap-learn`'s actual resolved
-  version at training time beyond the `>=0.5.12` pin in `README.md`'s
-  tech-stack table (that pin is the only recorded value; no separate
-  training-environment lockfile entry for it was located for this
-  check beyond `uv.lock`, which was not re-parsed line-by-line here).
-
----
-
-## README contradiction check
-
-One discrepancy was found between `README.md` and the full phase
-history in `docs/PROJECT_LOG.md`: **`README.md`'s "Honest results"
-section cites the ensemble AUC-ROC as 0.6033 (Phase 2.3's figure)**,
-but `docs/PROJECT_LOG.md`'s own **Phase 3.2** entry re-measures the
-same ensemble, after fixing the hard-clip-to-sigmoid normalization
-bug, at **0.6035** — explicitly noting the 0.0002 difference is
-"noise-level" since the transform is monotonic. This is not an error
-in the README (0.6033 is real and correctly cited to Phase 2.3), but
-the README does not mention that the actually-running production code
-(post-Phase-3.2) measures 0.6035, a trivially different number from a
-later phase. No other numeric contradictions were found between the
-two documents.
+- The `umap-learn` version used when the projection was fitted. `uv.lock`
+  pins 0.5.12 today; the notebook does not record its own version.
