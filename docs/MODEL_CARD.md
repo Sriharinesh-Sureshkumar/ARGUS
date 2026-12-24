@@ -330,6 +330,45 @@ evaluated on the ORIGINAL, untouched test set").
   recall 0.0700, F1 0.1191 (70 flagged, 42 false positives) (source:
   same).
 
+### 4.3 Review budget (test set, sequence models not deployed)
+
+Source: `backend/notebooks/15_triage_metrics.ipynb`;
+`backend/trained_models_seq/triage_metrics.json`.
+
+If an admin reviews only the `k` highest-scored of the 2,400 test players,
+how many are cheaters? Picking at random gives 16.7%. The headline budget,
+k = 100, was fixed before these results were computed.
+
+| Model | Top 25 | Top 50 | **Top 100** (95% CI) | Top 200 | Top 400 | Lift at 100 | Cheaters found at 100 |
+|---|---|---|---|---|---|---|---|
+| **B: CNN with attention** (sequences) | 100% | 94% | 92% (84%–97%) | 80% | 56% | 5.5x | 23.0% of 400 |
+| C: GRU with attention (sequences) | 96% | 90% | 85% (77%–92%) | 67% | 52% | 5.1x | 21.2% of 400 |
+| B, aim channels only (sequences) | 92% | 90% | 84% (76%–91%) | 70% | 52% | 5.0x | 21.0% of 400 |
+| LightGBM (11 features) | 48% | 44% | 42% (31%–50%) | 36% | 28% | 2.5x | 10.5% of 400 |
+| Logistic Regression (11 features) | 44% | 50% | 38% (29%–47%) | 34% | 32% | 2.3x | 9.5% of 400 |
+| Random Forest (11 features) | 56% | 42% | 34% (26%–45%) | 33% | 29% | 2.0x | 8.5% of 400 |
+| Isolation Forest (11 features) | 28% | 30% | 23% (15%–31%) | 22% | 23% | 1.4x | 5.8% of 400 |
+| Ensemble, validation-tuned (11 features) | 40% | 26% | 22% (15%–31%) | 22% | 20% | 1.3x | 5.5% of 400 |
+| A: conv autoencoder (sequences) | 28% | 34% | 25% (16%–34%) | 17% | 18% | 1.5x | 6.2% of 400 |
+| Isolation Forest + A | 32% | 32% | 22% (14%–30%) | 21% | 18% | 1.3x | 5.5% of 400 |
+
+![Precision at each review budget](media/precision_at_k.png)
+
+- **Shot timing may explain much of the sequence models' lead.** Cheaters'
+  shots are more often one tick off the usual 3-tick rhythm, which could come
+  from servers, lag, weapons or cheats. On validation, ranking by that share
+  alone puts 77 cheaters in the top 100 (B: 90, B on aim only: 80). In B's
+  validation top 100, 75 players have an unusually high share.
+- **The test set is one-sixth cheaters by construction.** With 1% cheaters and
+  the same hit rates, B's 92% would be about 37% and Logistic Regression's 38%
+  about 3%.
+- The ensemble and Isolation Forest intervals at k = 100 include chance.
+- On the 1,852 test players with no copied engagement in training, B's top 100
+  contains 90 cheaters, against 20.1 by chance.
+- Intervals are 2,000 stratified bootstrap resamples, without retraining
+  variation. Over five seeds B's precision at 100 is 0.88 ± 0.04. An interval
+  cannot go above 100%, so B's top 25 looks more certain than it is.
+
 ## 5. Known limitations
 
 - **Low AUC means the score is a weak signal.** 0.60 AUC-ROC is well

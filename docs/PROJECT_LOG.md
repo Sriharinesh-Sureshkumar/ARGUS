@@ -3501,3 +3501,18 @@ stratified resamples of the test set, seed 42, paired differences.
   models on the cleaned one; on validation this did not explain the gap
   (B on the cleaned set 0.813, LightGBM on the uncleaned set 0.629).
 - AntiCheatPT's AUC on CS2CD is on different data and is not comparable.
+
+## 2026-12-24 — Sequence models Phase 4: triage metrics
+
+- `backend/notebooks/15_triage_metrics.ipynb`: precision, recall and lift at
+  k = 25, 50, 100, 200, 400 from the saved test scores, with bootstrap CIs;
+  `docs/media/precision_at_k.png`; review budget table in MODEL_CARD 4.3.
+- Headline k = 100 was fixed first. Cheaters in the top 100 (95% CI; 16.7 by
+  chance): B 92 (84-97), C 85 (77-92), B aim only 84 (76-91), LightGBM 42
+  (31-50), Logistic Regression 38 (29-47), Random Forest 34 (26-45), A 25
+  (16-34), Isolation Forest 23 (15-31), ensemble 22 (15-31), Isolation
+  Forest + A 22 (14-30).
+- On validation, ranking by the off-rhythm share of shots alone puts 77
+  cheaters in the top 100 (B 90, B aim only 80), so the lead cannot be
+  presented as aim behaviour alone.
+- With 1% cheaters and the same hit rates, B's precision would be about 0.37.
