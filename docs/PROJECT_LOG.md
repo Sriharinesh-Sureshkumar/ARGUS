@@ -3477,3 +3477,27 @@ stratified resamples of the test set, seed 42, paired differences.
   3-tick rhythm. That share alone, with no aim data, has validation AUC
   0.7225. The cause (server, lag, weapon or cheat) is unknown. B retrained
   on aim only is 0.7814 ± 0.0091, on firing only 0.7355 ± 0.0083.
+
+## 2026-12-24 — Sequence models Phase 3: single test evaluation
+
+- `scripts/evaluate_sequence_test.py` scored the 2,400 test players once per
+  frozen model and seed, after a dry run that reproduced every saved
+  validation score. Statistics: `backend/notebooks/14_sequence_test_evaluation.ipynb`.
+- Test AUC-ROC (95% CI, best validation seed; mean ± std over seeds 0-4):
+  A conv autoencoder 0.543 (0.511-0.573; 0.538 ± 0.004), B attention CNN
+  0.797 (0.769-0.824; 0.794 ± 0.004), C attention GRU 0.798 (0.771-0.823;
+  0.791 ± 0.006), Isolation Forest + A 0.582 (0.552-0.611; 0.579 ± 0.002),
+  B on aim channels only 0.789 (0.762-0.815; 0.783 ± 0.006).
+- Paired differences: B minus Logistic Regression +0.163 [+0.125, +0.202],
+  LightGBM +0.168 [+0.131, +0.204], Random Forest +0.172 [+0.137, +0.207].
+  A minus the 11-feature autoencoder -0.013 [-0.048, +0.022] (includes 0);
+  A minus Isolation Forest -0.041 [-0.079, -0.006] (A is worse).
+- On the 1,852 test players who share no engagement with `train_fit`: B 0.792
+  (0.764-0.819), C 0.786, B aim only 0.780, Logistic Regression 0.628.
+- Supervised temporal models improved AUC, supporting that aggregation lost
+  signal. The unsupervised one did not. Shot timing may reflect recording
+  conditions, and aim channels could carry some of it too.
+- B and C trained on the uncleaned `train_fit`, the 11-feature supervised
+  models on the cleaned one; on validation this did not explain the gap
+  (B on the cleaned set 0.813, LightGBM on the uncleaned set 0.629).
+- AntiCheatPT's AUC on CS2CD is on different data and is not comparable.
