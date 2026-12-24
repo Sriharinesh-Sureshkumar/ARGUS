@@ -3565,3 +3565,29 @@ stratified resamples of the test set, seed 42, paired differences.
   features and not raw ticks.
 - Checks: 42 backend tests pass, frontend lint and build pass, the 35 earlier
   model and data files are unchanged. Nothing was deployed.
+
+## 2026-12-24 — Documentation and file audit
+
+Read README, this log, the other docs, code, config, scripts and notebook
+text, and checked claims against the code and saved files. Earlier entries are
+unchanged; where they disagree with this one, use this one.
+
+- Demo CSV: described as training rows. It was sampled from the whole feature
+  table; 96 of the 124 rows are training rows and 28 are test rows. The
+  124-player analysis behind the 0.073 cluster spread uses the same rows.
+- Deployed models: cleanlab looked at all 12,000 rows and removed training rows
+  only, so test labels influenced which rows were dropped. The README said it
+  ran on training rows only. The validation-tuned models do not have this issue.
+- The sigmoid constants come from the test split, not from training.
+- CS2CD: the Phase 0 inspection found no usable labels, but its dataset card
+  describes hand-labelled files. The two were not reconciled.
+- 0.6745 is a reference for the 11 features, not a ceiling for the data.
+- UMAP used 15 neighbours and min_dist 0.1, read from the saved model.
+- `backend/.env` is not loaded automatically; use `--env-file`. Setup text fixed.
+- Render replaces Cloud Run in the env examples and hf-space files. README now
+  covers the hosting move, all CI jobs, the full layout and docs index.
+- `scripts/build_space.py` now skips `trained_models_seq/` (its local cache is
+  about 1.4 GB), `argus.db` and `.env`. Staged size: 50 files, 12.99 MB.
+- Removed the unused root `main.py` stub.
+- Checks: 42 backend tests, frontend lint and build pass; no broken links in
+  the Markdown files. No model, data or scoring change.

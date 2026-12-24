@@ -11,10 +11,10 @@ pinned: false
 <!--
   This folder was built for a Hugging Face Space (Docker SDK), but
   Docker Spaces turned out to require a paid Hugging Face plan, so HF
-  was not used for the live deployment. This folder, its Dockerfile,
-  and scripts/build_space.py are kept as-is and reused unchanged to
-  build the real backend on Google Cloud Run -- see
-  docs/DEPLOYMENT.md. The YAML front matter above is inert outside of
+  was never used. This folder, its Dockerfile and
+  scripts/build_space.py built the Google Cloud Run backend instead,
+  which stopped serving in December 2026. The live backend uses
+  deploy/render/ -- see docs/DEPLOYMENT.md. The YAML front matter above is inert outside of
   an actual HF Space; it is harmless if this file is staged alongside
   the Cloud Run build.
 -->

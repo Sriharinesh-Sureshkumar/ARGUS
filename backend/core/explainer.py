@@ -63,7 +63,7 @@ _explainer = None
 # shap.KernelExplainer.shap_values() mutates instance state
 # (self.nsamplesAdded, self.maskMatrix, ...) with no internal locking,
 # so two requests computing SHAP for different players at the same
-# time -- e.g. React 18 StrictMode's deliberate double effect-invoke
+# time -- e.g. React StrictMode's deliberate double effect-invoke
 # in dev, each hitting GET /player in its own FastAPI threadpool
 # thread -- corrupt each other's in-progress sampling and raise
 # (observed: "IndexError: index out of bounds" inside addsample()).

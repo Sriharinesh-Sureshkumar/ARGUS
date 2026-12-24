@@ -16,7 +16,8 @@ no PyTorch: the API runs the autoencoder in NumPy.
    decide whether to continue.
 2. **New > Web Service**, pick this repo, then set:
    - Language: **Docker**
-   - Branch: `build` (change to `main` after merging)
+   - Branch: `main` (the live service was created from `build`; change it in
+     its Settings if it should follow `main`)
    - Dockerfile Path: `./deploy/render/Dockerfile` (Root Directory empty)
    - Instance type: **Free**
    - Health Check Path: `/api/v1/health`
@@ -50,13 +51,13 @@ Measured on 2026-12-22 by the CI `render-image` job
 
 ### On the live service
 
-Measured on 2026-12-23 from one machine against
+Measured on 2026-12-23 and 24 from one machine against
 https://argus-1bql.onrender.com. Request times are for an instance that
-was already awake; the wake from sleep was timed once.
+was already awake; the wake from sleep was timed twice.
 
 | Step | Result |
 |---|---|
-| Wake from sleep (first health request) | 193 s |
+| Wake from sleep (first health request) | 193 s and 207.5 s |
 | Health, awake | 200 in 0.8 s |
 | Upload, 8 players | 0.7 s |
 | Upload, 124 players | 1.4 s |
@@ -151,7 +152,7 @@ closed. These steps are kept for reference.
      --region us-central1 \
      --update-env-vars CORS_ORIGINS=https://argus-gamma-puce.vercel.app
    ```
-   A real service account has no `ARGUS_DB_PATH` override needed —
+   No `ARGUS_DB_PATH` override is needed —
    the Dockerfile already sets it to `/data/argus.db`, a writable path
    inside the container's own (ephemeral) filesystem.
 
@@ -237,4 +238,4 @@ browser console CORS errors.
   --max-instances 1` deliberately — it is not provisioned for real
   concurrent load.
 - Hugging Face Docker Spaces were considered first but require a paid
-  plan, so they were not used; see the note under Prerequisites above.
+  plan, so they were not used.

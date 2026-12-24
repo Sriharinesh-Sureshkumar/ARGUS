@@ -1,9 +1,10 @@
 # ARGUS backend -- CPU-only container image.
 #
 # Originally built for a Hugging Face Space (Docker SDK); HF Docker
-# Spaces turned out to require a paid plan, so this image is instead
-# built and deployed via `gcloud run deploy --source` on Google Cloud
-# Run (docs/DEPLOYMENT.md). Kept in `deploy/hf-space/` unchanged --
+# Spaces turned out to require a paid plan, so this image was deployed
+# with `gcloud run deploy --source` on Google Cloud Run instead, until
+# December 2026. The live backend uses deploy/render/Dockerfile
+# (docs/DEPLOYMENT.md). Kept in `deploy/hf-space/` unchanged --
 # the folder is not renamed and scripts/build_space.py still stages
 # from it -- since the image itself (CPU-only, port 7860, non-root
 # user) is identical either way.

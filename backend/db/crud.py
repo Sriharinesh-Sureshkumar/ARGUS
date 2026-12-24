@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 # Guards the whole check-cache / compute / write-cache sequence in
 # get_or_compute_shap() below. Without it, two concurrent requests for
-# the same never-cached player (e.g. React 18 StrictMode's deliberate
+# the same never-cached player (e.g. React StrictMode's deliberate
 # double effect-invoke in dev, each landing in its own FastAPI
 # threadpool thread) can both see an empty cache, both compute, and
 # both commit -- 22 duplicate rows for one player, not a crash, but
@@ -36,7 +36,7 @@ def create_analysis(
     flag_threshold: float = 0.5,
     model_version: str = "v1.0",
 ) -> Analysis:
-    """Write one Analysis + N Player + N*11 SHAPValue rows.
+    """Write one Analysis + N Player rows.
 
     player_results: list of dicts, one per player, each with keys
     player_id, rank, ensemble_score, if_score, ae_score, is_flagged,
