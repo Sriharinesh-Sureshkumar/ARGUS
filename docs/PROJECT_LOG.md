@@ -3516,3 +3516,16 @@ stratified resamples of the test set, seed 42, paired differences.
   cheaters in the top 100 (B 90, B aim only 80), so the lead cannot be
   presented as aim behaviour alone.
 - With 1% cheaters and the same hit rates, B's precision would be about 0.37.
+
+## 2026-12-24 — Sequence models Phase 5: calibration
+
+- `backend/notebooks/16_calibration.ipynb`: Platt and isotonic fitted on
+  validation, evaluated on test; `docs/media/reliability.png`; MODEL_CARD 4.4.
+- Test Brier, raw to Platt: production ensemble 0.2721 to 0.1365,
+  validation-tuned ensemble 0.2853 to 0.1375, LightGBM 0.2039 to 0.1342,
+  B 0.1615 to 0.0958. Always answering 0.167 gives 0.1389.
+- Test ECE, raw to Platt: 0.3643 to 0.0031, 0.3707 to 0.0055, 0.2040 to
+  0.0076, 0.2170 to 0.0237 (B stays just above its chance level of 0.0209).
+- Platt left every AUC unchanged; isotonic lowered each by 0.002 to 0.010.
+- Serving unchanged. `docs/CALIBRATION_PROPOSAL.md` recommends labelling the
+  score "not a probability" and not showing a calibrated number for now.

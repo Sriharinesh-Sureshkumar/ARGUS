@@ -369,6 +369,41 @@ k = 100, was fixed before these results were computed.
   variation. Over five seeds B's precision at 100 is 0.88 ± 0.04. An interval
   cannot go above 100%, so B's top 25 looks more certain than it is.
 
+### 4.4 Calibration (test set, not served)
+
+Source: `backend/notebooks/16_calibration.ipynb`;
+`backend/trained_models_seq/calibration.json`. Platt scaling and isotonic
+regression were fitted on validation and evaluated on test.
+
+| Model | Method | Brier (95% CI) | ECE, 10 bins | AUC-ROC |
+|---|---|---|---|---|
+| Production ensemble | raw score | 0.272 (0.268–0.277) | 0.364 | 0.604 |
+| | Platt | 0.137 (0.135–0.138) | 0.003 | 0.604 |
+| | isotonic | 0.136 (0.135–0.138) | 0.007 | 0.602 |
+| LightGBM | raw score | 0.204 (0.196–0.212) | 0.204 | 0.629 |
+| | Platt | 0.134 (0.132–0.136) | 0.008 | 0.629 |
+| | isotonic | 0.134 (0.132–0.137) | 0.006 | 0.618 |
+| B: CNN with attention | raw score | 0.162 (0.153–0.170) | 0.217 | 0.797 |
+| | Platt | 0.096 (0.090–0.103) | 0.024 | 0.797 |
+| | isotonic | 0.096 (0.090–0.103) | 0.024 | 0.795 |
+
+Always answering 16.7% gives a Brier score of 0.139.
+
+![Reliability diagrams](media/reliability.png)
+
+- **The suspicion score is not a probability.** Test players scoring 0.9 or
+  more on the production ensemble were cheaters 38% of the time (37 players).
+- Calibration repairs the scale, not the ranking. The calibrated ensemble is
+  only slightly better than always answering 16.7%.
+- B's ECE of 0.024 is just above what a perfectly calibrated model would show
+  by chance (95th percentile 0.021), so a small error remains.
+- Calibration uses cheat labels, including for the unsupervised ensemble, and
+  the probabilities hold only where about 16.7% of players cheat.
+- The 400 test cheaters are spread over 10 bins, so single bins are noisy.
+  Validation was inside the production ensemble's training data and chose B's
+  settings.
+- Serving is unchanged; see `docs/CALIBRATION_PROPOSAL.md`.
+
 ## 5. Known limitations
 
 - **Low AUC means the score is a weak signal.** 0.60 AUC-ROC is well
