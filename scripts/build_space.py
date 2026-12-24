@@ -1,7 +1,8 @@
 """ARGUS Phase 5.3 -- stage exactly the files the Hugging Face Space
 Docker build needs into build/space/ (gitignored via the repo's
 existing blanket `build/` rule), nothing more: no dev files, no
-argus.db, no backend/data/, no notebooks, no tests.
+argus.db, no backend/data/, no notebooks, no tests, no raw-tick models.
+Last used for Google Cloud Run; the live backend uses deploy/render/.
 
 Run from the repo root:
     uv run python scripts/build_space.py
@@ -14,7 +15,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 STAGING_DIR = REPO_ROOT / "build" / "space"
 TEN_MB = 10 * 1024 * 1024
 
-_SKIP_NAMES = {"__pycache__", "data", "notebooks", "tests"}
+_SKIP_NAMES = {"__pycache__", "data", "notebooks", "tests", "trained_models_seq", "argus.db", ".env"}
 
 
 def _ignore_backend_only(_dir_path: str, names: list[str]) -> set[str]:
@@ -32,7 +33,7 @@ def main() -> None:
         shutil.rmtree(STAGING_DIR)
     STAGING_DIR.mkdir(parents=True)
 
-    # backend/ code + trained_models only -- never data/, notebooks/, tests/.
+    # backend/ code + the model files the API loads -- see _SKIP_NAMES.
     _copy_tree(REPO_ROOT / "backend", STAGING_DIR / "backend", ignore=_ignore_backend_only)
 
     # sample_data/ so the Space has something to try the demo with.
