@@ -1,0 +1,49 @@
+{
+  "config": {
+    "width": 24,
+    "lr": 0.001,
+    "dropout": 0.3,
+    "train_set": "full"
+  },
+  "gap": 50,
+  "seed": 0,
+  "folds": [
+    {
+      "train": 7600,
+      "held_out": 1920,
+      "cheaters": 320,
+      "auc": 0.844875,
+      "epochs": 16
+    },
+    {
+      "train": 7520,
+      "held_out": 1920,
+      "cheaters": 320,
+      "auc": 0.8079179687499999,
+      "epochs": 29
+    },
+    {
+      "train": 7510,
+      "held_out": 1920,
+      "cheaters": 320,
+      "auc": 0.8056484374999999,
+      "epochs": 16
+    },
+    {
+      "train": 7520,
+      "held_out": 1920,
+      "cheaters": 320,
+      "auc": 0.80838671875,
+      "epochs": 20
+    },
+    {
+      "train": 7602,
+      "held_out": 1920,
+      "cheaters": 320,
+      "auc": 0.8037109375000001,
+      "epochs": 20
+    }
+  ],
+  "auc_mean": 0.8141078125,
+  "auc_std": 0.01730116283058824
+}

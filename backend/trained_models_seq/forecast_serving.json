@@ -1,0 +1,19 @@
+{
+  "pack_kb": 213.5986328125,
+  "parameters_kb": 225.65234375,
+  "players_compared": 200,
+  "max_relative_gap_to_torch": 0.00039255619049072266,
+  "one_player_ms": {
+    "median": 7.281700001840363,
+    "p95": 10.278354998990835
+  },
+  "hundred_players_ms_median": 1041.4751999996952,
+  "peak_extra_mb_by_batch_size": {
+    "1": 2.3057022094726562,
+    "10": 22.75574493408203
+  },
+  "tick_csv_kb_per_player": 141.744140625,
+  "tick_csv_gzip_kb_per_player": 33.88408203125,
+  "rank_correlation_with_torch": 1.0,
+  "torch_imported": false
+}

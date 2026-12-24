@@ -3429,3 +3429,139 @@ stratified resamples of the test set, seed 42, paired differences.
   distinguishably better than the ensemble.
 - README and MODEL_CARD now show the validation-tuned results beside the
   previous (test-tuned) ones. Production artifacts not swapped.
+
+## 2026-12-24 — Sequence models Phase 0: orientation checks
+
+- `build` and `main` matched origin; 28 backend tests, frontend lint and
+  build passed. Branch `feat/sequence-models` created from `build`.
+- The live backend serves the previous (test-tuned) config; its scores for
+  the 124-player sample equal the local API's. Waking took 207.5 s.
+- The validation-tuned results were re-read from saved outputs and match.
+- cleanlab removed 536 of the 1,280 `train_fit` cheaters, judged on the 11
+  aggregated features. The supervised sequence models may therefore also
+  try the uncleaned `train_fit`, selected on validation only.
+
+## 2026-12-24 — Sequence models Phase 1: raw tick pipeline
+
+- `backend/core/sequences.py`, `backend/notebooks/12_sequence_data.ipynb`,
+  `backend/tests/test_sequences.py` (5 tests; 33 in total pass).
+- Same cleaning as notebook 02: 4,745 yaw ticks clipped, 0 pitch. The 47
+  leading ticks it left empty (37 players) are set to 0.
+- Rows checked against `features_hybrid.csv`: three features match for all
+  12,000 players, `peak_yaw_delta` for 11,997. The other 3 have an
+  engagement starting on an artifact, which the old aggregation skipped.
+- Split indices are those of notebook 09. Channel mean/std are fitted on
+  `train_fit` only (`trained_models_seq/channel_stats.json`).
+- Peak private memory 0.75 GB. The cleaned cache is not committed.
+
+## 2026-12-24 — Sequence models Phase 2: training and data checks
+
+- `backend/core/seq_models.py`, `scripts/train_sequence_models.py`,
+  `backend/notebooks/13_sequence_models.ipynb`, 6 tests (39 in total pass).
+  22 configs x 5 seeds (A 6, B 8, C 8). No test player was scored.
+- Validation AUC, mean ± std over seeds 0-4 (seed 7): A conv autoencoder,
+  mean of all 30 errors, 0.5506 ± 0.0036 (0.5486); B attention CNN
+  0.8325 ± 0.0074 (0.8081); C attention GRU 0.8151 ± 0.0091 (0.8046).
+  Isolation Forest + A at IF weight 0.4: 0.5773 ± 0.0022. On the same set
+  Isolation Forest is 0.5668 and LightGBM 0.6246.
+- These are optimistic: validation picked the epoch (B, C), k (A) and config.
+- B and C did better on the uncleaned `train_fit` in every pairing.
+- C reads 4 ticks per step to fit in 4 GB. All A runs and some C runs used
+  all 40 epochs, so they may be slightly undertrained.
+- Data problem 1: 40,404 engagements are listed under more than one player
+  (450 under both a cheater and a legit player). 439 of 1,920 validation and
+  548 of 2,400 test players share an engagement with `train_fit`. Without
+  those validation players B is 0.8186; retrained with related rows kept
+  apart it is 0.8141 ± 0.0173 over 5 folds.
+- Data problem 2: cheaters' shots are more often one tick off the usual
+  3-tick rhythm. That share alone, with no aim data, has validation AUC
+  0.7225. The cause (server, lag, weapon or cheat) is unknown. B retrained
+  on aim only is 0.7814 ± 0.0091, on firing only 0.7355 ± 0.0083.
+
+## 2026-12-24 — Sequence models Phase 3: single test evaluation
+
+- `scripts/evaluate_sequence_test.py` scored the 2,400 test players once per
+  frozen model and seed, after a dry run that reproduced every saved
+  validation score. Statistics: `backend/notebooks/14_sequence_test_evaluation.ipynb`.
+- Test AUC-ROC (95% CI, best validation seed; mean ± std over seeds 0-4):
+  A conv autoencoder 0.543 (0.511-0.573; 0.538 ± 0.004), B attention CNN
+  0.797 (0.769-0.824; 0.794 ± 0.004), C attention GRU 0.798 (0.771-0.823;
+  0.791 ± 0.006), Isolation Forest + A 0.582 (0.552-0.611; 0.579 ± 0.002),
+  B on aim channels only 0.789 (0.762-0.815; 0.783 ± 0.006).
+- Paired differences: B minus Logistic Regression +0.163 [+0.125, +0.202],
+  LightGBM +0.168 [+0.131, +0.204], Random Forest +0.172 [+0.137, +0.207].
+  A minus the 11-feature autoencoder -0.013 [-0.048, +0.022] (includes 0);
+  A minus Isolation Forest -0.041 [-0.079, -0.006] (A is worse).
+- On the 1,852 test players who share no engagement with `train_fit`: B 0.792
+  (0.764-0.819), C 0.786, B aim only 0.780, Logistic Regression 0.628.
+- Supervised temporal models improved AUC, supporting that aggregation lost
+  signal. The unsupervised one did not. Shot timing may reflect recording
+  conditions, and aim channels could carry some of it too.
+- B and C trained on the uncleaned `train_fit`, the 11-feature supervised
+  models on the cleaned one; on validation this did not explain the gap
+  (B on the cleaned set 0.813, LightGBM on the uncleaned set 0.629).
+- AntiCheatPT's AUC on CS2CD is on different data and is not comparable.
+
+## 2026-12-24 — Sequence models Phase 4: triage metrics
+
+- `backend/notebooks/15_triage_metrics.ipynb`: precision, recall and lift at
+  k = 25, 50, 100, 200, 400 from the saved test scores, with bootstrap CIs;
+  `docs/media/precision_at_k.png`; review budget table in MODEL_CARD 4.3.
+- Headline k = 100 was fixed first. Cheaters in the top 100 (95% CI; 16.7 by
+  chance): B 92 (84-97), C 85 (77-92), B aim only 84 (76-91), LightGBM 42
+  (31-50), Logistic Regression 38 (29-47), Random Forest 34 (26-45), A 25
+  (16-34), Isolation Forest 23 (15-31), ensemble 22 (15-31), Isolation
+  Forest + A 22 (14-30).
+- On validation, ranking by the off-rhythm share of shots alone puts 77
+  cheaters in the top 100 (B 90, B aim only 80), so the lead cannot be
+  presented as aim behaviour alone.
+- With 1% cheaters and the same hit rates, B's precision would be about 0.37.
+
+## 2026-12-24 — Sequence models Phase 5: calibration
+
+- `backend/notebooks/16_calibration.ipynb`: Platt and isotonic fitted on
+  validation, evaluated on test; `docs/media/reliability.png`; MODEL_CARD 4.4.
+- Test Brier, raw to Platt: production ensemble 0.2721 to 0.1365,
+  validation-tuned ensemble 0.2853 to 0.1375, LightGBM 0.2039 to 0.1342,
+  B 0.1615 to 0.0958. Always answering 0.167 gives 0.1389.
+- Test ECE, raw to Platt: 0.3643 to 0.0031, 0.3707 to 0.0055, 0.2040 to
+  0.0076, 0.2170 to 0.0237 (B stays just above its chance level of 0.0209).
+- Platt left every AUC unchanged; isotonic lowered each by 0.002 to 0.010.
+- Serving unchanged. `docs/CALIBRATION_PROPOSAL.md` recommends labelling the
+  score "not a probability" and not showing a calibrated number for now.
+
+## 2026-12-24 — Next-tick anomaly detector
+
+- `scripts/train_forecast_model.py`: a causal Conv1D network trained on legit
+  players only predicts the next tick's aim movement and shot; players are
+  scored by how far their surprise-over-time profile is from the legit one.
+- Search on validation: 4 configs, 8 scores each, seeds 0-4. Best: width 64,
+  last 64 ticks, profile distance on aim and firing, 0.6926 ± 0.0032 (aim only
+  0.6663 ± 0.0029). Isolation Forest there is 0.5668, with A 0.5773.
+- Frozen, then the test set was scored once
+  (`scripts/evaluate_forecast_test.py`). AUC-ROC 0.698 (0.669-0.726; seeds 0-4
+  0.699 ± 0.002; seed 7 0.704), AUC-PR 0.420. Aim only 0.674 (0.641-0.703).
+- Paired differences: ensemble +0.111 [+0.073, +0.148], Isolation Forest +0.114
+  [+0.075, +0.150], Logistic Regression +0.065 [+0.027, +0.104], B -0.099
+  [-0.129, -0.069]. Aim only minus Logistic Regression +0.040 [-0.000, +0.084].
+- On the 1,852 test players with no copied engagement: 0.694 (0.662-0.726).
+- `scripts/check_forecast_results.py`: 68 cheaters in the test top 100 (60-80;
+  seeds 68.4 ± 2.2), aim only 61 (53-72). On validation, comparing only players
+  with similar shot timing, AUC goes from 0.693 to 0.667 (B: 0.833 to 0.784).
+- Semi-supervised: labels chose the legit players and the version. The design
+  came after other models' test results were known.
+
+## 2026-12-24 — Sequence models Phase 6: docs, limits, serving options
+
+- Decision: ARGUS stays an anomaly detection project. The supervised CNN and GRU
+  are comparisons only, and no more supervised models are planned.
+- README results now lead with the next-tick detector; MODEL_CARD 4.5 covers all
+  temporal models, related research and limits. "The ceiling is in the data" is
+  now stated for the 11 aggregated features only.
+- `docs/SERVING_OPTIONS.md`, measured with `scripts/measure_forecast_serving.py`:
+  a NumPy version ranks 200 validation players the same as PyTorch; 214 KB,
+  7.3 ms per player and 2.3 MB of extra memory on the laptop. ONNX Runtime was
+  not measured. Recommendation: keep it offline, because the app accepts 11
+  features and not raw ticks.
+- Checks: 42 backend tests pass, frontend lint and build pass, the 35 earlier
+  model and data files are unchanged. Nothing was deployed.

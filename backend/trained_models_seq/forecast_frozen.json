@@ -1,0 +1,13 @@
+{
+  "config": {
+    "width": 64,
+    "start": 128,
+    "lr": 0.001
+  },
+  "scores": {
+    "primary": "profile_distance_all",
+    "secondary": "profile_distance_aim"
+  },
+  "primary": 2,
+  "secondary": 1
+}

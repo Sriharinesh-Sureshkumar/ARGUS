@@ -13,6 +13,9 @@ PyTorch autoencoder**, both trained in an unsupervised, legit-only
 ("novelty detection") fashion on 11 per-player aim/firing-behaviour
 features (source: `docs/PROJECT_LOG.md`, Phase 2.1; `backend/core/model.py`).
 
+A stronger anomaly detector on raw ticks is trained and evaluated but **not
+deployed**; see Section 4.5.
+
 - **Isolation Forest** (`sklearn.ensemble.IsolationForest`): fit only on
   legit-labelled training rows; scores a player by how easily an
   isolation tree separates them from that legit population (source:
@@ -330,7 +333,190 @@ evaluated on the ORIGINAL, untouched test set").
   recall 0.0700, F1 0.1191 (70 flagged, 42 false positives) (source:
   same).
 
+### 4.3 Review budget (test set, sequence models not deployed)
+
+Source: `backend/notebooks/15_triage_metrics.ipynb`;
+`backend/trained_models_seq/triage_metrics.json`. The next-tick rows were added
+later, from `scripts/check_forecast_results.py`; they are not in the chart.
+
+If an admin reviews only the `k` highest-scored of the 2,400 test players,
+how many are cheaters? Picking at random gives 16.7%. The headline budget,
+k = 100, was fixed before these results were computed.
+
+| Model | Top 25 | Top 50 | **Top 100** (95% CI) | Top 200 | Top 400 | Lift at 100 | Cheaters found at 100 |
+|---|---|---|---|---|---|---|---|
+| **B: CNN with attention** (sequences) | 100% | 94% | 92% (84%–97%) | 80% | 56% | 5.5x | 23.0% of 400 |
+| **Next-tick anomaly detector** (sequences) | 92% | 88% | 68% (60%–80%) | 52% | 38% | 4.1x | 17.0% of 400 |
+| Next-tick, aim surprise only (sequences) | 88% | 76% | 61% (53%–72%) | 49% | 38% | 3.7x | 15.2% of 400 |
+| C: GRU with attention (sequences) | 96% | 90% | 85% (77%–92%) | 67% | 52% | 5.1x | 21.2% of 400 |
+| B, aim channels only (sequences) | 92% | 90% | 84% (76%–91%) | 70% | 52% | 5.0x | 21.0% of 400 |
+| LightGBM (11 features) | 48% | 44% | 42% (31%–50%) | 36% | 28% | 2.5x | 10.5% of 400 |
+| Logistic Regression (11 features) | 44% | 50% | 38% (29%–47%) | 34% | 32% | 2.3x | 9.5% of 400 |
+| Random Forest (11 features) | 56% | 42% | 34% (26%–45%) | 33% | 29% | 2.0x | 8.5% of 400 |
+| Isolation Forest (11 features) | 28% | 30% | 23% (15%–31%) | 22% | 23% | 1.4x | 5.8% of 400 |
+| Ensemble, validation-tuned (11 features) | 40% | 26% | 22% (15%–31%) | 22% | 20% | 1.3x | 5.5% of 400 |
+| A: conv autoencoder (sequences) | 28% | 34% | 25% (16%–34%) | 17% | 18% | 1.5x | 6.2% of 400 |
+| Isolation Forest + A | 32% | 32% | 22% (14%–30%) | 21% | 18% | 1.3x | 5.5% of 400 |
+
+![Precision at each review budget](media/precision_at_k.png)
+
+- **Shot timing may explain much of the supervised sequence models' lead.** Cheaters'
+  shots are more often one tick off the usual 3-tick rhythm, which could come
+  from servers, lag, weapons or cheats. On validation, ranking by that share
+  alone puts 77 cheaters in the top 100 (B: 90, B on aim only: 80). In B's
+  validation top 100, 75 players have an unusually high share.
+- **The test set is one-sixth cheaters by construction.** With 1% cheaters and
+  the same hit rates, B's 92% would be about 37% and Logistic Regression's 38%
+  about 3%.
+- The ensemble and Isolation Forest intervals at k = 100 include chance.
+- On the 1,852 test players with no copied engagement in training, B's top 100
+  contains 90 cheaters, against 20.1 by chance.
+- Intervals are 2,000 stratified bootstrap resamples, without retraining
+  variation. Over five seeds B's precision at 100 is 0.88 ± 0.04. An interval
+  cannot go above 100%, so B's top 25 looks more certain than it is.
+
+### 4.4 Calibration (test set, not served)
+
+Source: `backend/notebooks/16_calibration.ipynb`;
+`backend/trained_models_seq/calibration.json`. Platt scaling and isotonic
+regression were fitted on validation and evaluated on test.
+
+| Model | Method | Brier (95% CI) | ECE, 10 bins | AUC-ROC |
+|---|---|---|---|---|
+| Production ensemble | raw score | 0.272 (0.268–0.277) | 0.364 | 0.604 |
+| | Platt | 0.137 (0.135–0.138) | 0.003 | 0.604 |
+| | isotonic | 0.136 (0.135–0.138) | 0.007 | 0.602 |
+| LightGBM | raw score | 0.204 (0.196–0.212) | 0.204 | 0.629 |
+| | Platt | 0.134 (0.132–0.136) | 0.008 | 0.629 |
+| | isotonic | 0.134 (0.132–0.137) | 0.006 | 0.618 |
+| B: CNN with attention | raw score | 0.162 (0.153–0.170) | 0.217 | 0.797 |
+| | Platt | 0.096 (0.090–0.103) | 0.024 | 0.797 |
+| | isotonic | 0.096 (0.090–0.103) | 0.024 | 0.795 |
+
+Always answering 16.7% gives a Brier score of 0.139.
+
+![Reliability diagrams](media/reliability.png)
+
+- **The suspicion score is not a probability.** Test players scoring 0.9 or
+  more on the production ensemble were cheaters 38% of the time (37 players).
+- Calibration repairs the scale, not the ranking. The calibrated ensemble is
+  only slightly better than always answering 16.7%.
+- B's ECE of 0.024 is just above what a perfectly calibrated model would show
+  by chance (95th percentile 0.021), so a small error remains.
+- Calibration uses cheat labels, including for the unsupervised ensemble, and
+  the probabilities hold only where about 16.7% of players cheat.
+- The 400 test cheaters are spread over 10 bins, so single bins are noisy.
+  Validation was inside the production ensemble's training data and chose B's
+  settings.
+- Serving is unchanged; see `docs/CALIBRATION_PROPOSAL.md`.
+
+### 4.5 Temporal (sequence) models (not deployed)
+
+Sources: `backend/notebooks/12`–`16`, `scripts/train_sequence_models.py`,
+`evaluate_sequence_test.py`, `train_forecast_model.py`,
+`evaluate_forecast_test.py`, `check_forecast_results.py`; results in
+`backend/trained_models_seq/`.
+
+**Question.** Do raw tick sequences (30 engagements × 192 ticks × 5 channels)
+hold signal that the 11 aggregated features lose?
+
+**Answer.** Yes. "The ceiling is in the data" is supported only for the 11
+aggregated features.
+
+| Model | Trained on cheaters? | Test AUC-ROC (95% CI) | AUC-PR | Cheaters in top 100 |
+|---|---|---|---|---|
+| Isolation Forest (11 features) | No | 0.584 (0.554–0.614) | 0.210 | 23 |
+| Ensemble, validation-tuned (11 features) | No | 0.587 (0.557–0.616) | 0.212 | 22 |
+| Conv autoencoder (ticks) | No | 0.543 (0.511–0.573) | 0.192 | 25 |
+| Next-tick detector, aim surprise only | No | 0.674 (0.641–0.703) | 0.380 | 61 |
+| **Next-tick detector, aim and firing** | **No** | **0.698 (0.669–0.726)** | **0.420** | **68** |
+| *Comparison:* Logistic Regression (11 features) | Yes | 0.633 (0.602–0.664) | 0.274 | 38 |
+| *Comparison:* CNN with attention (ticks) | Yes | 0.797 (0.769–0.824) | 0.618 | 92 |
+| *Comparison:* CNN, aim channels only (ticks) | Yes | 0.789 (0.762–0.815) | 0.551 | 84 |
+| *Comparison:* GRU with attention (ticks) | Yes | 0.798 (0.771–0.823) | 0.563 | 85 |
+
+Isolation Forest combined with the conv autoencoder scored 0.582 (0.552–0.611).
+Each row is the best validation seed. Test AUC over seeds 0–4: next-tick 0.699 ±
+0.002 (aim only 0.667 ± 0.004), conv autoencoder 0.538 ± 0.004, CNN 0.794 ±
+0.004, GRU 0.791 ± 0.006. Seed 7: 0.704, 0.669, 0.536, 0.781, 0.799.
+
+**The next-tick detector.** A causal dilated Conv1D network (width 64) is
+trained on legitimate players only to predict the next tick's aim movement and
+shot. The error on the last 64 ticks of each engagement, averaged over 30
+engagements, gives each player a surprise-over-time profile. The score is the
+distance from the legitimate profile in 20 whitened principal components.
+
+| Next-tick detector compared with | AUC difference (95% CI) |
+|---|---|
+| Ensemble (validation-tuned) | +0.111 (+0.073 to +0.148) |
+| Isolation Forest | +0.114 (+0.075 to +0.150) |
+| Logistic Regression (supervised) | +0.065 (+0.027 to +0.104) |
+| LightGBM (supervised) | +0.069 (+0.033 to +0.104) |
+| Random Forest (supervised) | +0.074 (+0.037 to +0.110) |
+| CNN with attention (supervised) | −0.099 (−0.129 to −0.069) |
+
+Its aim-only score beats the ensemble (+0.087, +0.047 to +0.125), but its lead
+over Logistic Regression includes 0 (+0.040, −0.000 to +0.084).
+
+**The supervised CNN and GRU are comparisons only.** They measure how much
+signal the ticks hold. ARGUS stays an anomaly detection project.
+
+**Limits of these results**
+
+- **Semi-supervised, not label-free.** Labels selected the legitimate training
+  players, helped clean the training set, and chose the version from 32
+  combinations (4 settings × 8 scores) on validation.
+- **The test set is not fresh.** It was used in earlier feature design, and the
+  next-tick detector was designed after other models' test results were known.
+  Its settings were frozen on validation and it was scored once.
+- **Shot timing.** Cheaters' shots are more often one tick off the usual 3-tick
+  rhythm; the cause (server, lag, weapon or cheat) is unknown. Comparing only
+  validation players with a similar share of such shots, mean AUC changes:
+
+  | Model | All pairs | Similar timing only |
+  |---|---|---|
+  | Next-tick detector | 0.693 | 0.667 |
+  | Next-tick, aim surprise only | 0.666 | 0.662 |
+  | CNN with attention | 0.833 | 0.784 |
+  | Share of off-rhythm shots alone | 0.722 | 0.603 |
+
+  The last row is not 0.5 because players in the same group still differ a
+  little. Other recording differences between the groups were not ruled out.
+- **Copied engagements.** 548 test players share an engagement with the training
+  rows. On the other 1,852 the next-tick detector scores 0.694 (0.662–0.726)
+  and the CNN 0.792.
+- **Label noise.** Some labels are probably wrong, and a cheater's label covers
+  all 30 engagements even if the cheat was not always on.
+- **Intervals exclude retraining variation**; the seed spread is given above.
+- **CS:GO-era per-tick aim telemetry only.** No model here was tested on CS2.
+- **Share of cheaters.** One in six test players is a cheater. With 1% cheaters
+  and the same hit rates, the detector's top 100 would be about 10% cheaters.
+
+**Related research.** Read as abstracts and dataset pages only. ARGUS does not
+reproduce these systems, and their results are on other data, so the numbers
+cannot be compared.
+
+- **XGuardian** (Zhang, Sun and Qian, USENIX Security 2026,
+  [arXiv 2601.18068](https://arxiv.org/abs/2601.18068)): server-side,
+  explainable aim-assist detection from pitch and yaw over time, evaluated on
+  CS2 and two other games. It motivated using sequences instead of aggregates.
+- **AntiCheatPT** (Loo, Luzkov and Burelli, IEEE Conference on Games 2025,
+  [arXiv 2508.06348](https://arxiv.org/abs/2508.06348)): a transformer on CS2
+  windows, reporting an AUC of 93.36% on its own test set. It released the CS2CD
+  dataset, whose card says that only files with at least one banned player were
+  labelled by hand, so files marked "no cheater" may contain some. Label noise
+  is a problem beyond this dataset.
+- **BotScreen** (Choi et al., USENIX Security 2023): aimbot detection on the
+  player's own machine. ARGUS works after the fact on recorded data.
+- **GAN-Aimbots** (Kanervisto et al., 2022): cheats trained to look human can
+  stay hidden from automatic and manual checks. This limits any
+  behaviour-based detector, including this one.
+
+**Serving.** Not deployed; see `docs/SERVING_OPTIONS.md`.
+
 ## 5. Known limitations
+
+- **Cheats can adapt, and CS2 is untested.** See Section 4.5.
 
 - **Low AUC means the score is a weak signal.** 0.60 AUC-ROC is well
   above chance (0.5) but far from a strong classifier; at the
