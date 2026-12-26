@@ -1,4 +1,4 @@
-"""ARGUS Phase 4.1 -- SQLAlchemy declarative models.
+"""SQLAlchemy declarative models.
 
 Analysis (one CSV upload) -> Player (one row per uploaded player,
 ranked by ensemble_score) -> SHAPValue (one row per feature per
@@ -41,13 +41,13 @@ class Player(Base):
     is_flagged = Column(Boolean, nullable=False)  # secondary indicator only -- rank/score are primary
     cluster_id = Column(Integer, nullable=True)
     archetype_name = Column(String, nullable=True)
-    top_shap_feature = Column(String, nullable=True)  # NULL until this player's SHAP is computed (Phase 4.1.5)
+    top_shap_feature = Column(String, nullable=True)  # NULL until this player's SHAP is computed
     top_shap_value = Column(Float, nullable=True)
     umap_x = Column(Float, nullable=True)
     umap_y = Column(Float, nullable=True)
     # JSON-encoded dict of the 11 raw feature values (+ any traceability
     # columns from the uploaded CSV) for this player, so SHAP can be
-    # computed lazily later (Phase 4.1.5) without needing the original
+    # computed lazily later without needing the original
     # CSV again. A JSON string column was chosen over 11 individual
     # float columns -- it's a single migration-free addition, and this
     # data is opaque storage (read back only as a whole dict for

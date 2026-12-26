@@ -1,9 +1,9 @@
-"""ARGUS Phase 3.2 — production scoring.
+"""Production scoring.
 
-Loads the tuned Isolation Forest + Autoencoder ensemble (Phase 2.2/2.3)
+Loads the tuned Isolation Forest + Autoencoder ensemble
 and scores player feature vectors using the FIXED normalization
 parameters and ensemble weight persisted in
-trained_models/scoring_config.json (Phase 2.3/3.2) — the single source
+trained_models/scoring_config.json — the single source
 of truth. Never recomputes these here.
 
 Phase 3.1's hard-clip normalization (clip((raw-p1)/(p99-p1), 0, 1))
@@ -68,7 +68,7 @@ def score_players(features, models: dict | None = None, timings: dict | None = N
     models: pre-loaded dict from load_models(); loaded fresh if omitted.
 
     timings: optional dict; if given, per-step durations (seconds) are
-    written into it under score.* keys (Phase 4.1.6 diagnostics).
+    written into it under score.* keys.
 
     Returns a DataFrame (index preserved from a DataFrame input) with
     if_score_raw, if_score, ae_score_raw, ae_score, ensemble_score.

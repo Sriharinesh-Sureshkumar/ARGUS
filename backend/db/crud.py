@@ -1,6 +1,6 @@
-"""ARGUS Phase 4.1 -- CRUD operations for the Analysis/Player/SHAPValue tables.
+"""CRUD operations for the Analysis/Player/SHAPValue tables.
 
-Phase 4.1.5: SHAP is no longer computed eagerly during create_analysis
+SHAP is no longer computed eagerly during create_analysis
 -- get_or_compute_shap() computes and caches it lazily, the first time
 a player's detail page is requested.
 """
@@ -79,14 +79,14 @@ def create_analysis(
             is_flagged=p["is_flagged"],
             cluster_id=p.get("cluster_id"),
             archetype_name=p.get("archetype_name"),
-            top_shap_feature=p.get("top_shap_feature"),  # None at analyze time (Phase 4.1.5)
+            top_shap_feature=p.get("top_shap_feature"),  # None at analyze time
             top_shap_value=p.get("top_shap_value"),
             umap_x=p.get("umap_x"),
             umap_y=p.get("umap_y"),
             raw_features_json=p.get("raw_features_json"),
         )
         db.add(player)
-        # No SHAPValue rows written here anymore (Phase 4.1.5) -- see
+        # No SHAPValue rows written here anymore -- see
         # get_or_compute_shap() for the lazy, cached computation.
 
     db.commit()
@@ -135,7 +135,7 @@ def get_clusters(db: Session, analysis_id: int) -> list[Player]:
 
 def get_or_compute_shap(db: Session, player_row_id: int) -> tuple[list[SHAPValue], bool]:
     """Return this player's 11 SHAPValue rows, computing + caching them
-    on first request (Phase 4.1.5). Returns (shap_values, cache_hit).
+    on first request. Returns (shap_values, cache_hit).
 
     On a cache miss: reconstructs the feature row from
     Player.raw_features_json, runs explain_player(), writes the 11

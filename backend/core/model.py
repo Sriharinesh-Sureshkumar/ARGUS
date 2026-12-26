@@ -1,5 +1,4 @@
-"""
-ARGUS Phase 2.1 — production models.
+"""Production models.
 
 Part A: Isolation Forest (legit-only novelty fit) — the deployed
 unsupervised anomaly detector, finalized from Week 1 testing
@@ -71,7 +70,7 @@ def get_cleaned_train_test_data(force_recompute: bool = False):
 
     # Training-only dependency -- imported here, not at module level, so
     # importing core.model never requires cleanlab to be installed. Only
-    # this recompute path needs it (Phase 4.3b). The API does not import
+    # this recompute path needs it. The API does not import
     # core.model at all: it uses core.features and core.ae_numpy.
     from cleanlab.filter import find_label_issues
 

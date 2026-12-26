@@ -7,7 +7,7 @@ import ServerWakeNotice from './ServerWakeNotice.jsx'
 // Shared page frame. <Outlet /> is where React Router renders the page
 // that matches the current URL.
 //
-// Accessibility (Phase 4.2.6): a visually-hidden "skip to main content"
+// Accessibility: a visually-hidden "skip to main content"
 // link (native #fragment focus handles the jump, since <main> has
 // tabIndex={-1}); and on every route change, focus moves to <main> so
 // screen readers start announcing from the new page's content instead
@@ -18,7 +18,9 @@ export default function Layout() {
   const mainRef = useRef(null)
 
   useEffect(() => {
-    mainRef.current?.focus()
+    // Focusing alone scrolls <main> to the top edge and hides the navbar.
+    mainRef.current?.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
   }, [location.pathname, location.search])
 
   return (

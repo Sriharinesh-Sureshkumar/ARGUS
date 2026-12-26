@@ -1,4 +1,4 @@
-"""ARGUS Phase 4.1 -- GET /api/v1/clusters, GET /api/v1/clusters/reference"""
+"""GET /api/v1/clusters, GET /api/v1/clusters/reference"""
 
 from collections import defaultdict
 

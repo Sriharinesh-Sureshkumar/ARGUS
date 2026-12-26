@@ -1,7 +1,6 @@
 import { NavLink } from 'react-router-dom'
 
-// NavLink passes isActive, so the current page's link is highlighted to
-// match the underlined tab in the mockups (docs/mockups/clusters.png).
+// NavLink passes isActive, so the current page's link is underlined.
 function linkClass({ isActive }) {
   const base = 'rounded-sm border-b-2 pb-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button'
   return isActive

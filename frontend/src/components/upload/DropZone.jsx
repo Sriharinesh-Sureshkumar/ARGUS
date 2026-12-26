@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import { CloudIcon } from './icons.jsx'
 
-// Idle state (docs/mockups/upload.png, "Idle" panel). A real <label>
+// Idle state. A real <label>
 // wraps a hidden <input type="file">, so the control is keyboard
 // accessible (Tab + Space/Enter opens the native file picker) without
 // any custom key handling.

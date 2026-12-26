@@ -1,7 +1,7 @@
 import { ChevronLeftIcon, ChevronRightIcon } from '../icons.jsx'
 
 // Window: first page, last page, and current-2..current+2 -- with an
-// ellipsis filling any gap between them (docs/mockups/results.png,
+// ellipsis filling any gap between them (
 // e.g. "1 [2] 3 4 5 ... 14"). Adjacent anchors collapse naturally
 // since pages is a Set.
 function getPageNumbers(current, total) {

@@ -19,7 +19,7 @@ export function formatAnalysisDate(createdAt) {
   return dateFormatter.format(toLocalDate(createdAt))
 }
 
-// "5 Oct 2026, 18:24" -- History's "Analysed on" column (Phase 4.2.5).
+// "5 Oct 2026, 18:24" -- History's "Analysed on" column.
 export function formatAnalysisDateTime(createdAt) {
   const date = toLocalDate(createdAt)
   return `${dateFormatter.format(date)}, ${timeFormatter.format(date)}`

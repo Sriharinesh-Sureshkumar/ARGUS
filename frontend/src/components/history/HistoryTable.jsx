@@ -27,11 +27,10 @@ function SortableHeader({ label, sortKey, sort, onSort, className = '' }) {
 // <a>/<button> (which already have their own behaviour) or the tail
 // end of a text selection.
 //
-// Phase 4.2.5c: deliberately deviates from docs/mockups/history.png --
-// there is no separate "Open" column any more. The filename itself is
+// There is no separate "Open" column. The filename itself is
 // the <Link>, which doubles as the keyboard/screen-reader target for
 // "open this analysis" (same role the Player ID cell plays in
-// ResultsTable, and the Open link played here before this phase).
+// ResultsTable).
 export default function HistoryTable({ items, sort, onSort, onDeleteClick }) {
   const navigate = useNavigate()
 

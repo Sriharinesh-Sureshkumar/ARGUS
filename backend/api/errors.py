@@ -1,4 +1,4 @@
-"""ARGUS Phase 4.1.9 -- standard API error shape.
+"""Standard API error shape.
 
 Every error ARGUS raises itself uses
     {"detail": {"code": str, "message": str, "fix": str}}

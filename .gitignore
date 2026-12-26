@@ -1,34 +1,34 @@
-# Python-generated files
+# Python
 __pycache__/
 *.py[oc]
+.venv
+.pytest_cache/
 build/
 dist/
-wheels/
 *.egg-info
-
-# Virtual environments
-.venv
-
-# Data and models (never commit these)
-data/
-models/
-
-# Notebook checkpoints
 .ipynb_checkpoints/
 
-# Secrets / API keys
+# Dataset (not in the repo)
+data/
+
+# CS2 recordings and converted matches
+*.dem
+/*.npz
+
+# Cached tick data for the sequence models (~1.4 GB)
+backend/trained_models_seq/cache/
+
+# Charts the notebooks save next to themselves (also embedded in them)
+backend/notebooks/*.png
+
+# Database created by the API
+argus.db
+
+# Secrets
 .env
 *.key
 
-# OS files
+# Local tools and OS files
+.claude/
 .DS_Store
 Thumbs.db
-
-# W&B local logs
-wandb/
-
-# Runtime SQLite database (Phase 4.1 FastAPI backend)
-argus.db
-
-# Cleaned tick cache for the sequence models (~1.4 GB)
-backend/trained_models_seq/cache/

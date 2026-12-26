@@ -1,4 +1,4 @@
-"""ARGUS_DB_PATH (Phase 5.3) -- run in a fresh subprocess, never by
+"""ARGUS_DB_PATH -- run in a fresh subprocess, never by
 reloading db.session in-process, since that would recreate its module-
 level `engine`/`SessionLocal` against whatever path is in play and
 could clobber the test-session fixtures in conftest.py that every

@@ -1,6 +1,6 @@
 import { getClusterStyle } from '../lib/clusters.js'
 
-// Shared archetype pill (docs/mockups/results.png). archetype_name is
+// Shared archetype pill. archetype_name is
 // the actual label from the backend, not a hardcoded string -- only
 // the colour comes from the cluster_id -> style map.
 // Chips never wrap to a second line -- long archetype names (e.g.

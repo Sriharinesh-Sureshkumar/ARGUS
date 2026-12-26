@@ -1,4 +1,4 @@
-"""ARGUS Phase 4.1 -- Pydantic response schemas.
+"""Pydantic response schemas.
 
 Product framing (Phase 3.3, final): ARGUS is a RANKED TRIAGE tool, not
 a binary flagger. `rank` (1 = most suspicious) is the primary signal
@@ -18,7 +18,7 @@ def _isoformat_z(dt: datetime) -> str:
     tzinfo on the way in) even though it's always written with
     datetime.now(timezone.utc) -- so a naive value here IS UTC, just
     missing the marker. This only changes the API response's
-    serialisation, never what's stored (Phase 4.3)."""
+    serialisation, never what's stored."""
     if dt.tzinfo is None:
         return dt.isoformat() + "Z"
     return dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")

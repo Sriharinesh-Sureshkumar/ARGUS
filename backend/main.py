@@ -1,4 +1,4 @@
-"""ARGUS Phase 4.1 -- FastAPI backend.
+"""FastAPI backend.
 
 Product framing (Phase 3.3, final): ARGUS is a RANKED TRIAGE tool, not
 a binary flagger -- every player-facing response carries a rank

@@ -1,4 +1,4 @@
-// Small inline icons for the upload panels (docs/mockups/upload.png).
+// Small inline icons for the upload panels.
 // currentColor only, so every usage is styled via text-* token classes --
 // no raw hex values live here.
 

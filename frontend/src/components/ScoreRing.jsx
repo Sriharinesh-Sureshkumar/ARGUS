@@ -1,4 +1,4 @@
-// Circular suspicion-score indicator (docs/mockups/player-detail.png).
+// Circular suspicion-score indicator.
 // Hand-built SVG arc (stroke-dasharray trick) -- no charting library.
 const RADIUS = 42
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
@@ -6,7 +6,7 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 // The "Suspicion Score" caption sits below the ring rather than
 // stacked inside it with the number -- at this ring size, two lines
 // plus the number crowd the circle and the caption touches/overflows
-// its lower edge (Phase 4.2.3b). The number alone comfortably fits
+// its lower edge. The number alone comfortably fits
 // centered inside the ring; the ring size/colours are unchanged.
 export default function ScoreRing({ score, size = 112 }) {
   const clamped = Math.max(0, Math.min(1, score))

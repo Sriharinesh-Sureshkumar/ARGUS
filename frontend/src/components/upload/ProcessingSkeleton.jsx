@@ -1,6 +1,6 @@
 import { GearIcon } from './icons.jsx'
 
-// Processing state (docs/mockups/upload.png, "Processing" panel). The
+// Processing state. The
 // server scores + clusters the whole batch in one request, so there's no
 // real percentage to show here -- just an indeterminate bar and a
 // shimmering skeleton standing in for the results table about to load.

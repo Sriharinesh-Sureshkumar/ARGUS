@@ -1,7 +1,7 @@
 """The 11 model input features. Kept free of heavy imports so the serving
 path can use it without loading PyTorch."""
 
-# FINAL feature set (Phase 1.3) — order matches scaler.pkl and every
+# FINAL feature set — order matches scaler.pkl and every
 # saved split array. Do not reorder.
 FEATURE_ORDER = [
     "peak_yaw_delta",

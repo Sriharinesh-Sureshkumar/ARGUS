@@ -92,7 +92,7 @@ suspicion score for human review'").
   legit / 2,000 cheater, matching X_train.npy + X_test.npy = 9,600 +
   2,400 = 12,000 exactly").
 - **11 features** (all computed per-player, aggregated across that
-  player's 30 engagements; source: `README.md`, "Data and feature pipeline";
+  player's 30 engagements; source: `README.md`, "Data and features";
   `backend/core/features.py`, `FEATURE_ORDER`):
 
   | Feature | Meaning |
