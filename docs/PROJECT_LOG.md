@@ -3736,3 +3736,13 @@ Rules, fixed before any detector result:
   players 0.04 s, 100 players 0.24 s, memory 283 MB before and 303 MB at most.
 - Not yet checked: memory and speed at Render's limits. The CI memory test covers
   it and runs on push.
+
+## 2026-12-26 — Improvement plan Phase 4: live check
+
+- Merged to `main` (dd60213); CI passed on `build` and `main`. Memory test at 512
+  MB and 0.1 CPU: peak 268 MB both times, against 269 and 268 MB before Aim
+  check; the example match took 0.2 and 0.3 s.
+- Live service, already awake: example match 0.63 to 0.65 s over 3 requests.
+- The live page was opened in Chrome: the example gives the same ranking and
+  percentages as the local version, with no console errors.
+- Not done: a 100-player upload on Render, and timing a wake from sleep again.

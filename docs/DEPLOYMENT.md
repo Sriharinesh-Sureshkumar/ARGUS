@@ -41,22 +41,24 @@ Measured by the CI `render-image` job
 (`scripts/render_gate.py`), a Docker container capped at 512 MB and
 0.1 CPU on a GitHub runner. These are not measurements of Render itself.
 "Before" is 2026-12-22; "now" is the two runs of 2026-12-26 (`build`, then
-`main`), after the API stopped loading the UMAP library.
+`main`) with the Aim check page, and without the UMAP library.
 
 | Step | Before | Now |
 |---|---|---|
-| Startup until healthy | 240 s | 18.2 s and 24.3 s |
-| Upload, 8 players | 0.6 s | 0.3 s and 0.6 s |
-| Upload, 124 players | 1.2 s | 0.6 s and 0.9 s |
-| First player view (SHAP) | 25.4 s | 18.7 s and 25.0 s |
-| Peak memory, of 512 MB | 496 MB | 269 MB and 268 MB |
+| Startup until healthy | 240 s | 14.1 s and 24.4 s |
+| Upload, 8 players | 0.6 s | 0.4 s and 0.6 s |
+| Upload, 124 players | 1.2 s | 0.5 s and 0.9 s |
+| First player view (SHAP) | 25.4 s | 16.4 s and 24.7 s |
+| Aim check, example match, 10 players | not built | 0.2 s and 0.3 s |
+| Peak memory, of 512 MB | 496 MB | 268 MB in both |
 
 ### On the live service
 
 Measured on 2026-12-23 and 24 from one machine against
 https://argus-1bql.onrender.com. Request times are for an instance that
-was already awake; the wake from sleep was timed twice. All of this is from before
-the UMAP library was removed; waking has not been timed again since.
+was already awake; the wake from sleep was timed twice. Except for Aim check
+(2026-12-26), all of this is from before the UMAP library was removed; waking
+has not been timed again since.
 
 | Step | Result |
 |---|---|
@@ -67,6 +69,7 @@ the UMAP library was removed; waking has not been timed again since.
 | First player view (SHAP) | 20.2 s, then 9.2 s for another player |
 | Same player again (cached) | 0.4 s |
 | Clusters, History | 0.3 s each |
+| Aim check, example match, 10 players | 0.63 to 0.65 s (3 requests) |
 
 - **Waking takes several minutes**: Render's spin-up plus the app's own
   startup. The frontend shows a notice meanwhile.
