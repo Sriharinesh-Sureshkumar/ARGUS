@@ -3746,3 +3746,11 @@ Rules, fixed before any detector result:
 - The live page was opened in Chrome: the example gives the same ranking and
   percentages as the local version, with no console errors.
 - Not done: a 100-player upload on Render, and timing a wake from sleep again.
+
+## 2026-12-26 — Demo GIF and screenshots with Aim check
+
+- Recaptured `docs/media/demo.gif` (12 frames, 38.4 s, 686 KB) and all eight
+  existing screenshots from the live site with headless Edge, because every page
+  now has the Aim check link. Added `docs/screenshots/aim-check.png`.
+- `docs/DEMO_SCRIPT.md` now covers Aim check. A narrated video has not been
+  recorded.

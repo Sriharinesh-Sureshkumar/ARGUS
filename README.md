@@ -52,14 +52,19 @@ This is a demo deployment. History resets whenever the backend restarts or goes 
 
 ## Demo
 
-![ARGUS demo: upload a CSV, ranked results, one player's explanation, clusters and history](docs/media/demo.gif)
+![ARGUS demo: upload a CSV, ranked results, one player's explanation, the play-style map, then Aim check with its fight timeline](docs/media/demo.gif)
 
 Captured from the live site, [argus-gamma-puce.vercel.app](https://argus-gamma-puce.vercel.app),
-with `sample_data/demo_players.csv`. The backend runs on a free instance that
+with `sample_data/demo_players.csv` and, for Aim check, the built-in example
+match. The backend runs on a free instance that
 sleeps when idle, so the first visit can wait 3 to 4 minutes.
 Recording plan for a narrated video: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
 ## Screenshots
+
+![Aim check: players ranked by how unusual their aim is, and a timeline of one player's fights](docs/screenshots/aim-check.png)
+
+Aim check — how unusual each player's aim is compared with legit players, and which moments of which fights caused it. The example match is from [CS2CD](https://arxiv.org/abs/2508.06348) (CC BY 4.0, converted).
 
 | | |
 |---|---|
