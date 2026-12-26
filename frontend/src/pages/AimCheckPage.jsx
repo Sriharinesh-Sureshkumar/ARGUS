@@ -161,7 +161,7 @@ export default function AimCheckPage() {
               onFileSelected={handleFile}
               accept=".npz"
               title="Drop a match file here"
-              hints={['Needs a .npz file with per-tick rifle fights. Game recordings (.dem) cannot be read directly.', 'Max 10 MB, 100 players.']}
+              hints={['Needs a .npz file. Convert a CS2 recording (.dem) on your computer first.', 'Max 10 MB, 100 players.']}
             />
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <button type="button" className={BUTTON} onClick={() => run((signal) => getExampleMatch({ signal }))}>
@@ -189,6 +189,17 @@ export default function AimCheckPage() {
                 , converted to this format).
               </p>
             </div>
+            <p className="mt-3 text-sm text-content-muted">
+              Have your own recording?{' '}
+              <a
+                href="https://github.com/Sriharinesh-Sureshkumar/ARGUS#check-your-own-match"
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-sm text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
+              >
+                How to convert it
+              </a>
+            </p>
           </>
         )}
         {status === 'processing' && <ProcessingSkeleton />}

@@ -3754,3 +3754,21 @@ Rules, fixed before any detector result:
   now has the Aim check link. Added `docs/screenshots/aim-check.png`.
 - `docs/DEMO_SCRIPT.md` now covers Aim check. A narrated video has not been
   recorded.
+
+## 2026-12-26 — Converter for CS2 recordings
+
+- `scripts/convert_demo.py` turns a 64-tick CS2 `.dem` into an Aim check upload,
+  locally. It uses demoparser2 0.42.2, the parser CS2CD was made with, and the
+  same fight-cutting code (`core/cs2_ticks.py`). Steam IDs are never written and
+  names are left out unless asked for.
+- Tried on one recording, `test_demo.dem` from the demoparser repository (60.6
+  MB, official matchmaking, de_mirage, game build 13984): 55 rifle fights, 1
+  skipped, 4 s, 118 KB. Six of nine players had 5 or more fights. The live page
+  scored it.
+- Compared with 78 CS2CD development matches of 20 or more fights on 12
+  measures: 11 lie between their 5th and 95th percentiles. Average aim surprise
+  is slightly above (0.556; 95th percentile 0.497).
+- Not checked: newer game builds, third-party servers, and whether the scores
+  separate cheaters on recordings converted this way.
+- 4 new tests, 70 in total. They use made-up parser output; CI does not install
+  the parser.

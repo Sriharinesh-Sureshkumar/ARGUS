@@ -28,6 +28,7 @@
 - [Project reference](#project-reference)
   - [Repository layout](#repository-layout)
   - [Run locally](#run-locally)
+  - [Check your own match](#check-your-own-match)
   - [Tests and CI](#tests-and-ci)
   - [Deployment](#deployment)
   - [Project docs index](#project-docs-index)
@@ -44,7 +45,7 @@ ARGUS takes a CSV of per-player aim/firing-behaviour features (the models were t
 - **Not a verdict.** It produces a suspicion score and a rank for human review. Nothing in its output is proof that a player cheated.
 - **Not an automated-ban system.** There is no enforcement action anywhere in this codebase.
 - **Not a single-match analyser.** The main score uses aggregate features across a fixed window of 30 engagements per player. Only the separate Aim check page looks at single fights.
-- **Not a `.dem` parser.** ARGUS consumes a pre-computed feature CSV, or a converted tick file for Aim check; parsing raw demo files is unbuilt future work (see [Limitations and future work](#limitations-and-future-work)).
+- **Not a `.dem` upload service.** The site takes a pre-computed feature CSV, or a converted tick file for Aim check. A script converts CS2 recordings for Aim check on your own computer: see [Check your own match](#check-your-own-match).
 
 The main score comes from an ensemble of two anomaly detectors on 11 features per player. A second detector, which learns normal play from raw ticks, runs on its own **Aim check** page: it takes per-tick rifle fights (`.npz`), says how unusual each player's aim is compared with 350 legit CS2 players, and shows which moments of which fights caused it. On CS2 it is about as good as headshot share alone, so the page shows both: see [Results](#results-and-honest-evaluation).
 
@@ -438,7 +439,7 @@ timeline
 | 4.4 | README, docs, screenshots | First public-facing documentation written |
 | 4.5/4.5b | Verification of the pushed branch | Found and fixed hardcoded CORS |
 | 5.1 | Model card | `docs/MODEL_CARD.md` written, every fact cited |
-| 5.2 | Backend tests + CI | 22 tests (66 now), GitHub Actions workflow |
+| 5.2 | Backend tests + CI | 22 tests (70 now), GitHub Actions workflow |
 | 5.3 | Deployment files prepared (Hugging Face Space + Vercel) | Not deployed yet; Docker unavailable locally, verified via a clean venv instead |
 | 5.4 | Real deployment | Hugging Face dropped (paid plan required); deployed to Cloud Run + Vercel instead |
 | 5.5 | This README rewrite | Reorganised into the structure you're reading now |
@@ -481,7 +482,7 @@ I built this project myself. I wrote the specifications for each phase, made eve
 **Future work, not implemented:**
 
 - **Combining Aim check with headshot share.** On development matches adding the two ranks gave AUC 0.752, but this has not been confirmed on new matches, so the app only shows them side by side.
-- **Raw `.dem` file parsing ("Path B")** — parsing raw Counter-Strike demo files directly (e.g. with `awpy`/`demoparser2`) to engineer features from scratch, instead of relying on a pre-processed dataset. A legitimate, bounded extension; **not attempted** in this build, due to time/scope.
+- **The 11 features from `.dem` files ("Path B").** `scripts/convert_demo.py` reads recordings for Aim check only; the main CSV score still needs a pre-processed dataset.
 - **A richer, larger labelled dataset (recommended direction)** — one that includes wallhack-relevant signals, movement/positioning data, and ideally per-engagement cheat-activity labels rather than per-player labels applied uniformly. This targets information the current dataset does not contain.
 - **Video-based computer vision (considered, not recommended)** — extracting aim/timing telemetry from gameplay video via OpenCV was considered and rejected: Counter-Strike is a first-person 3D game, and reconstructing precise aim angles from 2D video frames is a much harder, largely unsolved problem — and unnecessary, since `.dem` files already provide this exact data as structured, ground-truth telemetry.
 
@@ -555,6 +556,30 @@ Environment variables (both folders have a committed `.env.example`). Vite reads
 
 Training-only tooling (notebooks, retraining, `scripts/export_runtime_artifacts.py`) additionally needs `uv sync --extra train`.
 
+### Check your own match
+
+`scripts/convert_demo.py` turns a CS2 recording into a file for the Aim check
+page. It runs on your computer and sends nothing anywhere.
+
+1. In CS2, open **Watch → Your Matches** and download a match. Unzip it if it
+   is compressed.
+2. From the repo root, run:
+
+   ```bash
+   uv run scripts/convert_demo.py path/to/match.dem
+   ```
+
+   This writes `match.npz` next to the recording. Players are called "Player 1",
+   "Player 2" and so on, and the real names are printed only on your screen. Add
+   `--names` to keep them in the file. Steam IDs are never written.
+3. Upload the `.npz` on the [Aim check page](https://argus-gamma-puce.vercel.app/aim-check).
+
+Only 64-tick CS2 recordings work, and a player needs 5 rifle fights to be
+checked. It was tested on one official matchmaking recording, whose aim data
+resembles CS2CD's. Newer game versions and third-party servers are untested. Do
+not use the result to accuse anyone: at the 90% mark, about 1 in 10 legit
+players look just as unusual.
+
 ### Tests and CI
 
 Backend tests (`backend/tests/`) hit a real FastAPI `TestClient` against the real committed model artifacts — nothing is mocked — but every database read/write is redirected to a throwaway SQLite file; the real `argus.db` (created in the folder the backend is started from) is never opened. Tests that need the dataset are skipped where it is missing, as in CI.
@@ -592,4 +617,4 @@ The frontend is deployed on Vercel and the backend runs on Render's free web ser
 
 Training data: a pre-processed Kaggle dataset of CS:GO-era per-tick aim telemetry (see the dataset's own page for licensing — not recorded in this repo).
 
-A second dataset, **CS2CD** (Hugging Face), was evaluated and excluded during initial scoping — see [Problems faced](#problems-faced-and-how-they-were-solved). It is now used as an external test of the next-tick detector. CS2CD is licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); [paper](https://arxiv.org/abs/2508.06348). The example match (`frontend/public/example_match.npz`) is CS2CD match 25, reduced to its rifle fights and converted to this project's format, without the cheater labels.
+A second dataset, **CS2CD** (Hugging Face), was evaluated and excluded during initial scoping — see [Problems faced](#problems-faced-and-how-they-were-solved). It is now used as an external test of the next-tick detector. Recordings are read with [demoparser2](https://github.com/LaihoE/demoparser) (MIT). CS2CD is licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); [paper](https://arxiv.org/abs/2508.06348). The example match (`frontend/public/example_match.npz`) is CS2CD match 25, reduced to its rifle fights and converted to this project's format, without the cheater labels.
