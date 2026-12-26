@@ -8,7 +8,7 @@ Status: built on 2026-12-26 as the Aim check page, with option 1 below. The
 ## The constraint
 
 The backend runs on Render's free service: 512 MB RAM and 0.1 CPU. In the CI
-memory test it peaks at 269 MB (`docs/DEPLOYMENT.md`), so about 240 MB is
+memory test it peaks at 268 MB (`docs/DEPLOYMENT.md`), so about 240 MB is
 free. It was 496 MB until the UMAP library was removed on 2026-12-26. PyTorch
 is not installed there.
 
@@ -60,8 +60,9 @@ roughly 10 seconds; that is an estimate.
 | 100 players, 1,658 fights, whole request | 0.24 s |
 | Server memory: before, after, highest | 283, 289, 303 MB |
 
-Not measured on Render. The CI memory test (512 MB, 0.1 CPU) now also uploads
-the example match.
+In the CI memory test (512 MB, 0.1 CPU) the example match takes 0.2 to 0.3 s and
+the peak for the whole test is 268 MB. On the live Render service the example
+match takes about 0.65 s including the network. 100 players were not tried there.
 
 ## What is still missing
 
