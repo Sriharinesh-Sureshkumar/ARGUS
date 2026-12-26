@@ -1,4 +1,4 @@
-"""ARGUS Phase 4.1 -- SQLAlchemy engine/session setup.
+"""SQLAlchemy engine/session setup.
 
 The task asked for the engine setup to live in backend/main.py; it's
 defined here instead (imported by main.py) purely to avoid a circular
@@ -7,7 +7,7 @@ injection, and importing those from main.py while main.py also
 imports the routers would create a cycle. main.py still owns the
 Base.metadata.create_all() call at startup, per the task.
 
-Phase 5.3: the SQLite file path is overridable via ARGUS_DB_PATH (e.g.
+The SQLite file path is overridable via ARGUS_DB_PATH (e.g.
 pointing a container at a writable mount), defaulting to the original
 "./argus.db" so local/dev behaviour is unchanged when the env var is
 unset.

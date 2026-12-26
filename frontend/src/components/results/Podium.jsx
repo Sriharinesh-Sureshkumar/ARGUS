@@ -37,7 +37,7 @@ function PodiumCard({ analysisId, player, isPrimary }) {
 
 // Players are already sorted by rank (1 = most suspicious). Shown in
 // visual order #2, #1, #3 with #1 centred, raised and larger
-// (docs/mockups/results.png). Fewer than 3 players (1 or 2) still
+// than the others. Fewer than 3 players (1 or 2) still
 // centres the card(s) that exist -- flex + justify-center rather than
 // a fixed 3-column grid handles that without special-casing the count.
 export default function Podium({ analysisId, players }) {

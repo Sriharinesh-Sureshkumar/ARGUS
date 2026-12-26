@@ -1,6 +1,6 @@
-"""ARGUS Phase 4.1 -- GET /api/v1/player/{player_id} and .../similar
+"""GET /api/v1/player/{player_id} and .../similar
 
-Phase 4.1.5: SHAP is computed lazily here, on the first request for a
+SHAP is computed lazily here, on the first request for a
 given player, then cached in SHAPValue rows (see
 db.crud.get_or_compute_shap). Repeat requests for the same player are
 a cache hit -- just a DB read, no recomputation.

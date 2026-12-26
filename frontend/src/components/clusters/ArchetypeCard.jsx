@@ -7,8 +7,7 @@ import { getShortArchetypeSummary } from '../../lib/shap.js'
 const TRAINING_STAT_INFO_TEXT =
   'This is a statistic from the training dataset, not about your upload. Training labels are noisy, so treat it as context only.'
 
-// One archetype's compact card (docs/mockups/clusters.png's right
-// column). The selectable area (name/description/stats) is a real
+// One archetype's compact card. The selectable area (name/description/stats) is a real
 // <button aria-pressed> -- that's the scatter's "focus one cluster"
 // toggle (ClustersPage holds the state) -- but the card itself is a
 // <div>, with the "What defines this region" Collapsible as a

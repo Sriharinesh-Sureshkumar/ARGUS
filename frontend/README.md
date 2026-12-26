@@ -28,22 +28,23 @@ Copy `.env.example` to `.env.local` to override. The only variable:
 
 ```
 src/
-├── pages/       # one file per route (Upload, Results, PlayerDetail, Clusters, History, NotFound)
+├── pages/       # one file per route (Upload, Results, PlayerDetail, Clusters, History, AimCheck, NotFound)
 ├── components/  # shared components at the top level; page-scoped ones in a subfolder
 │   ├── upload/
 │   ├── results/
 │   ├── clusters/
 │   ├── history/
-│   └── player/
-├── api/         # one file per backend resource (analyze, history, player, clusters, client)
-├── lib/         # pure helpers -- dates.js, shap.js, clusters.js, usePageTitle.js
+│   ├── player/
+│   └── aim/
+├── api/         # one file per backend resource (analyze, history, player, clusters, aimCheck), plus client.js
+├── lib/         # pure helpers -- dates.js, shap.js, clusters.js, and small hooks
 └── styles/
     └── tokens.css
 ```
 
 ## The palette rule
 
-**Colours are defined in exactly one place: `src/styles/tokens.css`.** Every other file reaches for a colour only through the Tailwind utility classes that file's `@theme` block generates (`bg-surface`, `text-content-muted`, `border-line`, `fill-cluster-indigo`, ...) -- never a raw hex value. A CI-adjacent check across every phase of this project has been `grep -rnoE '#[0-9a-fA-F]{3,8}\b' src | grep -v tokens.css` returning nothing; run that yourself before adding any new colour. Opacity modifiers on an existing token (`bg-accent-red/12`) are fine; a brand-new hex value is not -- add it to `tokens.css` first.
+**Colours are defined in exactly one place: `src/styles/tokens.css`.** Every other file reaches for a colour only through the Tailwind utility classes that file's `@theme` block generates (`bg-surface`, `text-content-muted`, `border-line`, `fill-cluster-indigo`, ...) -- never a raw hex value. To check, `grep -rnoE '#[0-9a-fA-F]{3,8}\b' src | grep -v tokens.css` should print nothing. Opacity modifiers on an existing token (`bg-accent-red/12`) are fine; a brand-new hex value is not -- add it to `tokens.css` first.
 
 ## Adding a page
 

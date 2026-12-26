@@ -6,9 +6,8 @@
   Components must use those class names, never raw hex values, so the
   palette can be changed here in one place.
 
-  Source: docs/mockups/upload.png, player-detail.png, history.png,
-  clusters.png, results.png (pixel-sampled with PIL, see
-  docs/PROJECT_LOG.md Phase 4.2.0b / 4.2.0c for the full tables).
+  How the values were chosen: docs/PROJECT_LOG.md, Phases 4.2.0b and
+  4.2.0c.
 */
 
 @theme {

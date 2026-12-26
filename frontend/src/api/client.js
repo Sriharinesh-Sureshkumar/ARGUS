@@ -23,7 +23,7 @@ function makeApiError({ status = null, code, message, fix }) {
 function normalizeErrorBody(status, body) {
   const detail = body?.detail
 
-  // Our own errors (Phase 4.1.9): { detail: { code, message, fix } }
+  // Our own errors: { detail: { code, message, fix } }
   if (detail && typeof detail === 'object' && !Array.isArray(detail) && detail.code) {
     return makeApiError({ status, code: detail.code, message: detail.message, fix: detail.fix })
   }

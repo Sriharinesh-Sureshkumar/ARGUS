@@ -1,4 +1,4 @@
-"""ARGUS Phase 4.1 -- GET /api/v1/health"""
+"""GET /api/v1/health"""
 
 from fastapi import APIRouter, Request
 from sqlalchemy import text

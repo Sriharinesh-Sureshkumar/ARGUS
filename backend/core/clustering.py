@@ -1,4 +1,4 @@
-"""ARGUS Phase 4.1 -- production clustering + UMAP projection.
+"""Production clustering + UMAP projection.
 
 Ports the pipeline from backend/notebooks/08_clustering.ipynb: scale
 raw features -> autoencoder.encode() -> kmeans.predict() ->
@@ -64,7 +64,7 @@ def cluster_and_embed(features_df: pd.DataFrame, scaled: bool = False, timings: 
     Returns a COPY of features_df with cluster_id, archetype_name,
     umap_x, umap_y columns added (index preserved).
     timings: optional dict; if given, per-step durations (seconds) are
-    written into it under cluster.* keys (Phase 4.1.6 diagnostics).
+    written into it under cluster.* keys.
     """
     if timings is None:
         timings = {}

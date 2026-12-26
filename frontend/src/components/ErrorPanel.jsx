@@ -1,6 +1,6 @@
 import { ErrorIcon } from './upload/icons.jsx'
 
-// Shared error display (docs/mockups/upload.png, "Error" panel). error
+// Shared error display. error
 // is always the normalized { code, message, fix } shape
 // (src/api/client.js) -- never raw backend text.
 //

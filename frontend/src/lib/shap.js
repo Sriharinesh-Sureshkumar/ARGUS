@@ -57,7 +57,7 @@ function capitalizeFirst(text) {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
-// Card-sized summary for the Clusters page (Phase 4.2.4c): the
+// Card-sized summary for the Clusters page: the
 // archetype_description's parsed summary sentence when it parses
 // (parseArchetypeDescription above), otherwise the whole description
 // -- then just the first sentence of that, capitalised. Never invents

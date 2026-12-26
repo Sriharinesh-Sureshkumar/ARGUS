@@ -1,4 +1,4 @@
-"""ARGUS Phase 4.1 -- POST /api/v1/analyze
+"""POST /api/v1/analyze
 
 CSV input format (Path A scope, pre-parsed features -- NOT raw .dem
 data; Path B raw .dem parsing is a documented future upgrade, not
@@ -10,7 +10,7 @@ Optional *_source_engagement / *_source_tick / *_real_time_seconds
 columns (for peak_yaw_delta and min_cv_yaw) are used for SHAP
 engagement/tick traceability when present.
 
-Phase 4.1.5: SHAP is NOT computed here anymore -- it was the dominant
+SHAP is NOT computed here anymore -- it was the dominant
 cost (~2.5s/player) and made upload feel slow for realistic batch
 sizes. Scoring, ranking, and clustering all happen here and return
 immediately; top_shap_feature/top_shap_value are left None and get
@@ -20,7 +20,7 @@ for that player (see db.crud.get_or_compute_shap). Each player's raw
 raw_features_json on the Player row so that later lazy computation
 doesn't need the original CSV again.
 
-Phase 4.1.9: every input check (file type, size, parseability, row
+Every input check (file type, size, parseability, row
 count, columns, feature values, duplicate ids) runs up front in
 _read_and_validate_csv() and fails with a 4xx in the standard
 {"code", "message", "fix"} shape (api/errors.py) before any model runs.
@@ -60,7 +60,7 @@ _CSV_FORMAT_FIX = (
 
 
 async def _read_and_validate_csv(file: UploadFile) -> pd.DataFrame:
-    """Read the upload and run every input check (Phase 4.1.9), in order.
+    """Read the upload and run every input check, in order.
 
     Every rejection is a 4xx api_error -- bad input must never reach
     the models and surface as a 500. Returns the parsed DataFrame with
@@ -209,7 +209,7 @@ async def analyze(request: Request, file: UploadFile, db: Session = Depends(get_
     combined["umap_x"] = clustered["umap_x"].values
     combined["umap_y"] = clustered["umap_y"].values
 
-    # Ranked triage, not binary flagging (Phase 3.3): rank 1 = most
+    # Ranked triage, not binary flagging: rank 1 = most
     # suspicious. is_flagged (above) is retained only as a secondary
     # indicator alongside the score.
     # player_id ascending breaks score ties so ranks are stable across calls.
@@ -227,7 +227,7 @@ async def analyze(request: Request, file: UploadFile, db: Session = Depends(get_
         for c in traceability_cols:
             features_row[c] = row[c]
 
-        # No SHAP here (Phase 4.1.5) -- top_shap_feature/value stay None
+        # No SHAP here -- top_shap_feature/value stay None
         # until this player's detail page is first requested.
         player_results.append(
             {
@@ -259,7 +259,7 @@ async def analyze(request: Request, file: UploadFile, db: Session = Depends(get_
     )
     timings["route.db_create_analysis"] = time.perf_counter() - t
 
-    # Per-step breakdown only emitted at LOG_LEVEL=DEBUG (Phase 4.1.8).
+    # Per-step breakdown only emitted at LOG_LEVEL=DEBUG.
     total = time.perf_counter() - t_total
     logger.debug(
         "[analyze] timing breakdown (total %.4fs):\n%s",

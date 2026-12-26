@@ -1,6 +1,6 @@
 import { FileIcon } from './icons.jsx'
 
-// Uploading state (docs/mockups/upload.png, "Uploading" panel). progress
+// Uploading state. progress
 // is the real 0-100 value from axios's onUploadProgress (bytes sent),
 // not a simulated animation.
 export default function UploadProgress({ fileName, progress }) {

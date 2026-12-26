@@ -3819,3 +3819,22 @@ file list and the event files already in the cache; nothing was scored.
   detector and 0.719 for headshot share. Confirming the combination needs
   another labelled dataset; XGuardian is a candidate, but whether it converts
   was not checked.
+
+## 2026-12-26 — Demo video and repository clean-up
+
+- Added `docs/media/demo.mp4` (83 s, 1280x800, 3.8 MB, captioned, no sound),
+  recorded from the live site. The 6.5 s wait for the first explanation is cut
+  and marked in the video. All nine screenshots were taken again.
+- The recording showed a bug: opening a page scrolled the menu partly out of
+  view, because focusing the main area also scrolls. Fixed in `Layout.jsx`. The
+  video and screenshots were taken with the same fix applied in the browser,
+  since it was not live yet.
+- Removed: `docs/mockups/` (7.6 MB), `deploy/hf-space/` and
+  `scripts/build_space.py` (Cloud Run, no longer used), nine chart images that
+  are also embedded in the notebooks, and `docs/DEMO_SCRIPT.md` (replaced by the
+  video). Older entries that mention them refer to the git history.
+- README cut from 622 to about 420 lines. Request flow, database, tools, design
+  decisions, problems and work log moved to `docs/ENGINEERING_NOTES.md`. "What I
+  learned" was rewritten.
+- Outdated phase numbers and mockup references removed from code comments. The
+  Python code and the built site are otherwise identical.

@@ -1,4 +1,4 @@
-"""ARGUS Phase 4.1 -- production SHAP explainability.
+"""Production SHAP explainability.
 
 Ports the KernelExplainer + plain-language explanation logic from
 backend/notebooks/05_shap_explainability.ipynb (Cells 2, 6, 7) into a
@@ -10,7 +10,7 @@ internally (idempotent) so it is always safe to call directly, but
 backend/main.py's startup should call init_explainer() eagerly so the
 first request doesn't pay that cost.
 
-Phase 4.3b: that background sample used to be rebuilt at every startup
+That background sample used to be rebuilt at every startup
 via core.model.get_cleaned_train_test_data() -- which needs cleanlab
 plus backend/data/features_hybrid.csv and the splits, none of which
 are needed anywhere else at runtime. Since the sample is fully

@@ -1,6 +1,6 @@
-"""ARGUS Phase 4.1 -- GET /api/v1/history, GET/DELETE /api/v1/history/{analysis_id}
+"""GET /api/v1/history, GET/DELETE /api/v1/history/{analysis_id}
 
-Phase 4.1.9: GET /history/{analysis_id} reloads a past analysis in the
+GET /history/{analysis_id} reloads a past analysis in the
 same shape as the POST /analyze success response.
 """
 

@@ -1,4 +1,4 @@
-"""ARGUS Phase 4.1.9 -- upload limits for POST /api/v1/analyze.
+"""Upload limits for POST /api/v1/analyze.
 
 Single source of truth for request-size limits; each is overridable
 via env var.
@@ -7,7 +7,7 @@ via env var.
   parsed. A 20,000-row CSV with traceability columns is ~3 MB, so
   10 MiB leaves ample headroom for MAX_ROWS rows with extra columns.
 - MAX_ROWS (5000): bounds request latency. One measured 20,000-row
-  upload took 36.7s end-to-end (Phase 4.1.9 audit); 5000 rows keeps a
+  upload took 36.7s end-to-end; 5000 rows keeps a
   single synchronous request well inside an interactive wait.
 """
 
