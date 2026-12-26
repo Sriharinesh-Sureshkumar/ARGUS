@@ -3799,3 +3799,23 @@ Rules, fixed before any detector result:
   23 s including installing 10 packages, and the same output as before.
 - Not checked: other maps on these builds, ESEA and professional recordings, and
   whether the scores separate cheaters on converted recordings.
+
+## 2026-12-26 — No unused CS2CD matches for the combined score
+
+Question: can detector plus headshot share (AUC 0.752, development only) be
+confirmed on CS2CD matches that were never used? No. Counted from the public
+file list and the event files already in the cache; nothing was scored.
+
+- 317 matches have a cheater: 118 development, 118 test (scored once), 1 pilot
+  and 80 unused.
+- In the 80 unused matches no player has more than 2 rifle fights, and 5 are
+  needed. That is why the split left them out. Of their cheaters' 6,760 fights,
+  5,462 use sniper rifles and 962 the Deagle.
+- Allowing every gun except sniper rifles gives 88 cheaters but only 12 legit
+  players with 5 or more fights, and would mostly measure weapon choice.
+- The 478 matches without a cheater are unused. They could check the false-alarm
+  rate, not detection, and their legit labels were not verified.
+- So 0.752 stays unconfirmed. The confirmed results are still 0.694 for the
+  detector and 0.719 for headshot share. Confirming the combination needs
+  another labelled dataset; XGuardian is a candidate, but whether it converts
+  was not checked.
