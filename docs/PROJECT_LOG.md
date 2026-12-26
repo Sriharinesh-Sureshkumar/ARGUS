@@ -3613,3 +3613,126 @@ unchanged; where they disagree with this one, use this one.
   dropped.
 - 47 backend tests, frontend lint and build pass; pages checked in a browser on
   desktop and mobile sizes. No model was retrained and nothing was deployed.
+
+### Phase 1 follow-up: CI and live results
+
+- CI memory test (512 MB, 0.1 CPU), runs on `build` and `main`: peak 269 and
+  268 MB, was 496 MB; startup 18.2 and 24.3 s, was 240 s. Passed, not
+  out-of-memory killed.
+- The live backend answers `/clusters/reference`, so the new version is
+  deployed. Waking from sleep on Render has not been timed again.
+
+## 2026-12-26 — Improvement plan Phase 2: can CS2CD be used?
+
+One match checked (`with_cheater_present/0`, de_mirage, checksum verified). It
+is now a development match and must not be in any test set. No detection result
+was computed on it. pyarrow was used from a temporary folder, not added to the
+project.
+
+- Labels exist, per player, in the event file (`cheaters`): 2 of 10 here. The
+  Phase 0 conclusion "no usable labels" was wrong.
+- 64 ticks per second. Our data records no rate; automatic weapons fire every 3
+  to 4 of its ticks against 6 to 7 in CS2, so it is most likely 32 per second.
+  Keeping every second CS2 tick gives the same 6-second window of 192 ticks.
+- All five channels can be rebuilt. For first hits by legit players, against 600
+  legit training players: median yaw step 0.136 vs 0.126 degrees, unchanged yaw
+  0.32 vs 0.31 of ticks, yaw error at the shot 0.49 vs 0.61 degrees. Pitch
+  error differs more (0.54 vs 1.95): the aim reference point is not documented.
+- Main difference: 67% of legit engagements in our data are sprays (shots just
+  before and after tick 160), against 15% of first hits in this match. How the
+  original engagements were chosen is not documented.
+- The existing detector (seed 0) gives converted legit fights similar surprise
+  to our non-spray legit engagements: yaw 0.41 vs 0.42, pitch 0.02 vs 0.10,
+  crosshair yaw 0.66 vs 0.65, crosshair pitch 0.46 vs 0.34, firing 0.13 vs 0.14.
+- Fights with a hit in this match: 3 to 16 per legit player, 23 and 36 for the
+  cheaters. Our data has 30 for everyone. Comparisons need equal counts, or the
+  detector may only measure how much a player fights.
+- Verdict: usable, with a new engagement definition and fewer fights per player.
+  One match cannot show how typical these numbers are.
+- Sizes: with cheaters 317 matches, 15.7 GB ticks and 0.58 GB events; without
+  478 matches, 35.0 GB and 1.2 GB, whose legit labels were not verified.
+  XGuardian's data is GPL-3.0: 22 GB of artifacts, raw parts of about 48 GB.
+
+## 2026-12-26 — Improvement plan Phase 3, step 1: event files and test rules
+
+Event files of all 317 CS2CD matches with a cheater (582 MB, in the ignored
+cache). No detector has been run on them. A fight is a first hit on an opponent
+after more than 2 seconds without hitting them.
+
+- 3,108 player entries, 1,307 of them cheaters. All matches run at 64 ticks per
+  second. Player ids restart in every match, so one person in two matches
+  cannot be recognised.
+- Weapons differ strongly: 57% of cheaters' fights use sniper rifles, 12% of
+  legit players' fights. For players with 5 or more fights, the sniper share
+  alone gives AUC 0.845. An unfiltered test would mostly detect the weapon.
+- Fight count alone gives AUC 0.676 with all guns and 0.497 with rifles only.
+- Rifles only, 5 or more fights: 284 cheaters and 713 legit players in 203
+  matches (the Phase 2 match excluded). Headshot share in those fights alone
+  gives AUC 0.723, so it is the baseline to beat.
+
+Rules, fixed before any detector result:
+
+- Rifle fights only; the same number per player (5, drawn with a fixed seed).
+- Split by match, half development and half locked test. The Phase 2 match is
+  in neither. The test half is scored once.
+- Compared: today's detector unchanged, and the same detector further trained on
+  legit development players. Scores are chosen on development data only.
+- Reported whatever the outcome: AUC with a confidence interval that resamples
+  matches, seeds 0 to 4, and the headshot-share baseline. With about 142
+  cheaters and 356 legit test players the interval is roughly 0.055 either way.
+- Limit: these cheaters are often blatant, so a good result would not show that
+  careful cheaters are caught.
+
+## 2026-12-26 — Improvement plan Phase 3, step 2: the CS2 test
+
+- `scripts/build_cs2_dataset.py` fetched 10 of 225 columns for 236 matches
+  (2.04 GB) and `core/cs2_ticks.py` converted 12,419 rifle fights; 479 were
+  dropped (443 same team, 36 with a player dead before the hit). Split by match,
+  seed 42: 118 development, 118 test (`cs2_split.json`).
+- Development, 5-fold by match, seeds 0-4, 490 players (140 cheaters). Best of 4
+  versions and 9 scores: the unchanged detector with profile distance on aim,
+  0.698 +- 0.005. Best version trained further on legit CS2 players: 0.680 +-
+  0.007. Unchanged with its documented score (aim and firing): 0.685 +- 0.002.
+- Test half, scored once: 471 players, 134 cheaters, 99 matches, 5 fights each.
+  AUC, seed mean, 95% interval from resampling matches:
+  - unchanged detector, documented score: 0.694 (0.642-0.747), std 0.007
+  - version chosen on development: 0.686 (0.636-0.737), std 0.006
+  - trained further on CS2: 0.680 (0.632-0.731), std 0.008
+  - headshot share, the baseline: 0.719 (0.661-0.773)
+- Detector minus headshot share: -0.025 [-0.091, +0.039]. It did not beat the
+  baseline. Cheaters in the top 50: 33 to 35 for the detector, 42 for headshot
+  share, 14 by chance.
+- Compared with 0.698 on the original test set, the detector carried over to
+  another game version and dataset without retraining.
+- "More unusual than x% of legit players", calibrated on 350 legit development
+  players: at 5, 10 and 20%, 2.8, 7.5 and 19.5% of new legit players and 21, 32
+  and 47% of cheaters are flagged. This is a false-alarm rate, not a
+  probability of cheating, and holds only for similar players.
+- Development only, not confirmed on test data: detector and headshot share are
+  nearly unrelated (rank correlation 0.13), and adding their ranks gives AUC
+  0.752. Confirming this needs new matches.
+- Limits: rifles only, many blatant cheaters, players recognised only within a
+  match, so the same person could be in both halves.
+
+## 2026-12-26 — Improvement plan Phase 4: the detector in the app
+
+- New Aim check page and `POST /api/v1/aim-check`. The CSV upload, its scores
+  and the existing model files did not change.
+- Served in NumPy: the unchanged detector (seed 2, aim and firing), the original
+  legit reference, and 350 legit CS2 development players for "more unusual than
+  x%". Nothing was trained and no test match was scored.
+- The score is split exactly over fights and moments. The parts sum to the score,
+  so the timeline shows what caused it. Raw surprise is not shown: Phase 3 found
+  that it does not separate cheaters (AUC about 0.49).
+- Changed from the plan: 5 fights per player, not 30, because that is what the
+  detector was tested on; and headshot share is shown beside it, because it did
+  at least as well in Phase 3.
+- Example: CS2CD match 25, the lowest-numbered development match with all 10
+  players at 5 or more rifle fights, chosen without looking at results. Labels
+  are left out. Its legit players may be among the 350 reference players, so it
+  shows how the page works, not how well.
+- Checks: 66 backend tests pass (17 new); lint and build pass; upload, example
+  and a damaged file tried in a browser at desktop and phone width. Laptop: 10
+  players 0.04 s, 100 players 0.24 s, memory 283 MB before and 303 MB at most.
+- Not yet checked: memory and speed at Render's limits. The CI memory test covers
+  it and runs on push.

@@ -13,8 +13,8 @@ PyTorch autoencoder**, both trained in an unsupervised, legit-only
 ("novelty detection") fashion on 11 per-player aim/firing-behaviour
 features (source: `docs/PROJECT_LOG.md`, Phase 2.1; `backend/core/model.py`).
 
-A stronger anomaly detector on raw ticks is trained and evaluated but **not
-deployed**; see Section 4.5.
+A second anomaly detector, on raw ticks, is served separately on the Aim check
+page; see Section 4.5.
 
 - **Isolation Forest** (`sklearn.ensemble.IsolationForest`): fit only on
   legit-labelled training rows; scores a player by how easily an
@@ -75,8 +75,9 @@ suspicion score for human review'").
   rejected** during scoping: the inspection found raw per-tick telemetry
   (~735M rows) and no usable cheat labels (source: `docs/PROJECT_LOG.md`,
   Phase 0). Its dataset card does describe labels: files with at least one
-  banned player were labelled by hand (Section 4.5). The two were not
-  reconciled.
+  banned player were labelled by hand (Section 4.5). A check of one match
+  on 2026-12-26 found per-player labels, so it is used as an external test of
+  the next-tick detector (Section 4.5). Licence: CC BY 4.0.
 - **Row counts**: `cheaters.npy` shape `(2000, 30, 192, 5)`, `legit.npy`
   shape `(10000, 30, 192, 5)` — 2,000 cheater players and 10,000 legit
   players, each with 30 engagements of up to 192 ticks across 5 raw
@@ -421,7 +422,7 @@ Always answering 16.7% gives a Brier score of 0.139.
   settings.
 - Serving is unchanged; see `docs/CALIBRATION_PROPOSAL.md`.
 
-### 4.5 Temporal (sequence) models (not deployed)
+### 4.5 Temporal (sequence) models (next-tick detector served as Aim check)
 
 Sources: `backend/notebooks/12`–`16`, `scripts/train_sequence_models.py`,
 `evaluate_sequence_test.py`, `train_forecast_model.py`,
@@ -499,7 +500,16 @@ signal the ticks hold. ARGUS stays an anomaly detection project.
 - **Label noise.** Some labels are probably wrong, and a cheater's label covers
   all 30 engagements even if the cheat was not always on.
 - **Intervals exclude retraining variation**; the seed spread is given above.
-- **CS:GO-era per-tick aim telemetry only.** No model here was tested on CS2.
+- **Trained on CS:GO-era per-tick aim telemetry only.** The next-tick detector
+  was tested once on CS2, from the CS2CD dataset: 471 players (134 cheaters) in
+  99 matches, 5 rifle fights each, intervals resampling whole matches.
+  Unchanged, it reaches AUC 0.694 (0.642–0.747); the version chosen on
+  development matches 0.686 (0.636–0.737); trained further on legit CS2 players
+  0.680 (0.632–0.731). Headshot share alone reaches 0.719 (0.661–0.773); the
+  detector is not distinguishable from it. Sniper fights were left out because
+  weapon choice alone separates these cheaters. No other model here was tested
+  on CS2 (source: `scripts/cs2_forecast_study.py`,
+  `backend/trained_models_seq/cs2_test_results.json`).
 - **Share of cheaters.** One in six test players is a cheater. With 1% cheaters
   and the same hit rates, the detector's top 100 would be about 10% cheaters.
 
@@ -523,7 +533,13 @@ cannot be compared.
   stay hidden from automatic and manual checks. This limits any
   behaviour-based detector, including this one.
 
-**Serving.** Not deployed; see `docs/SERVING_OPTIONS.md`.
+**Serving.** The next-tick detector (seed 2, aim and firing, unchanged) runs on
+the Aim check page, separately from the ensemble; see `docs/SERVING_OPTIONS.md`.
+The page reports "more unusual than x% of legit players", calibrated on 350
+legit CS2 development players with 5 rifle fights each. It is not a probability
+of cheating. On the CS2 test, 7.5% of new legit players and 32% of cheaters fell
+in the most unusual 10%. Each fight and moment shows its exact part of the
+score; that explains the score, not whether the player cheated.
 
 ## 5. Known limitations
 
@@ -656,7 +672,6 @@ Both evaluation scripts refuse to score the test set a second time.
 - The source Kaggle dataset's exact name, URL, version, or license
   terms (`README.md` only says "a pre-processed Kaggle dataset... see
   the dataset's own page for licensing — not recorded in this repo").
-- CS2CD's (HuggingFace) license terms (same caveat, `README.md`).
 - The exact epoch count / training run for the **very first**
   (Phase 2.1) autoencoder checkpoint before Phase 2.2/2.3 retrained
   it — Phase 2.1 only records "59 epochs before early stopping... final

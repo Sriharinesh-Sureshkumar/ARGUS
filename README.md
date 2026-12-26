@@ -43,10 +43,10 @@ ARGUS takes a CSV of per-player aim/firing-behaviour features (the models were t
 
 - **Not a verdict.** It produces a suspicion score and a rank for human review. Nothing in its output is proof that a player cheated.
 - **Not an automated-ban system.** There is no enforcement action anywhere in this codebase.
-- **Not a single-match analyser.** Scores are computed from aggregate features across a fixed window of 30 engagements per player, not one match or one engagement in isolation.
-- **Not a `.dem` parser.** ARGUS consumes a pre-computed feature CSV only; parsing raw demo files is unbuilt future work (see [Limitations and future work](#limitations-and-future-work)).
+- **Not a single-match analyser.** The main score uses aggregate features across a fixed window of 30 engagements per player. Only the separate Aim check page looks at single fights.
+- **Not a `.dem` parser.** ARGUS consumes a pre-computed feature CSV, or a converted tick file for Aim check; parsing raw demo files is unbuilt future work (see [Limitations and future work](#limitations-and-future-work)).
 
-The live app runs an ensemble of two anomaly detectors on 11 features per player. A stronger anomaly detector, which learns normal play from raw ticks, is trained and evaluated but **not deployed**: see [Results](#results-and-honest-evaluation).
+The main score comes from an ensemble of two anomaly detectors on 11 features per player. A second detector, which learns normal play from raw ticks, runs on its own **Aim check** page: it takes per-tick rifle fights (`.npz`), says how unusual each player's aim is compared with 350 legit CS2 players, and shows which moments of which fights caused it. On CS2 it is about as good as headshot share alone, so the page shows both: see [Results](#results-and-honest-evaluation).
 
 This is a demo deployment. History resets whenever the backend restarts or goes to sleep. The free backend host sleeps after 15 idle minutes, and waking it takes 3 to 4 minutes (193 s and 207.5 s when timed); the site shows a notice while it does. The 124 demo rows (`sample_data/demo_players.csv`) were sampled from the project's own dataset, and 96 of them are training rows, so scores on them demonstrate the app working, not model performance — see [Results and honest evaluation](#results-and-honest-evaluation).
 
@@ -171,7 +171,7 @@ sequenceDiagram
     P-->>U: Player detail with explanation
 ```
 
-`POST /analyze` validates, scores, clusters, and stores every row in one synchronous request — SHAP is deliberately **not** computed here, since doing so made uploads ~2.5s/player. The first `GET /player/{id}` for a given player computes its 11 SHAP values once (a few seconds locally, 9 to 20 s on the free host) and caches them in the database; every later view of that same player is a cache read. All seven endpoints are under `/api/v1`:
+`POST /analyze` validates, scores, clusters, and stores every row in one synchronous request — SHAP is deliberately **not** computed here, since doing so made uploads ~2.5s/player. The first `GET /player/{id}` for a given player computes its 11 SHAP values once (a few seconds locally, 9 to 20 s on the free host) and caches them in the database; every later view of that same player is a cache read. All endpoints are under `/api/v1`:
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -184,8 +184,9 @@ sequenceDiagram
 | GET | `/player/{player_id}/similar?analysis_id=` | The 5 players in the same analysis with the closest behaviour |
 | GET | `/clusters?analysis_id=` | Per-archetype summaries plus every player's UMAP point |
 | GET | `/clusters/reference` | 1,000 legit training players as map background points |
+| POST | `/aim-check` | Upload per-tick rifle fights (`.npz`), get each player's fight timeline; nothing is stored |
 
-Every rejection ARGUS raises itself is a 4xx with a plain-language `{code, message, fix}` body: `wrong_file_type`, `file_too_large`, `unreadable_csv`, `no_rows`, `too_many_rows`, `missing_columns`, `invalid_player_id`, `invalid_values`, `duplicate_player_ids` (`backend/api/routes/analyze.py`). `analysis_not_found`/`player_not_found`/`no_analyses` cover the lookup routes.
+Every rejection ARGUS raises itself is a 4xx with a plain-language `{code, message, fix}` body: `wrong_file_type`, `file_too_large`, `unreadable_csv`, `no_rows`, `too_many_rows`, `missing_columns`, `invalid_player_id`, `invalid_values`, `duplicate_player_ids` (`backend/api/routes/analyze.py`), and `unreadable_tick_file` for Aim check. `analysis_not_found`/`player_not_found`/`no_analyses` cover the lookup routes.
 
 ### 3.5 Database
 
@@ -234,7 +235,7 @@ One `Analysis` (one CSV upload) has many `Player` rows (one per uploaded player)
 | cleanlab | Detects likely-mislabelled training rows via cross-validated prediction confidence | Chosen specifically to test whether label noise explained the unsupervised AUC ceiling — found a measured +0.017 AUC impact, not the primary cause. Training-only; moved to an optional dependency, not installed at runtime | ≥2.9.0 |
 | SHAP | Per-player explanation of `ensemble_score` in terms of the 11 input features | Needed a plain-language, per-feature explanation for human review; cross-checked against a TreeExplainer surrogate for trustworthiness | ≥0.51.0 |
 | UMAP (umap-learn) | 2-D projection of the autoencoder's latent space for the Clusters page scatter plot | Added to close a visualisation gap in the original plan; display only, no alternative comparison recorded. The API does not load the library: it places players on the saved map by nearest neighbours (`backend/core/play_map.py`) | ≥0.5.12, offline only |
-| FastAPI | Backend web framework serving the 7 REST endpoints | No alternative-framework comparison recorded | ≥0.141.1 |
+| FastAPI | Backend web framework serving the REST endpoints | No alternative-framework comparison recorded | ≥0.141.1 |
 | SQLAlchemy + SQLite | ORM and storage for analyses/players/SHAP values | SQLite specifically: "single-operator local tool, no concurrent users, no cloud deployment. Supabase adds an external dependency risk" (written before the app was hosted; see [design decision 6](#key-design-decisions)) | SQLAlchemy ≥2.0.54 |
 | Pydantic | Request/response schema validation, the standard `{code, message, fix}` error shape | Ships with FastAPI; no separate comparison recorded | bundled with FastAPI |
 | React + Vite + Tailwind CSS | Frontend framework, build tool, styling | React: "full visual control for demo day; Streamlit's visual ceiling too low." Vite/Tailwind: scaffolded from the official Vite React template; no alternative comparison recorded for either | react ^19.2.8, vite ^8.3.0, tailwindcss ^4.3.3 |
@@ -386,7 +387,7 @@ Notebooks `09`–`11` in `backend/notebooks/` produce these numbers.
 
 | Problem | What happened | Root cause | Fix | Lesson |
 |---|---|---|---|---|
-| CS2CD dataset rejected | A second candidate dataset (Hugging Face) was inspected during scoping | The inspection found raw per-tick telemetry (~735M rows) and no usable cheat labels. Its dataset card does describe labels: files with at least one banned player were labelled by hand. The two were not reconciled | Used the Kaggle dataset instead | Check a dataset against its own card and paper before rejecting it, and write down exactly what was looked at |
+| CS2CD dataset rejected | A second candidate dataset (Hugging Face) was inspected during scoping | The inspection found raw per-tick telemetry (~735M rows) and no usable cheat labels. Its dataset card does describe labels: files with at least one banned player were labelled by hand. A check of one match on 2026-12-26 found the labels: the event file lists the cheaters by player | Used the Kaggle dataset instead | Check a dataset against its own card and paper before rejecting it, and write down exactly what was looked at |
 | cleanlab evaluation leakage | Cleaning + a fresh train/test re-split pushed AUC to 0.8820 | The fresh re-split removed the model's hardest cases from the *test* set too, inflating the score artificially | Re-ran with flagged rows removed from training only, test set left untouched → real AUC 0.6745 | A sudden metric jump that breaks a consistent pattern across many prior experiments is a signal to re-check the evaluation, not a result to celebrate |
 | Autoencoder lucky seed | A single training run reached AUC 0.6003, picked as the production model | Re-training with 5 different seeds (otherwise identical config) gave a range of 0.5699–0.6003, mean 0.5819 — the adopted run was a high outlier, 1.45 std devs above the mean | Replaced the deployed checkpoint with the seed closest to the 5-seed mean (0.5786) | A single training run's metric can be a lucky draw; check seed variance before trusting it |
 | Score saturation | Hard-clipping raw scores to [0,1] made two "flagged" players indistinguishable at a tied score of exactly 1.0 — one was a true cheater, the other legit | The clip function saturated extreme scores to the exact boundary, discarding information about *how* extreme they were | Replaced with a smooth sigmoid transform (fixed median/scale); AUC unchanged (monotonic transform) but scores no longer tie at the ceiling | A score calibration choice can silently destroy the information a human reviewer needs, even with identical AUC |
@@ -432,7 +433,7 @@ timeline
 | 4.4 | README, docs, screenshots | First public-facing documentation written |
 | 4.5/4.5b | Verification of the pushed branch | Found and fixed hardcoded CORS |
 | 5.1 | Model card | `docs/MODEL_CARD.md` written, every fact cited |
-| 5.2 | Backend tests + CI | 22 tests (42 now), GitHub Actions workflow |
+| 5.2 | Backend tests + CI | 22 tests (66 now), GitHub Actions workflow |
 | 5.3 | Deployment files prepared (Hugging Face Space + Vercel) | Not deployed yet; Docker unavailable locally, verified via a clean venv instead |
 | 5.4 | Real deployment | Hugging Face dropped (paid plan required); deployed to Cloud Run + Vercel instead |
 | 5.5 | This README rewrite | Reorganised into the structure you're reading now |
@@ -440,7 +441,7 @@ timeline
 | Review 3 | Demo GIF, new screenshots, demo script | Captured from the live site |
 | Review 4–6 | Re-tuned on a validation split, confidence intervals, supervised baselines | Validation-tuned ensemble AUC 0.587; the earlier 0.6035 was tuned on the test set |
 | Sequence models 0–6 | Autoencoder, CNN and GRU on raw ticks; review-budget and calibration analysis | Unsupervised autoencoder no better; supervised CNN 0.797, used as a comparison |
-| Next-tick detector | Predicts normal play from raw ticks, trained on legit players only | Best anomaly detector, AUC 0.698; not deployed |
+| Next-tick detector | Predicts normal play from raw ticks, trained on legit players only | Best anomaly detector, AUC 0.698; served on the Aim check page |
 
 <!-- Owner: review and edit these in your own words -->
 ## What I learned
@@ -466,14 +467,15 @@ I built this project myself. I wrote the specifications for each phase, made eve
 - **Archetype cluster separation is small** (0.073 average-score spread on the 124 demo players) — archetypes describe playing style, not suspicion level. They are regions of one continuous range, not natural groups: silhouette 0.327 on validation players, against 0.318 for random data of the same shape.
 - **Label dilution.** A cheater's label applies uniformly across all 30 of a player's engagements even though the cheat behaviour is unlikely active in all of them — unresolved; engagement-level modelling was tested as a fix and failed outright.
 - **Missing behavioural signal.** The dataset only captures 5 aim/firing channels — no wallhack-relevant signal (e.g. rotation toward not-yet-visible enemies) and no movement/positioning data.
-- **CS:GO-era data only.** Nothing here was tested on CS2.
+- **Trained on CS:GO-era data.** Only the next-tick detector was also tested on CS2: AUC 0.694 (0.642–0.747) on 471 players from 99 matches, rifle fights only. Headshot share alone reached 0.719 there, and the difference is within the margin of error. Many of those cheaters are blatant ([log](docs/PROJECT_LOG.md), 2026-12-26). The live app's models have not been tested on CS2.
 - **Cheats can adapt.** Published work on GAN-based aimbots shows that cheats can be built to stay hidden from automatic and manual checks. That applies to any behaviour-based detector, including this one.
-- **Upload limits**: `.csv` only, 10 MiB, 5,000 rows per upload, both overridable via `ARGUS_MAX_UPLOAD_BYTES`/`ARGUS_MAX_ROWS`.
+- **Upload limits**: `.csv` only, 10 MiB, 5,000 rows per upload, both overridable via `ARGUS_MAX_UPLOAD_BYTES`/`ARGUS_MAX_ROWS`. Aim check: `.npz` only, 10 MiB, 2,000 fights, 100 players.
+- **Aim check covers rifles only and needs 5 fights per player.** With more, it draws 5 with a fixed seed, because the comparison with legit players holds only for that number.
 - **SQLite history is not persistent in the live deployment** — it is wiped on every container restart, redeploy, or sleep.
 
 **Future work, not implemented:**
 
-- **Serving the next-tick detector.** It is small enough (214 KB, about 7 ms per player on a laptop without PyTorch), but the app accepts 11 features, not raw ticks. See [`docs/SERVING_OPTIONS.md`](docs/SERVING_OPTIONS.md).
+- **Combining Aim check with headshot share.** On development matches adding the two ranks gave AUC 0.752, but this has not been confirmed on new matches, so the app only shows them side by side.
 - **Raw `.dem` file parsing ("Path B")** — parsing raw Counter-Strike demo files directly (e.g. with `awpy`/`demoparser2`) to engineer features from scratch, instead of relying on a pre-processed dataset. A legitimate, bounded extension; **not attempted** in this build, due to time/scope.
 - **A richer, larger labelled dataset (recommended direction)** — one that includes wallhack-relevant signals, movement/positioning data, and ideally per-engagement cheat-activity labels rather than per-player labels applied uniformly. This targets information the current dataset does not contain.
 - **Video-based computer vision (considered, not recommended)** — extracting aim/timing telemetry from gameplay video via OpenCV was considered and rejected: Counter-Strike is a first-person 3D game, and reconstructing precise aim angles from 2D video frames is a much harder, largely unsolved problem — and unnecessary, since `.dem` files already provide this exact data as structured, ground-truth telemetry.
@@ -491,7 +493,7 @@ ARGUS/
 │   ├── db/               # SQLAlchemy models, session, CRUD
 │   ├── trained_models/   # committed model weights + the SHAP background artifact
 │   ├── trained_models_v2/ # validation-tuned 11-feature models (not deployed)
-│   ├── trained_models_seq/ # raw-tick models and their results (not deployed)
+│   ├── trained_models_seq/ # raw-tick models and their results (one is served by Aim check)
 │   ├── data/              # dataset, features and splits (gitignored, not in the repo)
 │   ├── notebooks/         # research notebooks 01-16
 │   └── tests/
@@ -544,7 +546,7 @@ Environment variables (both folders have a committed `.env.example`). Vite reads
 
 **Changing ports**: if the frontend runs anywhere other than `http://localhost:5173`, the backend will reject its requests with a CORS error unless `CORS_ORIGINS` is set to match.
 
-**Try it**: on the Upload page, drop in [`sample_data/demo_players.csv`](sample_data/demo_players.csv) (124 rows — see the caveat in [Overview](#overview) and `sample_data/README.md`).
+**Try it**: on the Upload page, drop in [`sample_data/demo_players.csv`](sample_data/demo_players.csv) (124 rows — see the caveat in [Overview](#overview) and `sample_data/README.md`). On the Aim check page, press **Try an example match**.
 
 Training-only tooling (notebooks, retraining, `scripts/export_runtime_artifacts.py`) additionally needs `uv sync --extra train`.
 
@@ -577,7 +579,7 @@ The frontend is deployed on Vercel and the backend runs on Render's free web ser
 - [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) — what the model was trained on, how it performs, and where it should not be trusted.
 - [`docs/PROJECT_LOG.md`](docs/PROJECT_LOG.md) — the full phase-by-phase decision history this README is built from.
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — exact steps to deploy the backend and frontend.
-- [`docs/SERVING_OPTIONS.md`](docs/SERVING_OPTIONS.md) — what it would take to serve the next-tick detector.
+- [`docs/SERVING_OPTIONS.md`](docs/SERVING_OPTIONS.md) — how the next-tick detector is served, and what was measured.
 - [`docs/CALIBRATION_PROPOSAL.md`](docs/CALIBRATION_PROPOSAL.md) — why the suspicion score is not a probability.
 - [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) — recording plan for a narrated demo video.
 
@@ -585,4 +587,4 @@ The frontend is deployed on Vercel and the backend runs on Render's free web ser
 
 Training data: a pre-processed Kaggle dataset of CS:GO-era per-tick aim telemetry (see the dataset's own page for licensing — not recorded in this repo).
 
-A second dataset, **CS2CD** (Hugging Face), was evaluated and excluded during initial scoping — see [Problems faced](#problems-faced-and-how-they-were-solved). See the dataset's own page for licensing.
+A second dataset, **CS2CD** (Hugging Face), was evaluated and excluded during initial scoping — see [Problems faced](#problems-faced-and-how-they-were-solved). It is now used as an external test of the next-tick detector. CS2CD is licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); [paper](https://arxiv.org/abs/2508.06348). The example match (`frontend/public/example_match.npz`) is CS2CD match 25, reduced to its rifle fights and converted to this project's format, without the cheater labels.

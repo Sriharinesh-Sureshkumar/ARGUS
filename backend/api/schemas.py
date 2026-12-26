@@ -133,6 +133,38 @@ class MapReferenceResponse(BaseModel):
     points: list[tuple[float, float]]
 
 
+class AimCheckFight(BaseModel):
+    """One fight, from 1 second before the first hit to 1 second after."""
+
+    tick: int  # of the first hit, in the recording
+    headshot: bool
+    share: float  # percent of the player's score; can be negative
+    moments: list[float]  # the same, per moment
+    across: list[float]  # crosshair relative to the opponent, degrees, right positive
+    up: list[float]  # degrees, up positive
+    fired: list[bool]
+
+
+class AimCheckPlayer(BaseModel):
+    player_id: str
+    fights_in_file: int
+    # None / empty when the player has too few fights to be checked.
+    more_unusual_than: float | None = None  # percent of legit players
+    score: float | None = None
+    headshot_share: float | None = None
+    fights: list[AimCheckFight] = []
+
+
+class AimCheckResponse(BaseModel):
+    filename: str | None
+    fights_needed: int
+    hit_moment: int
+    moments_per_second: int
+    legit_players: int
+    legit_headshot_share: float  # median
+    players: list[AimCheckPlayer]  # most unusual first
+
+
 class HealthResponse(BaseModel):
     status: str
     models_loaded: bool

@@ -38,13 +38,13 @@ def call(path: str, data: bytes | None = None, headers: dict | None = None):
     return body
 
 
-def upload(csv_path: Path):
+def upload(csv_path: Path, path: str = "/analyze"):
     boundary = "argus-gate-boundary"
     data = (
         f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; "
         f"filename=\"{csv_path.name}\"\r\nContent-Type: text/csv\r\n\r\n"
     ).encode() + csv_path.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
-    return call("/analyze", data, {"Content-Type": f"multipart/form-data; boundary={boundary}"})
+    return call(path, data, {"Content-Type": f"multipart/form-data; boundary={boundary}"})
 
 
 def memory_report() -> None:
@@ -85,6 +85,8 @@ def run_checks() -> None:
     assert len(call(f"/clusters?analysis_id={analysis_id}")["players"]) == 8
     call("/history")
     upload(REPO_ROOT / "sample_data" / "demo_players.csv")
+    checked = upload(REPO_ROOT / "frontend" / "public" / "example_match.npz", "/aim-check")
+    assert all(p["more_unusual_than"] is not None for p in checked["players"])
     memory_report()
 
 

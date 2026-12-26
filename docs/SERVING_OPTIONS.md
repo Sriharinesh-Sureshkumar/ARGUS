@@ -1,17 +1,18 @@
-# Serving options for the next-tick anomaly detector
+# Serving the next-tick anomaly detector
 
-Status: options only. Nothing here is deployed, and the live app still runs the
-11-feature ensemble. Measurements come from
+Status: built on 2026-12-26 as the Aim check page, with option 1 below. The
+11-feature ensemble is unchanged. The prototype measurements come from
 `scripts/measure_forecast_serving.py` and are saved in
 `backend/trained_models_seq/forecast_serving.json`.
 
 ## The constraint
 
 The backend runs on Render's free service: 512 MB RAM and 0.1 CPU. In the CI
-memory test it already peaks at 496 MB (`docs/DEPLOYMENT.md`), so about 16 MB
-is free. PyTorch is not installed there, and would not fit.
+memory test it peaks at 269 MB (`docs/DEPLOYMENT.md`), so about 240 MB is
+free. It was 496 MB until the UMAP library was removed on 2026-12-26. PyTorch
+is not installed there.
 
-## What was measured
+## What was measured first
 
 A NumPy version of the detector, one thread, on the development laptop
 (Windows). It loads no PyTorch.
@@ -35,31 +36,38 @@ roughly 10 seconds; that is an estimate.
 | Option | For | Against |
 |---|---|---|
 | 1. NumPy version | No new dependency; small file; verified against PyTorch | We maintain about 30 lines of model code by hand |
-| 2. ONNX Runtime | Standard format; probably faster | A new dependency in a service with about 16 MB free. **Not measured**: it is not installed in this project |
+| 2. ONNX Runtime | Standard format; probably faster | A new dependency. **Not measured**: it is not installed in this project |
 | 3. PyTorch on a larger host | No second implementation | Needs a paid host; the project is meant to stay free |
 | 4. Keep it offline | No risk to the live app | The live app keeps the weaker model |
 
-## The bigger obstacle is the input
+## What was built
 
-The model is small enough. The app is not ready for it:
+- `backend/core/aim_check.py`: the detector in NumPy, one player at a time. Its
+  file, `trained_models_v2/runtime_export/aim_check.npz` (215 KB), is written by
+  `scripts/export_aim_check.py`.
+- `POST /api/v1/aim-check`: a `.npz` upload with its own limits (10 MiB, 2,000
+  fights, 100 players). Each array's header is checked before it is read, and
+  pickled data is refused. Nothing is stored.
+- The page: players ranked by how unusual their aim is, headshot share beside
+  it, and for each of 5 fights the part of the score each moment added and the
+  crosshair path with shots.
+- Scores agree with PyTorch within 0.1% on the 10 players of the example match
+  (`backend/tests/test_aim_check.py`).
 
-- **The app accepts 11 features per player, not raw ticks.** The features
-  cannot be turned back into ticks, so existing CSVs cannot be scored.
-- **Upload limits are too low.** One player is 5,760 tick rows, above the
-  5,000-row limit, and 10 MiB holds about 72 players as CSV.
-- **Each player needs 30 engagements of 192 ticks, aligned on a shot at tick
-  160**, as in the training data. ARGUS has no tool that cuts these from a match.
-- **The explanations and clusters use the 11 features.** The new score would
-  need its own, for example which ticks and channels were most surprising.
-- **It has not been tested on CS2 data.**
+| Measurement, laptop | Result |
+|---|---|
+| Example match, 10 players, whole request | 0.04 s |
+| 100 players, 1,658 fights, whole request | 0.24 s |
+| Server memory: before, after, highest | 283, 289, 303 MB |
 
-## Recommendation
+Not measured on Render. The CI memory test (512 MB, 0.1 CPU) now also uploads
+the example match.
 
-**Keep it offline for now (option 4). If it is served later, use NumPy
-(option 1).**
+## What is still missing
 
-1. Add a compact binary upload format for tick windows, with its own limits.
-2. Score one player at a time, to stay near 2 MB of extra memory.
-3. Re-run the CI memory test with the model included. If it does not fit, run
-   the detector as a separate small service rather than removing features.
-4. Show it as a ranking for human review, never as a probability or verdict.
+- **Nothing here reads `.dem` files.** `scripts/build_cs2_dataset.py pack` makes
+  an upload from a CS2CD match only.
+- **5 rifle fights per player.** The comparison with legit players was
+  calibrated for exactly that number.
+- **On CS2 it is about as good as headshot share alone** (AUC 0.694 against
+  0.719; `docs/PROJECT_LOG.md`, 2026-12-26).

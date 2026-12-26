@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router-dom'
 
 import Layout from './components/Layout.jsx'
+import AimCheckPage from './pages/AimCheckPage.jsx'
 import ClustersPage from './pages/ClustersPage.jsx'
 import HistoryPage from './pages/HistoryPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
@@ -17,6 +18,7 @@ export default function App() {
         <Route path="/results/:analysisId" element={<ResultsPage />} />
         <Route path="/results/:analysisId/player/:playerId" element={<PlayerDetailPage />} />
         <Route path="/clusters" element={<ClustersPage />} />
+        <Route path="/aim-check" element={<AimCheckPage />} />
         <Route path="/history" element={<HistoryPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
