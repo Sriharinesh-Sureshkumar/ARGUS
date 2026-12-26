@@ -13,8 +13,8 @@ PyTorch autoencoder**, both trained in an unsupervised, legit-only
 ("novelty detection") fashion on 11 per-player aim/firing-behaviour
 features (source: `docs/PROJECT_LOG.md`, Phase 2.1; `backend/core/model.py`).
 
-A stronger anomaly detector on raw ticks is trained and evaluated but **not
-deployed**; see Section 4.5.
+A second anomaly detector, on raw ticks, is served separately on the Aim check
+page; see Section 4.5.
 
 - **Isolation Forest** (`sklearn.ensemble.IsolationForest`): fit only on
   legit-labelled training rows; scores a player by how easily an
@@ -422,7 +422,7 @@ Always answering 16.7% gives a Brier score of 0.139.
   settings.
 - Serving is unchanged; see `docs/CALIBRATION_PROPOSAL.md`.
 
-### 4.5 Temporal (sequence) models (not deployed)
+### 4.5 Temporal (sequence) models (next-tick detector served as Aim check)
 
 Sources: `backend/notebooks/12`–`16`, `scripts/train_sequence_models.py`,
 `evaluate_sequence_test.py`, `train_forecast_model.py`,
@@ -533,7 +533,13 @@ cannot be compared.
   stay hidden from automatic and manual checks. This limits any
   behaviour-based detector, including this one.
 
-**Serving.** Not deployed; see `docs/SERVING_OPTIONS.md`.
+**Serving.** The next-tick detector (seed 2, aim and firing, unchanged) runs on
+the Aim check page, separately from the ensemble; see `docs/SERVING_OPTIONS.md`.
+The page reports "more unusual than x% of legit players", calibrated on 350
+legit CS2 development players with 5 rifle fights each. It is not a probability
+of cheating. On the CS2 test, 7.5% of new legit players and 32% of cheaters fell
+in the most unusual 10%. Each fight and moment shows its exact part of the
+score; that explains the score, not whether the player cheated.
 
 ## 5. Known limitations
 

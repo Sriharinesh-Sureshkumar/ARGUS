@@ -12,13 +12,14 @@ function linkClass({ isActive }) {
 export default function Navbar() {
   return (
     <header className="border-b border-line bg-surface">
-      <nav className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
+      <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
         <span className="font-mono text-lg font-medium tracking-widest text-content">ARGUS</span>
 
         {/* "end" makes Upload active only on "/", not on every page. */}
         <NavLink to="/" end className={linkClass}>Upload</NavLink>
         <NavLink to="/history" className={linkClass}>History</NavLink>
         <NavLink to="/clusters" className={linkClass}>Clusters</NavLink>
+        <NavLink to="/aim-check" className={linkClass}>Aim check</NavLink>
       </nav>
     </header>
   )

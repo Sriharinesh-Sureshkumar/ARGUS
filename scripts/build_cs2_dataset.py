@@ -3,6 +3,7 @@
     python scripts/build_cs2_dataset.py split      # once: choose matches, lock the split
     python scripts/build_cs2_dataset.py download   # 10 of 225 columns, about 2 GB, resumable
     python scripts/build_cs2_dataset.py convert    # writes fights.npz and fights_meta.csv
+    python scripts/build_cs2_dataset.py pack 2 out.npz   # one match as an "Aim check" upload, without labels
 
 Needs the event files and listing.json in trained_models_seq/cache/cs2cd/
 (gitignored) and pyarrow, which is not a project dependency.
@@ -122,17 +123,28 @@ def download():
                 print(f"{done}/{len(matches)} matches, {received / 1e9:.2f} GB", flush=True)
 
 
-def convert():
+def load_match(match):
     import pyarrow.parquet as pq
 
+    table = pq.read_table(CACHE / "ticks" / f"{match}.parquet", columns=list(COLUMNS))
+    ticks = pd.DataFrame({
+        c: table[c].to_pylist() if c == "steamid" else table[c].to_numpy() for c in table.column_names})
+    return convert_match(ticks, load_events(match))
+
+
+def pack():
+    fights, meta, _ = load_match(int(sys.argv[2]))
+    np.savez_compressed(sys.argv[3], fights=fights, player=np.array([m["player"] for m in meta]),
+                        tick=np.array([m["tick"] for m in meta], np.int32), headshot=np.array([m["head"] for m in meta]))
+    print(len(fights), "fights,", Path(sys.argv[3]).stat().st_size // 1024, "KB")
+
+
+def convert():
     split = json.loads(SPLIT.read_text())
     windows, meta, dropped = [], [], Counter()
     for part in ("development", "test"):
         for match in split[part]:
-            table = pq.read_table(CACHE / "ticks" / f"{match}.parquet")
-            ticks = pd.DataFrame({
-                c: table[c].to_pylist() if c == "steamid" else table[c].to_numpy() for c in table.column_names})
-            fights, rows, lost = convert_match(ticks, load_events(match))
+            fights, rows, lost = load_match(match)
             windows.append(fights)
             meta += [{"part": part, "match": match, **row} for row in rows]
             dropped.update(lost)
@@ -145,4 +157,4 @@ def convert():
 
 
 if __name__ == "__main__":
-    {"split": make_split, "download": download, "convert": convert}[sys.argv[1]]()
+    {"split": make_split, "download": download, "convert": convert, "pack": pack}[sys.argv[1]]()

@@ -19,7 +19,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from api.errors import UnhandledErrorMiddleware
-from api.routes import analyze, clusters, health, history, player
+from api.routes import aim_check, analyze, clusters, health, history, player
 from core.clustering import cluster_and_embed, load_clustering_artifacts
 from core.explainer import init_explainer
 from core.inference import load_models, score_players
@@ -94,4 +94,5 @@ app.include_router(analyze.router, prefix="/api/v1", tags=["analyze"])
 app.include_router(player.router, prefix="/api/v1", tags=["player"])
 app.include_router(history.router, prefix="/api/v1", tags=["history"])
 app.include_router(clusters.router, prefix="/api/v1", tags=["clusters"])
+app.include_router(aim_check.router, prefix="/api/v1", tags=["aim-check"])
 app.include_router(health.router, prefix="/api/v1", tags=["health"])

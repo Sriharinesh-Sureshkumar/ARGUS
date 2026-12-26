@@ -3713,3 +3713,26 @@ Rules, fixed before any detector result:
   0.752. Confirming this needs new matches.
 - Limits: rifles only, many blatant cheaters, players recognised only within a
   match, so the same person could be in both halves.
+
+## 2026-12-26 — Improvement plan Phase 4: the detector in the app
+
+- New Aim check page and `POST /api/v1/aim-check`. The CSV upload, its scores
+  and the existing model files did not change.
+- Served in NumPy: the unchanged detector (seed 2, aim and firing), the original
+  legit reference, and 350 legit CS2 development players for "more unusual than
+  x%". Nothing was trained and no test match was scored.
+- The score is split exactly over fights and moments. The parts sum to the score,
+  so the timeline shows what caused it. Raw surprise is not shown: Phase 3 found
+  that it does not separate cheaters (AUC about 0.49).
+- Changed from the plan: 5 fights per player, not 30, because that is what the
+  detector was tested on; and headshot share is shown beside it, because it did
+  at least as well in Phase 3.
+- Example: CS2CD match 25, the lowest-numbered development match with all 10
+  players at 5 or more rifle fights, chosen without looking at results. Labels
+  are left out. Its legit players may be among the 350 reference players, so it
+  shows how the page works, not how well.
+- Checks: 66 backend tests pass (17 new); lint and build pass; upload, example
+  and a damaged file tried in a browser at desktop and phone width. Laptop: 10
+  players 0.04 s, 100 players 0.24 s, memory 283 MB before and 303 MB at most.
+- Not yet checked: memory and speed at Render's limits. The CI memory test covers
+  it and runs on push.

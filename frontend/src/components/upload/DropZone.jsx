@@ -6,7 +6,14 @@ import { CloudIcon } from './icons.jsx'
 // wraps a hidden <input type="file">, so the control is keyboard
 // accessible (Tab + Space/Enter opens the native file picker) without
 // any custom key handling.
-export default function DropZone({ onFileSelected }) {
+const CSV_HINTS = ['Needs a player_id column plus 11 behaviour feature columns.', 'Max 10 MB, 5,000 players.']
+
+export default function DropZone({
+  onFileSelected,
+  accept = '.csv',
+  title = 'Drop a player-stats CSV here',
+  hints = CSV_HINTS,
+}) {
   const [isDragging, setIsDragging] = useState(false)
 
   function handleInputChange(event) {
@@ -36,18 +43,19 @@ export default function DropZone({ onFileSelected }) {
       }`}
     >
       <CloudIcon className="mx-auto h-10 w-10 text-content-muted" />
-      <p className="mt-4 text-lg font-semibold text-content">Drop a player-stats CSV here</p>
+      <p className="mt-4 text-lg font-semibold text-content">{title}</p>
       <p className="mt-1 text-content-muted">
         or{' '}
         <label className="cursor-pointer rounded-sm font-medium text-primary-button hover:underline focus-within:outline-none focus-within:ring-2 focus-within:ring-primary-button">
           browse files
-          <input type="file" accept=".csv" className="sr-only" onChange={handleInputChange} />
+          <input type="file" accept={accept} className="sr-only" onChange={handleInputChange} />
         </label>
       </p>
-      <p className="mt-6 text-sm text-content-muted">
-        Needs a player_id column plus 11 behaviour feature columns.
-      </p>
-      <p className="text-sm text-content-muted">Max 10 MB, 5,000 players.</p>
+      <div className="mt-6 text-sm text-content-muted">
+        {hints.map((hint) => (
+          <p key={hint}>{hint}</p>
+        ))}
+      </div>
     </div>
   )
 }
