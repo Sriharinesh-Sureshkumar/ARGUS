@@ -3621,3 +3621,34 @@ unchanged; where they disagree with this one, use this one.
   out-of-memory killed.
 - The live backend answers `/clusters/reference`, so the new version is
   deployed. Waking from sleep on Render has not been timed again.
+
+## 2026-12-26 — Improvement plan Phase 2: can CS2CD be used?
+
+One match checked (`with_cheater_present/0`, de_mirage, checksum verified). It
+is now a development match and must not be in any test set. No detection result
+was computed on it. pyarrow was used from a temporary folder, not added to the
+project.
+
+- Labels exist, per player, in the event file (`cheaters`): 2 of 10 here. The
+  Phase 0 conclusion "no usable labels" was wrong.
+- 64 ticks per second. Our data records no rate; automatic weapons fire every 3
+  to 4 of its ticks against 6 to 7 in CS2, so it is most likely 32 per second.
+  Keeping every second CS2 tick gives the same 6-second window of 192 ticks.
+- All five channels can be rebuilt. For first hits by legit players, against 600
+  legit training players: median yaw step 0.136 vs 0.126 degrees, unchanged yaw
+  0.32 vs 0.31 of ticks, yaw error at the shot 0.49 vs 0.61 degrees. Pitch
+  error differs more (0.54 vs 1.95): the aim reference point is not documented.
+- Main difference: 67% of legit engagements in our data are sprays (shots just
+  before and after tick 160), against 15% of first hits in this match. How the
+  original engagements were chosen is not documented.
+- The existing detector (seed 0) gives converted legit fights similar surprise
+  to our non-spray legit engagements: yaw 0.41 vs 0.42, pitch 0.02 vs 0.10,
+  crosshair yaw 0.66 vs 0.65, crosshair pitch 0.46 vs 0.34, firing 0.13 vs 0.14.
+- Fights with a hit in this match: 3 to 16 per legit player, 23 and 36 for the
+  cheaters. Our data has 30 for everyone. Comparisons need equal counts, or the
+  detector may only measure how much a player fights.
+- Verdict: usable, with a new engagement definition and fewer fights per player.
+  One match cannot show how typical these numbers are.
+- Sizes: with cheaters 317 matches, 15.7 GB ticks and 0.58 GB events; without
+  478 matches, 35.0 GB and 1.2 GB, whose legit labels were not verified.
+  XGuardian's data is GPL-3.0: 22 GB of artifacts, raw parts of about 48 GB.

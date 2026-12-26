@@ -75,8 +75,9 @@ suspicion score for human review'").
   rejected** during scoping: the inspection found raw per-tick telemetry
   (~735M rows) and no usable cheat labels (source: `docs/PROJECT_LOG.md`,
   Phase 0). Its dataset card does describe labels: files with at least one
-  banned player were labelled by hand (Section 4.5). The two were not
-  reconciled.
+  banned player were labelled by hand (Section 4.5). A check of one match
+  on 2026-12-26 found per-player labels, so it is being reconsidered as an
+  external test (`docs/PROJECT_LOG.md`). Licence: CC BY 4.0.
 - **Row counts**: `cheaters.npy` shape `(2000, 30, 192, 5)`, `legit.npy`
   shape `(10000, 30, 192, 5)` — 2,000 cheater players and 10,000 legit
   players, each with 30 engagements of up to 192 ticks across 5 raw
@@ -656,7 +657,6 @@ Both evaluation scripts refuse to score the test set a second time.
 - The source Kaggle dataset's exact name, URL, version, or license
   terms (`README.md` only says "a pre-processed Kaggle dataset... see
   the dataset's own page for licensing — not recorded in this repo").
-- CS2CD's (HuggingFace) license terms (same caveat, `README.md`).
 - The exact epoch count / training run for the **very first**
   (Phase 2.1) autoencoder checkpoint before Phase 2.2/2.3 retrained
   it — Phase 2.1 only records "59 epochs before early stopping... final
