@@ -52,7 +52,8 @@ The model is small enough. The app is not ready for it:
   160**, as in the training data. ARGUS has no tool that cuts these from a match.
 - **The explanations and clusters use the 11 features.** The new score would
   need its own, for example which ticks and channels were most surprising.
-- **It has not been tested on CS2 data.**
+- **On CS2 it is about as good as headshot share alone** (AUC 0.694 against
+  0.719, rifle fights only; `docs/PROJECT_LOG.md`, 2026-12-26).
 
 ## Recommendation
 

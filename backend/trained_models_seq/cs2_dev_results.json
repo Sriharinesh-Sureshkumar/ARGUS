@@ -1,0 +1,230 @@
+{
+  "players": 490,
+  "cheaters": 140,
+  "fights": 5,
+  "headshot_auc": 0.6994897959183674,
+  "chosen": {
+    "version": "unchanged",
+    "score": "profile_distance_aim",
+    "auc": 0.6979923943803639,
+    "std": 0.004853451757585529
+  },
+  "results": [
+    {
+      "version": "unchanged",
+      "score": "profile_distance_aim",
+      "auc": 0.6979923943803639,
+      "std": 0.004853451757585529
+    },
+    {
+      "version": "unchanged",
+      "score": "neighbour_distance_all",
+      "auc": 0.6907738163787057,
+      "std": 0.003549407931767913
+    },
+    {
+      "version": "unchanged",
+      "score": "profile_distance_all",
+      "auc": 0.6853816690805997,
+      "std": 0.0019042921639636269
+    },
+    {
+      "version": "tuned_0.0001",
+      "score": "profile_distance_aim",
+      "auc": 0.6801324049142664,
+      "std": 0.007344987691803593
+    },
+    {
+      "version": "tuned_0.0001",
+      "score": "profile_forest_aim",
+      "auc": 0.6788606998286257,
+      "std": 0.008516904017258985
+    },
+    {
+      "version": "tuned_0.001",
+      "score": "profile_distance_aim",
+      "auc": 0.6713798852606482,
+      "std": 0.0028232355147724208
+    },
+    {
+      "version": "new_ref",
+      "score": "profile_distance_aim",
+      "auc": 0.671139687784075,
+      "std": 0.005713175565396758
+    },
+    {
+      "version": "tuned_0.001",
+      "score": "profile_forest_aim",
+      "auc": 0.6707600397880343,
+      "std": 0.007509479243645849
+    },
+    {
+      "version": "new_ref",
+      "score": "profile_forest_aim",
+      "auc": 0.6699224624819056,
+      "std": 0.010830943447200161
+    },
+    {
+      "version": "unchanged",
+      "score": "profile_forest_aim",
+      "auc": 0.6680452133532496,
+      "std": 0.008592040813408962
+    },
+    {
+      "version": "tuned_0.0001",
+      "score": "profile_distance_all",
+      "auc": 0.6589261742001883,
+      "std": 0.005102186635431095
+    },
+    {
+      "version": "new_ref",
+      "score": "profile_distance_all",
+      "auc": 0.6541325208995974,
+      "std": 0.005045934507509308
+    },
+    {
+      "version": "tuned_0.001",
+      "score": "profile_distance_all",
+      "auc": 0.6534000125156597,
+      "std": 0.004317828426296959
+    },
+    {
+      "version": "tuned_0.0001",
+      "score": "neighbour_distance_all",
+      "auc": 0.6478165621536649,
+      "std": 0.00418444572935729
+    },
+    {
+      "version": "tuned_0.0001",
+      "score": "profile_forest_all",
+      "auc": 0.6462387155593106,
+      "std": 0.006727018983172728
+    },
+    {
+      "version": "tuned_0.001",
+      "score": "neighbour_distance_all",
+      "auc": 0.6394512620158262,
+      "std": 0.008724750169194197
+    },
+    {
+      "version": "new_ref",
+      "score": "neighbour_distance_all",
+      "auc": 0.6374766782492611,
+      "std": 0.008679169834083424
+    },
+    {
+      "version": "unchanged",
+      "score": "profile_forest_all",
+      "auc": 0.636795862468764,
+      "std": 0.02033508461911403
+    },
+    {
+      "version": "new_ref",
+      "score": "profile_forest_all",
+      "auc": 0.6352527643351309,
+      "std": 0.007089539895627065
+    },
+    {
+      "version": "tuned_0.001",
+      "score": "profile_forest_all",
+      "auc": 0.6347913141227902,
+      "std": 0.00722311114760347
+    },
+    {
+      "version": "unchanged",
+      "score": "two_sided_aim",
+      "auc": 0.536245104511082,
+      "std": 0.0036289418925750405
+    },
+    {
+      "version": "tuned_0.0001",
+      "score": "two_sided_aim",
+      "auc": 0.5319915820679977,
+      "std": 0.0028580173285595793
+    },
+    {
+      "version": "tuned_0.001",
+      "score": "two_sided_aim",
+      "auc": 0.5285623409129171,
+      "std": 0.005376939638433936
+    },
+    {
+      "version": "new_ref",
+      "score": "two_sided_aim",
+      "auc": 0.5277987520430865,
+      "std": 0.004931890772618656
+    },
+    {
+      "version": "tuned_0.0001",
+      "score": "mean_aim",
+      "auc": 0.504039647465843,
+      "std": 0.001823711015197619
+    },
+    {
+      "version": "tuned_0.0001",
+      "score": "top5_aim",
+      "auc": 0.504039647465843,
+      "std": 0.001823711015197619
+    },
+    {
+      "version": "tuned_0.0001",
+      "score": "mean_all",
+      "auc": 0.5024319541006226,
+      "std": 0.0012833758583219257
+    },
+    {
+      "version": "tuned_0.001",
+      "score": "mean_aim",
+      "auc": 0.49642990074203786,
+      "std": 0.00227235530749737
+    },
+    {
+      "version": "tuned_0.001",
+      "score": "top5_aim",
+      "auc": 0.49642990074203786,
+      "std": 0.00227235530749737
+    },
+    {
+      "version": "tuned_0.001",
+      "score": "mean_all",
+      "auc": 0.4949118744163233,
+      "std": 0.0022978788090488476
+    },
+    {
+      "version": "unchanged",
+      "score": "mean_aim",
+      "auc": 0.4930583789338134,
+      "std": 0.0025629711121268966
+    },
+    {
+      "version": "unchanged",
+      "score": "top5_aim",
+      "auc": 0.4930583789338134,
+      "std": 0.0025629711121268966
+    },
+    {
+      "version": "new_ref",
+      "score": "mean_aim",
+      "auc": 0.4930583789338134,
+      "std": 0.0025629711121268966
+    },
+    {
+      "version": "new_ref",
+      "score": "top5_aim",
+      "auc": 0.4930583789338134,
+      "std": 0.0025629711121268966
+    },
+    {
+      "version": "unchanged",
+      "score": "mean_all",
+      "auc": 0.4909566616723386,
+      "std": 0.002240947343481183
+    },
+    {
+      "version": "new_ref",
+      "score": "mean_all",
+      "auc": 0.4909566616723386,
+      "std": 0.002240947343481183
+    }
+  ]
+}

@@ -466,7 +466,7 @@ I built this project myself. I wrote the specifications for each phase, made eve
 - **Archetype cluster separation is small** (0.073 average-score spread on the 124 demo players) — archetypes describe playing style, not suspicion level. They are regions of one continuous range, not natural groups: silhouette 0.327 on validation players, against 0.318 for random data of the same shape.
 - **Label dilution.** A cheater's label applies uniformly across all 30 of a player's engagements even though the cheat behaviour is unlikely active in all of them — unresolved; engagement-level modelling was tested as a fix and failed outright.
 - **Missing behavioural signal.** The dataset only captures 5 aim/firing channels — no wallhack-relevant signal (e.g. rotation toward not-yet-visible enemies) and no movement/positioning data.
-- **CS:GO-era data only.** Nothing here was tested on CS2.
+- **Trained on CS:GO-era data.** Only the next-tick detector was also tested on CS2: AUC 0.694 (0.642–0.747) on 471 players from 99 matches, rifle fights only. Headshot share alone reached 0.719 there, and the difference is within the margin of error. Many of those cheaters are blatant ([log](docs/PROJECT_LOG.md), 2026-12-26). The live app's models have not been tested on CS2.
 - **Cheats can adapt.** Published work on GAN-based aimbots shows that cheats can be built to stay hidden from automatic and manual checks. That applies to any behaviour-based detector, including this one.
 - **Upload limits**: `.csv` only, 10 MiB, 5,000 rows per upload, both overridable via `ARGUS_MAX_UPLOAD_BYTES`/`ARGUS_MAX_ROWS`.
 - **SQLite history is not persistent in the live deployment** — it is wiped on every container restart, redeploy, or sleep.
@@ -585,4 +585,4 @@ The frontend is deployed on Vercel and the backend runs on Render's free web ser
 
 Training data: a pre-processed Kaggle dataset of CS:GO-era per-tick aim telemetry (see the dataset's own page for licensing — not recorded in this repo).
 
-A second dataset, **CS2CD** (Hugging Face), was evaluated and excluded during initial scoping — see [Problems faced](#problems-faced-and-how-they-were-solved). It is being reconsidered as an external CS2 test; its licence is CC BY 4.0.
+A second dataset, **CS2CD** (Hugging Face), was evaluated and excluded during initial scoping — see [Problems faced](#problems-faced-and-how-they-were-solved). It is now used as an external test of the next-tick detector. CS2CD is licensed CC BY 4.0; [paper](https://arxiv.org/abs/2508.06348).

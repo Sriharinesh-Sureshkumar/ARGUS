@@ -76,8 +76,8 @@ suspicion score for human review'").
   (~735M rows) and no usable cheat labels (source: `docs/PROJECT_LOG.md`,
   Phase 0). Its dataset card does describe labels: files with at least one
   banned player were labelled by hand (Section 4.5). A check of one match
-  on 2026-12-26 found per-player labels, so it is being reconsidered as an
-  external test (`docs/PROJECT_LOG.md`). Licence: CC BY 4.0.
+  on 2026-12-26 found per-player labels, so it is used as an external test of
+  the next-tick detector (Section 4.5). Licence: CC BY 4.0.
 - **Row counts**: `cheaters.npy` shape `(2000, 30, 192, 5)`, `legit.npy`
   shape `(10000, 30, 192, 5)` — 2,000 cheater players and 10,000 legit
   players, each with 30 engagements of up to 192 ticks across 5 raw
@@ -500,7 +500,16 @@ signal the ticks hold. ARGUS stays an anomaly detection project.
 - **Label noise.** Some labels are probably wrong, and a cheater's label covers
   all 30 engagements even if the cheat was not always on.
 - **Intervals exclude retraining variation**; the seed spread is given above.
-- **CS:GO-era per-tick aim telemetry only.** No model here was tested on CS2.
+- **Trained on CS:GO-era per-tick aim telemetry only.** The next-tick detector
+  was tested once on CS2, from the CS2CD dataset: 471 players (134 cheaters) in
+  99 matches, 5 rifle fights each, intervals resampling whole matches.
+  Unchanged, it reaches AUC 0.694 (0.642–0.747); the version chosen on
+  development matches 0.686 (0.636–0.737); trained further on legit CS2 players
+  0.680 (0.632–0.731). Headshot share alone reaches 0.719 (0.661–0.773); the
+  detector is not distinguishable from it. Sniper fights were left out because
+  weapon choice alone separates these cheaters. No other model here was tested
+  on CS2 (source: `scripts/cs2_forecast_study.py`,
+  `backend/trained_models_seq/cs2_test_results.json`).
 - **Share of cheaters.** One in six test players is a cheater. With 1% cheaters
   and the same hit rates, the detector's top 100 would be about 10% cheaters.
 

@@ -3652,3 +3652,64 @@ project.
 - Sizes: with cheaters 317 matches, 15.7 GB ticks and 0.58 GB events; without
   478 matches, 35.0 GB and 1.2 GB, whose legit labels were not verified.
   XGuardian's data is GPL-3.0: 22 GB of artifacts, raw parts of about 48 GB.
+
+## 2026-12-26 — Improvement plan Phase 3, step 1: event files and test rules
+
+Event files of all 317 CS2CD matches with a cheater (582 MB, in the ignored
+cache). No detector has been run on them. A fight is a first hit on an opponent
+after more than 2 seconds without hitting them.
+
+- 3,108 player entries, 1,307 of them cheaters. All matches run at 64 ticks per
+  second. Player ids restart in every match, so one person in two matches
+  cannot be recognised.
+- Weapons differ strongly: 57% of cheaters' fights use sniper rifles, 12% of
+  legit players' fights. For players with 5 or more fights, the sniper share
+  alone gives AUC 0.845. An unfiltered test would mostly detect the weapon.
+- Fight count alone gives AUC 0.676 with all guns and 0.497 with rifles only.
+- Rifles only, 5 or more fights: 284 cheaters and 713 legit players in 203
+  matches (the Phase 2 match excluded). Headshot share in those fights alone
+  gives AUC 0.723, so it is the baseline to beat.
+
+Rules, fixed before any detector result:
+
+- Rifle fights only; the same number per player (5, drawn with a fixed seed).
+- Split by match, half development and half locked test. The Phase 2 match is
+  in neither. The test half is scored once.
+- Compared: today's detector unchanged, and the same detector further trained on
+  legit development players. Scores are chosen on development data only.
+- Reported whatever the outcome: AUC with a confidence interval that resamples
+  matches, seeds 0 to 4, and the headshot-share baseline. With about 142
+  cheaters and 356 legit test players the interval is roughly 0.055 either way.
+- Limit: these cheaters are often blatant, so a good result would not show that
+  careful cheaters are caught.
+
+## 2026-12-26 — Improvement plan Phase 3, step 2: the CS2 test
+
+- `scripts/build_cs2_dataset.py` fetched 10 of 225 columns for 236 matches
+  (2.04 GB) and `core/cs2_ticks.py` converted 12,419 rifle fights; 479 were
+  dropped (443 same team, 36 with a player dead before the hit). Split by match,
+  seed 42: 118 development, 118 test (`cs2_split.json`).
+- Development, 5-fold by match, seeds 0-4, 490 players (140 cheaters). Best of 4
+  versions and 9 scores: the unchanged detector with profile distance on aim,
+  0.698 +- 0.005. Best version trained further on legit CS2 players: 0.680 +-
+  0.007. Unchanged with its documented score (aim and firing): 0.685 +- 0.002.
+- Test half, scored once: 471 players, 134 cheaters, 99 matches, 5 fights each.
+  AUC, seed mean, 95% interval from resampling matches:
+  - unchanged detector, documented score: 0.694 (0.642-0.747), std 0.007
+  - version chosen on development: 0.686 (0.636-0.737), std 0.006
+  - trained further on CS2: 0.680 (0.632-0.731), std 0.008
+  - headshot share, the baseline: 0.719 (0.661-0.773)
+- Detector minus headshot share: -0.025 [-0.091, +0.039]. It did not beat the
+  baseline. Cheaters in the top 50: 33 to 35 for the detector, 42 for headshot
+  share, 14 by chance.
+- Compared with 0.698 on the original test set, the detector carried over to
+  another game version and dataset without retraining.
+- "More unusual than x% of legit players", calibrated on 350 legit development
+  players: at 5, 10 and 20%, 2.8, 7.5 and 19.5% of new legit players and 21, 32
+  and 47% of cheaters are flagged. This is a false-alarm rate, not a
+  probability of cheating, and holds only for similar players.
+- Development only, not confirmed on test data: detector and headshot share are
+  nearly unrelated (rank correlation 0.13), and adding their ranks gives AUC
+  0.752. Confirming this needs new matches.
+- Limits: rifles only, many blatant cheaters, players recognised only within a
+  match, so the same person could be in both halves.
