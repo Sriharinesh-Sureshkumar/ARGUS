@@ -67,8 +67,8 @@ match takes about 0.65 s including the network. 100 players were not tried there
 ## What is still missing
 
 - **The server does not read `.dem` files.** They are too large for the free host
-  (60 MB for the one tried). `scripts/convert_demo.py` converts them on the
-  user's computer. It was checked on one recording.
+  (60 to 438 MB for the three tried). `scripts/convert_demo.py` converts them on the
+  user's computer. It was checked on three recordings.
 - **5 rifle fights per player.** The comparison with legit players was
   calibrated for exactly that number.
 - **On CS2 it is about as good as headshot share alone** (AUC 0.694 against

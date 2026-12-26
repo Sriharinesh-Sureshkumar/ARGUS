@@ -3772,3 +3772,30 @@ Rules, fixed before any detector result:
   separate cheaters on recordings converted this way.
 - 4 new tests, 70 in total. They use made-up parser output; CI does not install
   the parser.
+
+## 2026-12-26 — Converter checked on newer recordings
+
+- Two more public recordings, from the awpy-fixtures repository (checksums
+  match its manifest; no licence is stated, so nothing from them is in this
+  repository): official matchmaking (84 MB, game build 14169) and FACEIT (438
+  MB, build 14166). Both are de_mirage. No code change was needed.
+- Official matchmaking: 10 rifle fights in 4 s, 1 of 3 players with 5 or more.
+  The match ended 13-0 with 17 rifle hits, so there was little to find, and too
+  little to compare with CS2CD.
+- FACEIT: 208 rifle fights, 1 skipped, 8 s, 456 KB; all 10 players had 5 or
+  more. The knife round and warm-up are left out, because the match-start event
+  comes after them.
+- Kills, deaths and headshots in the parsed data equal the published scoreboard
+  for the four players the manifest lists.
+- FACEIT against the same 78 CS2CD development matches: 11 of 12 measures lie
+  between the 5th and 95th percentiles. The 95th percentile of horizontal aim
+  speed is slightly above (5.06 against 4.90 degrees per sample). Aim surprise
+  is ordinary (0.352; median 0.355).
+- The 11 players scored on the two recordings are more unusual than 13% to 95%
+  of legit reference players. Nobody knows whether any of them cheated, so this
+  says nothing about accuracy.
+- The FACEIT file goes through the upload endpoint, run locally.
+- `uv run scripts/convert_demo.py` was run for the first time as a user would:
+  23 s including installing 10 packages, and the same output as before.
+- Not checked: other maps on these builds, ESEA and professional recordings, and
+  whether the scores separate cheaters on converted recordings.
