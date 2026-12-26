@@ -3613,3 +3613,11 @@ unchanged; where they disagree with this one, use this one.
   dropped.
 - 47 backend tests, frontend lint and build pass; pages checked in a browser on
   desktop and mobile sizes. No model was retrained and nothing was deployed.
+
+### Phase 1 follow-up: CI and live results
+
+- CI memory test (512 MB, 0.1 CPU), runs on `build` and `main`: peak 269 and
+  268 MB, was 496 MB; startup 18.2 and 24.3 s, was 240 s. Passed, not
+  out-of-memory killed.
+- The live backend answers `/clusters/reference`, so the new version is
+  deployed. Waking from sleep on Render has not been timed again.

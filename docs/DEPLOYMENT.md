@@ -37,23 +37,26 @@ Render's free service: 512 MB RAM, 0.1 CPU, sleeps after 15 idle
 minutes, 750 instance hours a month, temporary filesystem
 (https://render.com/docs/free).
 
-Measured on 2026-12-22 by the CI `render-image` job
+Measured by the CI `render-image` job
 (`scripts/render_gate.py`), a Docker container capped at 512 MB and
 0.1 CPU on a GitHub runner. These are not measurements of Render itself.
+"Before" is 2026-12-22; "now" is the two runs of 2026-12-26 (`build`, then
+`main`), after the API stopped loading the UMAP library.
 
-| Step | Result |
-|---|---|
-| Startup until healthy | 240 s |
-| Upload, 8 players | 0.6 s |
-| Upload, 124 players | 1.2 s |
-| First player view (SHAP) | 25.4 s, then 12.2 s for two others |
-| Peak memory | 496 MB of 512 MB, not out-of-memory killed (measured before the UMAP library was removed from the API) |
+| Step | Before | Now |
+|---|---|---|
+| Startup until healthy | 240 s | 18.2 s and 24.3 s |
+| Upload, 8 players | 0.6 s | 0.3 s and 0.6 s |
+| Upload, 124 players | 1.2 s | 0.6 s and 0.9 s |
+| First player view (SHAP) | 25.4 s | 18.7 s and 25.0 s |
+| Peak memory, of 512 MB | 496 MB | 269 MB and 268 MB |
 
 ### On the live service
 
 Measured on 2026-12-23 and 24 from one machine against
 https://argus-1bql.onrender.com. Request times are for an instance that
-was already awake; the wake from sleep was timed twice.
+was already awake; the wake from sleep was timed twice. All of this is from before
+the UMAP library was removed; waking has not been timed again since.
 
 | Step | Result |
 |---|---|
@@ -67,8 +70,8 @@ was already awake; the wake from sleep was timed twice.
 
 - **Waking takes several minutes**: Render's spin-up plus the app's own
   startup. The frontend shows a notice meanwhile.
-- **Little memory headroom.** Re-run the CI gate after any dependency or
-  model change.
+- **Memory.** About 240 MB is free in the CI test. Check its result after any
+  dependency or model change.
 - **History is not persistent.** It is wiped on sleep and redeploy.
 
 ## Previous deployment: Google Cloud Run

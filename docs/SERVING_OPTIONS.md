@@ -8,8 +8,9 @@ Status: options only. Nothing here is deployed, and the live app still runs the
 ## The constraint
 
 The backend runs on Render's free service: 512 MB RAM and 0.1 CPU. In the CI
-memory test it already peaks at 496 MB (`docs/DEPLOYMENT.md`), so about 16 MB
-is free. PyTorch is not installed there, and would not fit.
+memory test it peaks at 269 MB (`docs/DEPLOYMENT.md`), so about 240 MB is
+free. It was 496 MB until the UMAP library was removed on 2026-12-26. PyTorch
+is not installed there.
 
 ## What was measured
 
@@ -35,7 +36,7 @@ roughly 10 seconds; that is an estimate.
 | Option | For | Against |
 |---|---|---|
 | 1. NumPy version | No new dependency; small file; verified against PyTorch | We maintain about 30 lines of model code by hand |
-| 2. ONNX Runtime | Standard format; probably faster | A new dependency in a service with about 16 MB free. **Not measured**: it is not installed in this project |
+| 2. ONNX Runtime | Standard format; probably faster | A new dependency. **Not measured**: it is not installed in this project |
 | 3. PyTorch on a larger host | No second implementation | Needs a paid host; the project is meant to stay free |
 | 4. Keep it offline | No risk to the live app | The live app keeps the weaker model |
 
