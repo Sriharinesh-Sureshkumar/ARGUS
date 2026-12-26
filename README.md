@@ -280,7 +280,7 @@ One `Analysis` (one CSV upload) has many `Player` rows (one per uploaded player)
 
 Full detail, every number cited to its source file, is in [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md). Summary:
 
-### Best anomaly detector: predicting the next tick (not deployed)
+### Best anomaly detector: predicting the next tick (Aim check page)
 
 ARGUS is an anomaly detection project: its detectors learn from legitimate
 players and flag what looks different. The newest one reads raw ticks instead
@@ -329,7 +329,7 @@ Read these with care:
 - Intervals do not include variation from retraining.
 
 Details, related research and limits: [model card, section 4.5](docs/MODEL_CARD.md).
-Why it is not live yet: [`docs/SERVING_OPTIONS.md`](docs/SERVING_OPTIONS.md).
+How it is served: [`docs/SERVING_OPTIONS.md`](docs/SERVING_OPTIONS.md).
 
 ### 11-feature models: validation-tuned, test evaluated once
 
