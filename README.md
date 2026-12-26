@@ -575,8 +575,10 @@ page. It runs on your computer and sends nothing anywhere.
 3. Upload the `.npz` on the [Aim check page](https://argus-gamma-puce.vercel.app/aim-check).
 
 Only 64-tick CS2 recordings work, and a player needs 5 rifle fights to be
-checked. It was tested on one official matchmaking recording, whose aim data
-resembles CS2CD's. Newer game versions and third-party servers are untested. Do
+checked, so a short match may give few or no results. It was tested on three
+public recordings: two official matchmaking games and one from FACEIT. The two
+with enough fights to compare have aim data that resembles CS2CD's. Whether the
+scores separate cheaters on converted recordings is untested. Do
 not use the result to accuse anyone: at the 90% mark, about 1 in 10 legit
 players look just as unusual.
 
