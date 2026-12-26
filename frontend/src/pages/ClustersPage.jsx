@@ -9,6 +9,7 @@ import ClustersSkeleton from '../components/clusters/ClustersSkeleton.jsx'
 import ClusterScatter, { MAX_BACKGROUND_POINTS } from '../components/ClusterScatter.jsx'
 import ErrorPanel from '../components/ErrorPanel.jsx'
 import { formatAnalysisDate } from '../lib/dates.js'
+import { useMapReference } from '../lib/useMapReference.js'
 import { usePageTitle } from '../lib/usePageTitle.js'
 
 // k=3, fixed by training (src/lib/clusters.js) -- always rendered as
@@ -17,7 +18,7 @@ import { usePageTitle } from '../lib/usePageTitle.js'
 // here, see docs/PROJECT_LOG.md Phase 4.2.4b).
 const CANONICAL_CLUSTER_IDS = [0, 1, 2]
 
-// Above this, "Average suspicion scores are similar across clusters"
+// Above this, "Average suspicion scores are similar across regions"
 // would be overclaiming.
 const SCORE_SPREAD_THRESHOLD = 0.15
 
@@ -26,6 +27,7 @@ export default function ClustersPage() {
 
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
+  const referencePoints = useMapReference()
   const analysisIdParam = searchParams.get('analysis')
 
   const [retryKey, setRetryKey] = useState(0)
@@ -171,7 +173,7 @@ export default function ClustersPage() {
 
   return (
     <section>
-      <h1 className="text-2xl font-semibold text-content">Behaviour clusters</h1>
+      <h1 className="text-2xl font-semibold text-content">Play-style regions</h1>
       <p className="mt-1 text-content-muted">{subtitleParts.join(' - ')}</p>
       <Link
         to={`/results/${analysisId}`}
@@ -182,7 +184,7 @@ export default function ClustersPage() {
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px] lg:items-stretch">
         <div className="flex h-full flex-col rounded-lg border border-line bg-surface p-6">
-          <h2 className="shrink-0 font-semibold text-content">Player clustering ({total} players)</h2>
+          <h2 className="shrink-0 font-semibold text-content">Play-style map ({total} players)</h2>
           <div className="mt-4 min-h-0 flex-1">
             <ClusterScatter
               points={scatterPoints}
@@ -190,6 +192,8 @@ export default function ClustersPage() {
               focusedClusterId={focusedClusterId}
               onPointClick={handlePointClick}
               fill
+              height={520}
+              referencePoints={referencePoints}
             />
           </div>
           {total > MAX_BACKGROUND_POINTS && (
@@ -219,8 +223,9 @@ export default function ClustersPage() {
           </div>
 
           <p className="mt-4 text-sm text-content-muted">
-            Archetypes describe playing style, not guilt.
-            {scoresAreSimilar && ' Average suspicion scores are similar across clusters.'}
+            The three regions divide one continuous range of playing styles. They are not separate types of player, and
+            they say nothing about guilt.
+            {scoresAreSimilar && ' Average suspicion scores are similar across regions.'}
           </p>
         </div>
       </div>

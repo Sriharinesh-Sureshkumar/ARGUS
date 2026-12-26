@@ -13,3 +13,13 @@ export function getPlayer(analysisId, playerId, { signal } = {}) {
     })
     .then((response) => response.data)
 }
+
+// GET /player/{player_id}/similar -> SimilarPlayersResponse (api/schemas.py)
+export function getSimilarPlayers(analysisId, playerId, { signal } = {}) {
+  return axios
+    .get(`${API_BASE_URL}/player/${encodeURIComponent(playerId)}/similar`, {
+      params: { analysis_id: analysisId },
+      signal,
+    })
+    .then((response) => response.data)
+}

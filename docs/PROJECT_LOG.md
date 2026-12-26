@@ -3591,3 +3591,25 @@ unchanged; where they disagree with this one, use this one.
 - Removed the unused root `main.py` stub.
 - Checks: 42 backend tests, frontend lint and build pass; no broken links in
   the Markdown files. No model, data or scoring change.
+
+## 2026-12-26 — Improvement plan Phase 1: lighter, more useful map
+
+- The API no longer imports `umap-learn`. `scripts/export_map.py` saved the
+  10,932 fitted players and 1,000 legit background points to
+  `trained_models_v2/runtime_export/play_map.npz` (271 KB); new players are
+  placed by their 15 nearest neighbours. `umap_model.pkl` is unchanged.
+- Old and new code on the 124 demo players: scores, ranks and clusters are
+  identical; map positions move by a median of 0.060 (largest 0.444).
+- Laptop, whole API with one upload and one explanation, two runs each: memory
+  517 and 515 MB before, 309 MB after; peak 582 and 580 MB before, 374 MB
+  after; startup 28 s before, 9 to 10 s after. The CI memory test at 0.1 CPU
+  has not been re-run yet, so the 496 MB and 240 s in DEPLOYMENT are old.
+- Map shows legit training players as a background; player page lists the 5
+  most similar players in the upload. Pages now say "play-style regions".
+- Checks behind the wording (one-off, validation players, no test rows):
+  silhouette for k=3 is 0.327, random Gaussian data with the same covariance
+  gives 0.318; map trustworthiness 0.956; neighbour cheater share AUC 0.587. A
+  UMAP map of the next-tick detector was worse (trustworthiness 0.67) and was
+  dropped.
+- 47 backend tests, frontend lint and build pass; pages checked in a browser on
+  desktop and mobile sizes. No model was retrained and nothing was deployed.

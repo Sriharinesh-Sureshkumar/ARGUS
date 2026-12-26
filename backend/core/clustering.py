@@ -2,8 +2,8 @@
 
 Ports the pipeline from backend/notebooks/08_clustering.ipynb: scale
 raw features -> autoencoder.encode() -> kmeans.predict() ->
-umap_model.transform() -> map cluster_id to its archetype name/
-description via archetype_names.json. Artifacts are loaded ONCE via
+position on the saved UMAP map (core/play_map.py) -> map cluster_id to
+its archetype name/description via archetype_names.json. Artifacts are loaded ONCE via
 load_clustering_artifacts() (idempotent, cached) -- not reloaded per
 request.
 """
@@ -18,26 +18,27 @@ import pandas as pd
 
 from core.ae_numpy import load_autoencoder
 from core.features import FEATURE_ORDER
+from core.play_map import load_map, nearest_rows
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 MODELS_DIR = BASE_DIR / "trained_models"
 
 _kmeans = None
-_umap_model = None
+_play_map = None
 _archetype_names = None
 _autoencoder = None
 _scaler = None
 
 
 def load_clustering_artifacts() -> dict:
-    """Load kmeans.pkl, umap_model.pkl, archetype_names.json, the
+    """Load kmeans.pkl, the play-style map, archetype_names.json, the
     autoencoder (for .encode()), and scaler.pkl. Idempotent -- safe to
     call multiple times, only loads once."""
-    global _kmeans, _umap_model, _archetype_names, _autoencoder, _scaler
+    global _kmeans, _play_map, _archetype_names, _autoencoder, _scaler
 
     if _kmeans is None:
         _kmeans = joblib.load(MODELS_DIR / "kmeans.pkl")
-        _umap_model = joblib.load(MODELS_DIR / "umap_model.pkl")
+        _play_map = load_map()
 
         with open(MODELS_DIR / "archetype_names.json", encoding="utf-8") as f:
             _archetype_names = json.load(f)
@@ -48,7 +49,7 @@ def load_clustering_artifacts() -> dict:
 
     return {
         "kmeans": _kmeans,
-        "umap_model": _umap_model,
+        "play_map": _play_map,
         "archetype_names": _archetype_names,
         "autoencoder": _autoencoder,
         "scaler": _scaler,
@@ -69,7 +70,7 @@ def cluster_and_embed(features_df: pd.DataFrame, scaled: bool = False, timings: 
         timings = {}
     artifacts = load_clustering_artifacts()
     kmeans = artifacts["kmeans"]
-    umap_model = artifacts["umap_model"]
+    play_map = artifacts["play_map"]
     archetype_names = artifacts["archetype_names"]
     autoencoder = artifacts["autoencoder"]
     scaler = artifacts["scaler"]
@@ -88,15 +89,23 @@ def cluster_and_embed(features_df: pd.DataFrame, scaled: bool = False, timings: 
     timings["cluster.kmeans_predict"] = time.perf_counter() - t
 
     t = time.perf_counter()
-    umap_coords = umap_model.transform(latent)
-    timings["cluster.umap_transform"] = time.perf_counter() - t
+    map_position = play_map.place(latent)
+    timings["cluster.map_position"] = time.perf_counter() - t
 
     result = features_df.copy()
     result["cluster_id"] = cluster_id
     result["archetype_name"] = [
         archetype_names.get(str(cid), {}).get("archetype_name", f"Cluster {cid}") for cid in cluster_id
     ]
-    result["umap_x"] = umap_coords[:, 0]
-    result["umap_y"] = umap_coords[:, 1]
+    result["umap_x"] = map_position[:, 0]
+    result["umap_y"] = map_position[:, 1]
 
     return result
+
+
+def find_similar(features_df: pd.DataFrame, row: int, count: int) -> list[int]:
+    """Rows of features_df that play most like `row`, nearest first, by
+    distance in the autoencoder's latent space (the space the map shows)."""
+    artifacts = load_clustering_artifacts()
+    latent = artifacts["autoencoder"].encode(artifacts["scaler"].transform(features_df[FEATURE_ORDER].values))
+    return nearest_rows(latent, row, count)

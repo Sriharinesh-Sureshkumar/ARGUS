@@ -214,6 +214,20 @@ suspicion score for human review'").
   not set in the notebook, so the library defaults apply: 15 and 0.1, with
   the Euclidean metric (source: read from the saved
   `backend/trained_models/umap_model.pkl`).
+- The API does not load `umap-learn`. A new player is placed at the
+  distance-weighted average position of the 15 closest players the map was
+  fitted on (`backend/core/play_map.py`, points written by
+  `scripts/export_map.py`). On the 1,920 validation players this moves a
+  point by a median of 0.065 compared with UMAP's own `transform()`, on a map
+  whose standard deviation is 4.7 by 2.5. Those players were among the ones
+  the map was fitted on. Scores and cluster assignments are not affected.
+- The map keeps neighbourhoods (trustworthiness 0.956 on validation players)
+  but not distances, and it is a weak guide to cheating: ranking validation
+  players by the share of cheaters among their 25 neighbours gives AUC 0.587.
+- The three clusters are regions of one continuous cloud. K-Means refitted on
+  legit and cheating `train_fit` players has silhouette 0.327 on validation
+  players; random Gaussian data with the same covariance gives 0.318
+  (`docs/PROJECT_LOG.md`, 2026-12-26).
 
 **SHAP** (source: `backend/core/explainer.py`;
 `scripts/export_runtime_artifacts.py`; `docs/PROJECT_LOG.md`, Phase 3.1

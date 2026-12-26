@@ -39,8 +39,8 @@ function niceTicks(min, max, count = 5) {
 }
 
 const DEFAULT_CAPTION =
-  'UMAP 1 and UMAP 2 are the two axes of a 2-D map of player behaviour. Players close together behave similarly. ' +
-  "The axes have no units or fixed meaning (they are not 'more aggressive' or 'more accurate')."
+  'UMAP 1 and UMAP 2 are the two axes of a 2-D map of player behaviour. Players close together behave similarly, but exact distances mean little, ' +
+  'and a position far from the others is not a sign of cheating. The axes have no units or fixed meaning.'
 
 // points: [{id, x, y, clusterId, score?}]. clusterLabels: optional
 // {clusterId -> archetype_name} for the legend. highlightId marks one
@@ -50,7 +50,8 @@ const DEFAULT_CAPTION =
 // point) and a focus ring; click calls onPointClick(point)
 // (ClustersPage: card click-to-navigate). focusedClusterId (if given)
 // dims every dot NOT in that cluster -- purely a render-time filter on
-// already-fetched points, no new data.
+// already-fetched points, no new data. referencePoints ([[x, y], ...]):
+// legit training players, drawn small and grey behind everything else.
 export default function ClusterScatter({
   points,
   highlightId,
@@ -61,6 +62,7 @@ export default function ClusterScatter({
   onPointClick,
   focusedClusterId = null,
   fill = false,
+  referencePoints = [],
 }) {
   const [hoveredId, setHoveredId] = useState(null)
 
@@ -73,8 +75,8 @@ export default function ClusterScatter({
   const plotWidth = width - MARGIN.left - MARGIN.right
   const plotHeight = height - MARGIN.top - MARGIN.bottom
 
-  const xs = valid.map((p) => p.x)
-  const ys = valid.map((p) => p.y)
+  const xs = [...valid.map((p) => p.x), ...referencePoints.map((p) => p[0])]
+  const ys = [...valid.map((p) => p.y), ...referencePoints.map((p) => p[1])]
   const xTicks = niceTicks(Math.min(...xs), Math.max(...xs))
   const yTicks = niceTicks(Math.min(...ys), Math.max(...ys))
   const xMin = xTicks[0]
@@ -98,7 +100,7 @@ export default function ClusterScatter({
 
   return (
     <div className={fill ? 'flex h-full flex-col' : undefined}>
-      <div className={`flex flex-col gap-4 sm:flex-row sm:items-start ${fill ? 'min-h-0 flex-1' : ''}`}>
+      <div className={`flex flex-col gap-4 ${fill ? 'min-h-0 flex-1' : 'sm:flex-row sm:items-start'}`}>
         <div className={`relative flex-1 ${fill ? 'min-h-0' : ''}`}>
         <svg
           viewBox={`0 0 ${width} ${height}`}
@@ -106,8 +108,8 @@ export default function ClusterScatter({
           role="img"
           aria-label={
             highlighted
-              ? `Scatter plot of ${valid.length} players by UMAP position, clustered by archetype, with player ${highlightId} highlighted.`
-              : `Scatter plot of ${valid.length} players by UMAP position, clustered by archetype.`
+              ? `Scatter plot of ${valid.length} players by UMAP position, coloured by play-style region, with player ${highlightId} highlighted.`
+              : `Scatter plot of ${valid.length} players by UMAP position, coloured by play-style region.`
           }
         >
           {/* Gridlines + tick labels */}
@@ -172,7 +174,14 @@ export default function ClusterScatter({
             UMAP 2
           </text>
 
-          {/* Background points */}
+          {/* Legit training players, for comparison */}
+          <g className="pointer-events-none fill-content-muted" fillOpacity="0.3">
+            {referencePoints.map(([x, y], i) => (
+              <circle key={i} cx={scaleX(x)} cy={scaleY(y)} r="1.5" />
+            ))}
+          </g>
+
+          {/* Uploaded players */}
           {shown.map((p) => {
             const dimmed = focusedClusterId != null && p.clusterId !== focusedClusterId
             return (
@@ -244,13 +253,19 @@ export default function ClusterScatter({
         )}
         </div>
 
-        <ul className="flex shrink-0 flex-col gap-3 text-sm sm:w-48">
+        <ul className={`flex shrink-0 gap-3 text-sm ${fill ? 'flex-wrap gap-x-6' : 'flex-col sm:w-48'}`}>
           {clusterIds.map((cid) => (
             <li key={cid} className="flex items-start gap-2">
               <span className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${getClusterStyle(cid).dot}`} />
               <span className="text-content">{clusterLabels[cid] ?? `Cluster ${cid}`}</span>
             </li>
           ))}
+          {referencePoints.length > 0 && (
+            <li className="flex items-start gap-2">
+              <span className="mx-[3px] mt-2 h-1 w-1 shrink-0 rounded-full bg-content-muted" />
+              <span className="text-content-muted">Legit players from the training data (small dots)</span>
+            </li>
+          )}
           {highlighted && (
             <li className="flex items-center gap-2">
               <span className="flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-full border-2 border-content" />
