@@ -47,7 +47,7 @@ Measured on 2026-12-22 by the CI `render-image` job
 | Upload, 8 players | 0.6 s |
 | Upload, 124 players | 1.2 s |
 | First player view (SHAP) | 25.4 s, then 12.2 s for two others |
-| Peak memory | 496 MB of 512 MB, not out-of-memory killed |
+| Peak memory | 496 MB of 512 MB, not out-of-memory killed (measured before the UMAP library was removed from the API) |
 
 ### On the live service
 

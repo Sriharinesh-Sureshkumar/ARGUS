@@ -45,8 +45,8 @@ logging.basicConfig(
     level=os.environ.get("LOG_LEVEL", "INFO").upper(),
     format="%(levelname)s:     %(name)s - %(message)s",
 )
-# Numba logs every JIT compilation step at DEBUG (~80k lines during the
-# startup UMAP warmup), which would bury ARGUS's own debug output.
+# Numba (used by SHAP) logs every JIT compilation step at DEBUG, which
+# would bury ARGUS's own debug output.
 logging.getLogger("numba").setLevel(logging.WARNING)
 logger = logging.getLogger(__name__)
 
@@ -65,10 +65,9 @@ async def lifespan(app: FastAPI):
     init_explainer()
     load_clustering_artifacts()
 
-    # Phase 4.1.7: warm the full scoring + clustering pipeline once so
-    # UMAP/pynndescent's one-time Numba JIT compilation (~6.5s per
-    # process, Phase 4.1.6) is paid here instead of by the first real
-    # /analyze request. Dummy zeros row, result discarded.
+    # Run the scoring + clustering pipeline once, so any first-call cost
+    # is paid here instead of by the first real /analyze request. Dummy
+    # zeros row, result discarded.
     t = time.perf_counter()
     dummy = pd.DataFrame(np.zeros((1, len(FEATURE_ORDER))), columns=FEATURE_ORDER)
     score_players(dummy, models=app.state.models)

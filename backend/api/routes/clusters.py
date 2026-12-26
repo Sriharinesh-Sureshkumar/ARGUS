@@ -1,4 +1,4 @@
-"""ARGUS Phase 4.1 -- GET /api/v1/clusters"""
+"""ARGUS Phase 4.1 -- GET /api/v1/clusters, GET /api/v1/clusters/reference"""
 
 from collections import defaultdict
 
@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from api.errors import api_error
-from api.schemas import ArchetypeSummary, ClusterPoint, ClusterResponse
+from api.schemas import ArchetypeSummary, ClusterPoint, ClusterResponse, MapReferenceResponse
 from core.clustering import load_clustering_artifacts
 from db import crud
 from db.models import Analysis
@@ -16,6 +16,12 @@ router = APIRouter()
 
 # Fixed, distinguishable colour per cluster_id (cycles if k > len(palette)).
 _PALETTE = ["#4C72B0", "#DD8452", "#55A868", "#C44E52", "#8172B2", "#937860"]
+
+
+@router.get("/clusters/reference", response_model=MapReferenceResponse)
+def get_map_reference():
+    """Background for the map: the same points for every analysis."""
+    return MapReferenceResponse(points=load_clustering_artifacts()["play_map"].background.round(3).tolist())
 
 
 @router.get("/clusters", response_model=ClusterResponse)

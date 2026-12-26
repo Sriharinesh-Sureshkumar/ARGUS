@@ -14,7 +14,9 @@ import InfoDisclosure from '../components/InfoDisclosure.jsx'
 import PlayerDetailSkeleton from '../components/player/PlayerDetailSkeleton.jsx'
 import RawFeatureTable from '../components/player/RawFeatureTable.jsx'
 import ShapCard from '../components/player/ShapCard.jsx'
+import SimilarPlayers from '../components/player/SimilarPlayers.jsx'
 import ScoreRing from '../components/ScoreRing.jsx'
+import { useMapReference } from '../lib/useMapReference.js'
 import { usePageTitle } from '../lib/usePageTitle.js'
 
 const NOT_FOUND_CODES = new Set(['player_not_found', 'analysis_not_found'])
@@ -29,13 +31,16 @@ function ScoreStat({ label, value }) {
 }
 
 const SCATTER_INFO_TEXT =
-  'Each dot is a player, positioned by a 2D map (UMAP) of how the autoencoder summarises their features. Players with similar behaviour sit closer together.'
+  'Each dot is a player, positioned by a 2D map (UMAP) of how the autoencoder summarises their features. Players with similar behaviour sit closer together. The position does not affect the suspicion score.'
+const SIMILAR_INFO_TEXT =
+  'The players in this upload whose behaviour is closest to this one, as summarised by the autoencoder. Playing alike is not evidence of cheating.'
 const SHAP_INFO_TEXT =
   "Each bar shows how much a feature pushed this player's score up (positive) or down (negative), using SHAP. Longer bar = bigger influence."
 
 export default function PlayerDetailPage() {
   const { analysisId, playerId } = useParams()
   usePageTitle(playerId)
+  const referencePoints = useMapReference()
 
   const [analysisRetry, setAnalysisRetry] = useState(0)
   const [playerRetry, setPlayerRetry] = useState(0)
@@ -219,10 +224,25 @@ export default function PlayerDetailPage() {
         </div>
         <div className="mt-4">
           {positionAvailable ? (
-            <ClusterScatter points={scatterPoints} highlightId={playerId} clusterLabels={clusterLabels} />
+            <ClusterScatter
+              points={scatterPoints}
+              highlightId={playerId}
+              clusterLabels={clusterLabels}
+              referencePoints={referencePoints}
+            />
           ) : (
             <p className="text-content-muted">Position not available for this analysis.</p>
           )}
+        </div>
+      </div>
+
+      <div className="mt-6 rounded-lg border border-line bg-surface p-6">
+        <div className="flex items-center gap-2">
+          <h2 className="font-semibold text-content">Most similar players</h2>
+          <InfoDisclosure text={SIMILAR_INFO_TEXT} />
+        </div>
+        <div className="mt-4">
+          <SimilarPlayers analysisId={analysisId} playerId={playerId} />
         </div>
       </div>
 

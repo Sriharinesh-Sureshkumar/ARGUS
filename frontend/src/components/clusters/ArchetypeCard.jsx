@@ -11,7 +11,7 @@ const TRAINING_STAT_INFO_TEXT =
 // column). The selectable area (name/description/stats) is a real
 // <button aria-pressed> -- that's the scatter's "focus one cluster"
 // toggle (ClustersPage holds the state) -- but the card itself is a
-// <div>, with the "What defines this cluster" Collapsible as a
+// <div>, with the "What defines this region" Collapsible as a
 // SIBLING below the button, not nested inside it: a <button> can't
 // contain another interactive element (the Collapsible's own
 // button/InfoDisclosure), so nesting them would be invalid HTML and
@@ -67,7 +67,7 @@ export default function ArchetypeCard({
 
       {hasPlayers && (
         <div className="mt-3">
-          <Collapsible summary="What defines this cluster">
+          <Collapsible summary="What defines this region">
             <p className="text-xs font-medium text-content-muted">Defined from training data</p>
             <div className="mt-2">
               <ArchetypeDescription text={archetypeDescription} />

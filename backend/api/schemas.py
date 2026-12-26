@@ -75,6 +75,19 @@ class PlayerDetailResponse(BaseModel):
     umap_y: float | None = None
 
 
+class SimilarPlayer(BaseModel):
+    player_id: str
+    rank: int
+    ensemble_score: float
+    archetype_name: str | None = None
+
+
+class SimilarPlayersResponse(BaseModel):
+    analysis_id: int
+    player_id: str
+    players: list[SimilarPlayer]  # most similar first, same analysis only
+
+
 class HistoryItem(BaseModel):
     analysis_id: int
     created_at: datetime
@@ -112,6 +125,12 @@ class ClusterResponse(BaseModel):
     analysis_id: int
     archetypes: list[ArchetypeSummary]
     players: list[ClusterPoint]
+
+
+class MapReferenceResponse(BaseModel):
+    """Fixed sample of legit training players, as [x, y] map positions."""
+
+    points: list[tuple[float, float]]
 
 
 class HealthResponse(BaseModel):
