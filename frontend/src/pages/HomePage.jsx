@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 
 import ExamplePanel from '../components/home/ExamplePanel.jsx'
 import SectionLinks from '../components/home/SectionLinks.jsx'
+import Scene from '../components/Scene.jsx'
 import UploadBox from '../components/upload/UploadBox.jsx'
 import { usePageTitle } from '../lib/usePageTitle.js'
 
@@ -21,6 +22,7 @@ export default function HomePage() {
 
   return (
     <>
+      <Scene name="home" />
       <div className="grid items-center gap-10 xl:min-h-[36rem] xl:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] xl:gap-14">
         <section>
           <h1 className="text-5xl leading-[1.05] font-bold text-balance text-content sm:text-6xl">Find who to watch first</h1>

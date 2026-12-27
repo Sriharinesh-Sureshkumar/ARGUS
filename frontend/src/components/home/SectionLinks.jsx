@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 
+import { SCENES } from '../../lib/scenes.js'
+
 const MOVE = 'transition-transform duration-500 motion-reduce:transition-none'
 
 function HistoryArt() {
@@ -54,27 +56,40 @@ function AimArt() {
 }
 
 const SECTIONS = [
-  { to: '/history', Art: HistoryArt, title: 'History', text: 'Open or delete a past analysis.' },
-  { to: '/clusters', Art: ClustersArt, title: 'Clusters', text: 'See players grouped by play style.' },
-  { to: '/aim-check', Art: AimArt, title: 'Aim check', text: 'Look at rifle fights in one CS2 match.' },
+  { to: '/history', scene: 'card-history', Art: HistoryArt, title: 'History', text: 'Open or delete a past analysis.' },
+  { to: '/clusters', scene: 'card-clusters', Art: ClustersArt, title: 'Clusters', text: 'See players grouped by play style.' },
+  { to: '/aim-check', scene: 'card-aim-check', Art: AimArt, title: 'Aim check', text: 'Look at rifle fights in one CS2 match.' },
 ]
 
 export default function SectionLinks() {
   return (
     <nav aria-label="Sections" className="grid gap-4 md:grid-cols-3">
-      {SECTIONS.map(({ to, Art, title, text }) => (
+      {SECTIONS.map(({ to, scene, Art, title, text }) => (
         <Link
           key={to}
           to={to}
-          className="group flex items-center justify-between gap-4 overflow-hidden rounded-lg border border-line bg-surface p-5 transition-colors hover:border-dropzone-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
+          className="group relative flex items-center justify-between gap-4 overflow-hidden rounded-lg border border-line bg-surface p-5 transition-colors hover:border-dropzone-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
         >
-          <span>
+          <span className={SCENES[scene] ? 'w-1/2' : ''}>
             <span className="block text-xl font-semibold text-content">{title}</span>
             <span className="mt-1 block text-content-muted">{text}</span>
           </span>
-          <svg viewBox="0 0 164 110" aria-hidden="true" className="h-24 shrink-0">
-            <Art />
-          </svg>
+          {/* A picture from src/assets/scenes takes the place of the drawing. */}
+          {SCENES[scene] ? (
+            <>
+              <img
+                src={SCENES[scene]}
+                alt=""
+                loading="lazy"
+                className={`card-scene absolute inset-y-0 right-0 h-full w-[48%] object-cover group-hover:scale-105 ${MOVE}`}
+              />
+              <span aria-hidden="true" className="h-24" />
+            </>
+          ) : (
+            <svg viewBox="0 0 164 110" aria-hidden="true" className="h-24 shrink-0">
+              <Art />
+            </svg>
+          )}
         </Link>
       ))}
     </nav>

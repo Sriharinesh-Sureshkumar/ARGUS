@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 
+import Scene from '../components/Scene.jsx'
 import { PRIMARY_BUTTON } from '../lib/buttons.js'
 import { saveSettings, useSettings } from '../lib/settings.js'
 import { showToast } from '../lib/toast.js'
@@ -50,6 +51,7 @@ export default function SignInPage({ mode }) {
 
   return (
     <div className="mx-auto w-full max-w-md py-6">
+      <Scene name="sign-in" center />
       <h1 className="text-4xl leading-tight font-bold text-content">{title}</h1>
       <p className="mt-4 rounded-md border border-line bg-surface p-4 text-content-muted">
         <strong className="font-semibold text-content">This is a preview.</strong> ARGUS has no real accounts yet, and works

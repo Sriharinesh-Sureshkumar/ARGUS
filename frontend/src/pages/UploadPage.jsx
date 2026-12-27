@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { listHistory } from '../api/history.js'
 import CsvColumns from '../components/CsvColumns.jsx'
 import PageHeader from '../components/PageHeader.jsx'
+import Scene from '../components/Scene.jsx'
 import SplitPanel, { ListHeader, ListRow } from '../components/SplitPanel.jsx'
 import UploadBox from '../components/upload/UploadBox.jsx'
 import { formatAnalysisDateTime } from '../lib/dates.js'
@@ -44,6 +45,7 @@ export default function UploadPage() {
 
   return (
     <>
+      <Scene name="upload" short />
       <PageHeader title="Upload players">Choose a CSV file with one row per player. The ranked list opens when it is ready.</PageHeader>
       <SplitPanel label="Upload" listLast list={<RecentUploads />}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-10 py-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
