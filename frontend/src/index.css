@@ -83,10 +83,10 @@ body {
 .reasons li:nth-child(2) { animation-delay: 60ms; }
 .reasons li:nth-child(3) { animation-delay: 120ms; }
 
-/* Menu, page and footer share one width: the whole screen with a small margin,
-   up to 2200px. */
+/* Menu, page and footer share one width: up to 1600px, so wide
+   screens keep some space at the sides. */
 .page-width {
-  max-width: 2200px;
+  max-width: 1600px;
   padding-inline: clamp(1rem, 2.5vw, 3rem);
 }
 
