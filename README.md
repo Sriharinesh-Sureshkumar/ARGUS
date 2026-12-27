@@ -6,7 +6,7 @@
 
 **Live demo: [argus-gamma-puce.vercel.app](https://argus-gamma-puce.vercel.app)**
 
-**[Watch the 79-second demo video](docs/media/demo.mp4)**
+**[Watch the 79-second demo video](https://argus-gamma-puce.vercel.app/demo.mp4)**
 
 ## Table of contents
 
@@ -45,9 +45,9 @@ This is a demo deployment. History resets whenever the backend restarts or goes 
 
 ## Demo
 
-[![ARGUS demo: the home page, the demo file, the ranked list, one player's reasons, the play-style map, Aim check with its fight timeline, History and the light theme](docs/media/demo.gif)](docs/media/demo.mp4)
+[![ARGUS demo: the home page, the demo file, the ranked list, one player's reasons, the play-style map, Aim check with its fight timeline, History and the light theme](docs/media/demo.gif)](https://argus-gamma-puce.vercel.app/demo.mp4)
 
-The [video](docs/media/demo.mp4) is a captioned walkthrough without sound. It was
+The [video](https://argus-gamma-puce.vercel.app/demo.mp4) is a captioned walkthrough without sound. It was
 recorded on a local copy of the site with `sample_data/demo_players.csv` and the
 built-in Aim check example. The live site looks the same but can be slower: its
 free backend sleeps when idle, so your first visit can wait 3 to 4 minutes.
@@ -400,7 +400,7 @@ ARGUS/
 │   │   ├── lib/                # helpers (settings, dates, SHAP text, cluster styling) and saved example data
 │   │   ├── assets/             # pictures, each folder with a README on where they come from
 │   │   └── styles/             # tokens.css -- the only place colours are defined
-│   └── public/
+│   └── public/                 # demo files and the demo video
 ├── sample_data/                # demo_players.csv + its README
 ├── scripts/                    # training, single-run test evaluation, checks, exports, CI memory test
 ├── deploy/render/              # Dockerfile + requirements.txt for the Render backend
@@ -411,7 +411,7 @@ ARGUS/
     ├── SERVING_OPTIONS.md      # how Aim check is served
     ├── CALIBRATION_PROPOSAL.md
     ├── PROJECT_LOG.md          # full history
-    ├── media/                  # demo video, GIF and result charts
+    ├── media/                  # demo GIF and result charts
     └── screenshots/
 ```
 

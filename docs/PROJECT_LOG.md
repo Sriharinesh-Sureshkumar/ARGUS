@@ -4126,3 +4126,11 @@ changed.
 
 Checked: every local file the README links to exists, and the video plays in Edge.
 All 70 backend tests passed. How the README looks on GitHub was not checked.
+
+### Demo video moved to the site (same day)
+
+Checked on GitHub after the push: all 15 README images load. GitHub does not play
+the video on its file page ("we can't show files that are this big"); the older
+3.6 MB one did not play there either. The video is now `frontend/public/demo.mp4`,
+so the README links to it on the live site. It played in Edge from the local
+site; the live link works once this change is deployed.
