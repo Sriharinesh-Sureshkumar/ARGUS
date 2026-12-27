@@ -6,7 +6,7 @@
 
 **Live demo: [argus-gamma-puce.vercel.app](https://argus-gamma-puce.vercel.app)**
 
-**[Watch the 83-second demo video](docs/media/demo.mp4)**
+**[Watch the 79-second demo video](docs/media/demo.mp4)**
 
 ## Table of contents
 
@@ -45,14 +45,22 @@ This is a demo deployment. History resets whenever the backend restarts or goes 
 
 ## Demo
 
-[![ARGUS demo: upload a CSV, ranked results, one player's explanation, the play-style map, then Aim check with its fight timeline](docs/media/demo.gif)](docs/media/demo.mp4)
+[![ARGUS demo: the home page, the demo file, the ranked list, one player's reasons, the play-style map, Aim check with its fight timeline, History and the light theme](docs/media/demo.gif)](docs/media/demo.mp4)
 
-The [video](docs/media/demo.mp4) is a captioned walkthrough of the live site with
-`sample_data/demo_players.csv` and the built-in Aim check example. The wait for
-the first explanation is cut out. The backend runs on a free instance that sleeps
-when idle, so your first visit can wait 3 to 4 minutes.
+The [video](docs/media/demo.mp4) is a captioned walkthrough without sound. It was
+recorded on a local copy of the site with `sample_data/demo_players.csv` and the
+built-in Aim check example. The live site looks the same but can be slower: its
+free backend sleeps when idle, so your first visit can wait 3 to 4 minutes.
 
 ## Screenshots
+
+![Home: the headline, two buttons and an example of the ranked list with one player's reasons](docs/screenshots/home.png)
+
+Home — what ARGUS does, with a small example made from its real output for the demo file.
+
+![Results: the ranked list on the left and the chosen player's stats and reasons on the right](docs/screenshots/results.png)
+
+Results — the ranked list, with search, sorting and a CSV download. Choosing a player shows their stats and why they rank there.
 
 ![Aim check: players ranked by how unusual their aim is, and a timeline of one player's fights](docs/screenshots/aim-check.png)
 
@@ -60,10 +68,14 @@ Aim check — how unusual each player's aim is compared with legit players, and 
 
 | | |
 |---|---|
-| ![Upload](docs/screenshots/upload.png) Upload — idle state, drag-and-drop a CSV | ![Processing](docs/screenshots/processing.png) Processing — upload progress and a processing skeleton |
-| ![Results](docs/screenshots/results.png) Results — podium plus a searchable, sortable, paginated table | ![Player detail](docs/screenshots/player-detail.png) Player detail — score ring, SHAP explanation, UMAP position |
-| ![Clusters](docs/screenshots/clusters.png) Clusters — play-style cards and a UMAP map, with legit training players as background | ![History](docs/screenshots/history.png) History — past analyses, sortable, with delete |
-| ![Delete dialog](docs/screenshots/delete-dialog.png) Delete confirmation dialog | ![Error panel](docs/screenshots/error-panel.png) A plain-language error panel |
+| ![Upload](docs/screenshots/upload.png) Upload — choose or drop a CSV, or try the demo file | ![Loading](docs/screenshots/processing.png) Loading — a placeholder until the list is ready |
+| ![Player page](docs/screenshots/player-detail.png) Player page — similar players, reasons, map position and how the score was made | ![Clusters](docs/screenshots/clusters.png) Clusters — three play styles on a UMAP map, with legit training players as small dots |
+| ![History](docs/screenshots/history.png) History — past uploads with a short summary of each | ![Delete dialog](docs/screenshots/delete-dialog.png) Deleting an analysis asks first |
+| ![Error message](docs/screenshots/error-panel.png) A broken file gets a plain message and how to fix it | ![Light theme](docs/screenshots/light-theme.png) Settings has a light theme, larger text and an animation switch |
+| ![Rifles](docs/screenshots/rifles.png) Aim check counts rifle fights only, and shows which rifles | |
+
+The Sign in pages are a preview of how accounts could look: ARGUS has no accounts,
+and nothing typed there is read, sent or saved.
 
 ## How it works
 
@@ -311,7 +323,7 @@ Environment variables (both folders have a committed `.env.example`). Vite reads
 
 **Changing ports**: if the frontend runs anywhere other than `http://localhost:5173`, the backend will reject its requests with a CORS error unless `CORS_ORIGINS` is set to match.
 
-**Try it**: on the Upload page, drop in [`sample_data/demo_players.csv`](sample_data/demo_players.csv) (124 rows — see the caveat in [Overview](#overview) and `sample_data/README.md`). On the Aim check page, press **Try an example match**.
+**Try it**: press **Try the demo file** on the Home or Upload page, or drop in [`sample_data/demo_players.csv`](sample_data/demo_players.csv) yourself (124 rows — see the caveat in [Overview](#overview) and `sample_data/README.md`). On the Aim check page, press **Try an example match**.
 
 Training-only tooling (notebooks, retraining, `scripts/export_runtime_artifacts.py`) additionally needs `uv sync --extra train`.
 
@@ -385,7 +397,8 @@ ARGUS/
 │   │   ├── pages/              # one file per route
 │   │   ├── components/         # shared + page-scoped components
 │   │   ├── api/                # backend client functions
-│   │   ├── lib/                # pure helpers (dates, SHAP text parsing, cluster styling)
+│   │   ├── lib/                # helpers (settings, dates, SHAP text, cluster styling) and saved example data
+│   │   ├── assets/             # pictures, each folder with a README on where they come from
 │   │   └── styles/             # tokens.css -- the only place colours are defined
 │   └── public/
 ├── sample_data/                # demo_players.csv + its README
@@ -416,6 +429,8 @@ ARGUS/
 Training data: a pre-processed Kaggle dataset of CS:GO-era per-tick aim telemetry (see the dataset's own page for licensing — not recorded in this repo).
 
 A second dataset, **CS2CD** (Hugging Face), was evaluated and excluded during initial scoping — see [Problems faced](docs/ENGINEERING_NOTES.md#problems-faced-and-how-they-were-solved). It is now used as an external test of the next-tick detector. Recordings are read with [demoparser2](https://github.com/LaihoE/demoparser) (MIT). CS2CD is licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); [paper](https://arxiv.org/abs/2508.06348). The example match (`frontend/public/example_match.npz`) is CS2CD match 25, reduced to its rifle fights and converted to this project's format, without the cheater labels.
+
+The scenes and characters on the site are original pictures made with Canva's AI image tool, and the rifles were drawn in code. No Valve artwork is used, and ARGUS is not affiliated with Valve. The font is Sofia Sans Semi Condensed (OFL 1.1).
 
 ## Author
 
