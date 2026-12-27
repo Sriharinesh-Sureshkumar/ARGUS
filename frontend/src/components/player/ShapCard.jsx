@@ -15,7 +15,7 @@ function ShapRow({ shap, maxAbs }) {
       <div className="mt-1.5 w-14 shrink-0 self-start sm:w-28">
         <div className="h-2 w-full overflow-hidden rounded-full bg-bar-track">
           <div
-            className={`h-full rounded-full ${isPositive ? 'bg-bar-fill' : 'bg-content-muted'}`}
+            className={`grow-bar h-full rounded-full ${isPositive ? 'bg-bar-fill' : 'bg-content-muted'}`}
             style={{ width: `${widthPct}%` }}
           />
         </div>

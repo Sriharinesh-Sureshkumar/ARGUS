@@ -66,7 +66,7 @@ export default function ResultsTable({ analysisId, players, sort, onSort }) {
           </th>
         </tr>
       </thead>
-      <tbody>
+      <tbody className="rise-list">
         {players.map((player) => {
           const href = playerHref(analysisId, player.player_id)
           return (
@@ -89,7 +89,7 @@ export default function ResultsTable({ analysisId, players, sort, onSort }) {
                   <span className="w-10 font-mono text-content">{player.ensemble_score.toFixed(2)}</span>
                   <div className="h-2 w-28 overflow-hidden rounded-full bg-bar-track">
                     <div
-                      className="h-full rounded-full bg-bar-fill"
+                      className="grow-bar h-full rounded-full bg-bar-fill"
                       style={{ width: `${Math.min(player.ensemble_score, 1) * 100}%` }}
                     />
                   </div>

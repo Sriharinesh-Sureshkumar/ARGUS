@@ -51,7 +51,7 @@ function PlayerTable({ result, selectedId, onSelect }) {
                     <div className="flex items-center gap-3">
                       <span className="w-10 font-mono text-content">{Math.floor(p.more_unusual_than)}%</span>
                       <div className="hidden h-2 w-28 overflow-hidden rounded-full bg-bar-track sm:block">
-                        <div className="h-full rounded-full bg-bar-fill" style={{ width: `${p.more_unusual_than}%` }} />
+                        <div className="grow-bar h-full rounded-full bg-bar-fill" style={{ width: `${p.more_unusual_than}%` }} />
                       </div>
                     </div>
                   </td>

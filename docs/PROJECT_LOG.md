@@ -3928,3 +3928,30 @@ player, Clusters, the Aim check example, a broken CSV and deleting from History.
 Table rows on the first page and the example panel's values for r103 matched the
 API. Lowest calculated text contrast among the pairs checked: 4.75 to 1. Lint and
 build passed. Backend tests were not run; no backend file changed.
+
+## 2026-12-27 — Frontend: player cards, page transitions, colours locked
+
+- Colours in `tokens.css` are locked: change none without asking the owner.
+- The four AI-made operator pictures were removed at the owner's request.
+  `src/assets/operators/` is now a picture slot: a file such as
+  `1-first-name.png` shows for example player 1. It holds no pictures yet.
+- The home page example shows each player's real ID, four plain stats
+  (`PlayerStats.jsx`) and an aim print (`AimPrint.jsx`): 11 petals, one per
+  measurement, each as long as the share of the other 123 demo players with a
+  lower value. The file has no player names, maps or weapons, so none are shown.
+  The four stats are also on the player page.
+- `exampleResults.json` now has 3 reasons, 11 values and 11 shares per player.
+  The values were checked against both the API and `sample_data/demo_players.csv`.
+- The example steps through the players every 5 seconds, with a Pause button. It
+  stops when a player is picked and starts paused with reduced motion.
+- `usePageTransition.js`: pages slide in menu order using the browser's own view
+  transitions, with no new package. Browsers without them change page at once.
+- Bars, score ring, map dots, table rows and top-three cards animate as they
+  appear. All motion is off with reduced motion.
+- Footer now says: a student project, not affiliated with Valve.
+
+Checked with the local backend at 1917, 1280, 1024, 768 and 375 px wide: upload,
+results, player, Clusters, the Aim check example, a broken CSV, deleting from
+History, fast menu clicks and the back button. Stats and reasons of all 6 example
+players matched the API. Lint and build passed. Backend tests were not run; no
+backend file changed.

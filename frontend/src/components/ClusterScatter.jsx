@@ -175,7 +175,7 @@ export default function ClusterScatter({
           </text>
 
           {/* Legit training players, for comparison */}
-          <g className="pointer-events-none fill-content-muted" fillOpacity="0.3">
+          <g className="fade-in pointer-events-none fill-content-muted" fillOpacity="0.3">
             {referencePoints.map(([x, y], i) => (
               <circle key={i} cx={scaleX(x)} cy={scaleY(y)} r="1.5" />
             ))}
@@ -191,7 +191,7 @@ export default function ClusterScatter({
                 cy={scaleY(p.y)}
                 r="3.5"
                 fillOpacity={dimmed ? 0.12 : 0.6}
-                className={`${getClusterStyle(p.clusterId).fill} ${onPointClick ? 'cursor-pointer' : ''}`}
+                className={`dot-in ${getClusterStyle(p.clusterId).fill} ${onPointClick ? 'cursor-pointer' : ''}`}
                 onMouseEnter={onPointClick ? () => setHoveredId(p.id) : undefined}
                 onMouseLeave={onPointClick ? () => setHoveredId((id) => (id === p.id ? null : id)) : undefined}
                 onClick={onPointClick ? () => onPointClick(p) : undefined}
