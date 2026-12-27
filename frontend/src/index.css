@@ -126,6 +126,30 @@ body {
 /* Pictures on the home page cards fade out towards the text. */
 .card-scene { mask-image: linear-gradient(to right, transparent, black 70%); }
 
+/* Home page characters: each steps in, then breathes slowly in turn. */
+.lineup > * {
+  transform-origin: bottom;
+  animation: rise 500ms ease-out backwards, breathe 5s ease-in-out infinite alternate;
+}
+.lineup > :nth-child(2) { animation-delay: 90ms, 1.2s; }
+.lineup > :nth-child(3) { animation-delay: 180ms, 2.1s; }
+.lineup > :nth-child(4) { animation-delay: 270ms, 0.6s; }
+
+@keyframes breathe {
+  to {
+    transform: scaleY(1.012);
+  }
+}
+
+/* Rifles on Aim check kick back a little under the pointer. */
+.group:hover > .rifle { animation: kick 260ms ease-out; }
+
+@keyframes kick {
+  25% {
+    transform: translateX(-8px) rotate(-1deg);
+  }
+}
+
 .scene-drift { animation: scene-drift 40s ease-in-out infinite alternate; }
 
 @keyframes scene-drift {

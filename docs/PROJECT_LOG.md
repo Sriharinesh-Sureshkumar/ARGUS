@@ -4086,3 +4086,28 @@ is in the repo yet, and without one the pages look as before.
 Checked with temporary drawn pictures, removed afterwards, in both themes at 1917,
 1280, 1024 and 375 px: on a pure white and a pure black picture the lowest text
 contrast was 4.64 to 1. Lint and build passed.
+
+### Scenes, operators and rifles (same day)
+
+The owner asked for game pictures, operators and guns. All of it is original; no
+Valve art is used.
+
+- Scenes: a desert town behind Home and a warehouse behind Upload, made with
+  Canva's AI image tool. The town was toned down because the owner does not want
+  orange. The three Home cards use cuts of the same two pictures. Aim check and
+  Sign in have no picture: the free Canva credits ran out.
+- Operators (`Lineup.jsx`): the four AI-made characters removed earlier are back
+  at the owner's request, standing behind the upload box on Home, with the
+  diver's orange greyed down. They are not shown beside players or scores, so a
+  face is never tied to a suspicion score. A line on the page says they are AI
+  artwork.
+- Rifles (`RifleRack.jsx`): six side views on Aim check, drawn in code by Claude.
+  They are the weapons `RIFLE` in `backend/core/cs2_ticks.py` counts; change both
+  together.
+- Sources are written in the README of each picture folder.
+
+Checked with the local backend: no page wider than the screen at 2560 to 375 px,
+also with large text; both themes; motion stops when animations are off; uploads,
+the example match and the API comparison still work. Lint and build passed. The
+pictures add about 0.7 MB to the site. Backend tests were not run; no backend file
+changed.

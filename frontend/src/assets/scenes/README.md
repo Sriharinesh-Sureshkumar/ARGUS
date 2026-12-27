@@ -19,3 +19,10 @@ Each one shows by itself; until then, the page looks the same as without it.
 - Leave out player names, chat and the scoreboard.
 
 Only add pictures you are allowed to publish: this folder goes to the public site.
+
+## Pictures here now
+
+- `home.jpg` and `upload.jpg` were made with Canva's AI image tool on 2026-12-27
+  from written descriptions of invented places, with no reference picture. The
+  colours of `home.jpg` were toned down.
+- The three card pictures are cut from those two.

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { getExampleMatch, uploadTicks } from '../api/aimCheck.js'
 import { normalizeError } from '../api/client.js'
+import RifleRack from '../components/aim/RifleRack.jsx'
 import FightView from '../components/aim/FightView.jsx'
 import ErrorPanel from '../components/ErrorPanel.jsx'
 import PageHeader from '../components/PageHeader.jsx'
@@ -209,66 +210,67 @@ export default function AimCheckPage() {
   }
 
   return (
-    <div className="grid items-center gap-10 xl:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] xl:gap-14">
-      <Scene name="aim-check" />
-      <section>
-        <h1 className="text-5xl leading-[1.05] font-bold text-balance text-content sm:text-6xl">Aim check</h1>
-        <p className="mt-5 max-w-lg text-xl text-content-muted">
-          Compares how players aim in rifle fights with legit players, and shows which moments stood out.
-        </p>
-        <p className="mt-3 max-w-lg text-content-muted">
-          It is a guide to what to review, not proof of cheating: legit players can look unusual, and careful cheaters can look
-          normal.
-        </p>
-        <div className="mt-8" aria-live="polite">
-          {status === 'idle' && (
-            <>
-              <DropZone
-                onFileSelected={handleFile}
-                accept=".npz"
-                buttonLabel="Choose a match file"
-                hints={['Or drop the file here. It needs to be .npz: convert a CS2 recording (.dem) on your computer first.', 'Max 10 MB, 100 players.']}
-              >
-                <button
-                  type="button"
-                  className="mt-3 w-full rounded-md border border-line bg-surface px-6 py-3 text-lg font-semibold text-content transition-colors hover:bg-row-highlight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
-                  onClick={() => run((signal) => getExampleMatch({ signal }))}
+    <>
+      <div className="grid items-center gap-10 xl:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] xl:gap-14">
+        <Scene name="aim-check" />
+        <section>
+          <h1 className="text-5xl leading-[1.05] font-bold text-balance text-content sm:text-6xl">Aim check</h1>
+          <p className="mt-5 max-w-lg text-xl text-content-muted">
+            Compares how players aim in rifle fights with legit players, and shows which moments stood out.
+          </p>
+          <p className="mt-3 max-w-lg text-content-muted">
+            It is a guide to what to review, not proof of cheating: legit players can look unusual, and careful cheaters can look
+            normal.
+          </p>
+          <div className="mt-8" aria-live="polite">
+            {status === 'idle' && (
+              <>
+                <DropZone
+                  onFileSelected={handleFile}
+                  accept=".npz"
+                  buttonLabel="Choose a match file"
+                  hints={['Or drop the file here. It needs to be .npz: convert a CS2 recording (.dem) on your computer first.', 'Max 10 MB, 100 players.']}
                 >
-                  Try an example match
-                </button>
-              </DropZone>
-              <p className="mt-3 max-w-xl text-sm text-content-muted">
-                The example is a real CS2 match with hidden names, from the{' '}
+                  <button
+                    type="button"
+                    className="mt-3 w-full rounded-md border border-line bg-surface px-6 py-3 text-lg font-semibold text-content transition-colors hover:bg-row-highlight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
+                    onClick={() => run((signal) => getExampleMatch({ signal }))}
+                  >
+                    Try an example match
+                  </button>
+                </DropZone>
+                <p className="mt-3 max-w-xl text-sm text-content-muted">
+                  The example is a real CS2 match with hidden names, from the{' '}
+                    <a
+                      href="https://huggingface.co/datasets/CS2CD/CS2CD.Counter-Strike_2_Cheat_Detection"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-sm text-link underline decoration-content-muted underline-offset-4 hover:decoration-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
+                    >
+                      CS2CD dataset
+                    </a>{' '}
+                    (
+                    <a
+                      href="https://creativecommons.org/licenses/by/4.0/"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-sm text-link underline decoration-content-muted underline-offset-4 hover:decoration-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
+                    >
+                      CC BY 4.0
+                    </a>
+                    , converted to this format).
+                </p>
+                <p className="mt-3 text-sm text-content-muted">
+                  Have your own recording?{' '}
                   <a
-                    href="https://huggingface.co/datasets/CS2CD/CS2CD.Counter-Strike_2_Cheat_Detection"
+                    href="https://github.com/Sriharinesh-Sureshkumar/ARGUS#check-your-own-match"
                     target="_blank"
                     rel="noreferrer"
                     className="rounded-sm text-link underline decoration-content-muted underline-offset-4 hover:decoration-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
                   >
-                    CS2CD dataset
-                  </a>{' '}
-                  (
-                  <a
-                    href="https://creativecommons.org/licenses/by/4.0/"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="rounded-sm text-link underline decoration-content-muted underline-offset-4 hover:decoration-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
-                  >
-                    CC BY 4.0
+                    How to convert it
                   </a>
-                  , converted to this format).
-              </p>
-              <p className="mt-3 text-sm text-content-muted">
-                Have your own recording?{' '}
-                <a
-                  href="https://github.com/Sriharinesh-Sureshkumar/ARGUS#check-your-own-match"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-sm text-link underline decoration-content-muted underline-offset-4 hover:decoration-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
-                >
-                  How to convert it
-                </a>
-              </p>
+                </p>
             </>
           )}
           {status === 'processing' && <ProcessingSkeleton />}
@@ -277,5 +279,7 @@ export default function AimCheckPage() {
       </section>
       <ExampleFight />
     </div>
+    <RifleRack />
+    </>
   )
 }
