@@ -4068,3 +4068,21 @@ Checked with the local backend: uploading a file on Upload, the demo file on Hom
 broken CSV, the menu, footer and 404 links, and the earlier checks again. With large text neither
 page is wider than the screen at 2560, 1917, 1280, 1024, 768 or 375 px. Lint and
 build passed.
+
+### Places for the owner's own game pictures (same day)
+
+The owner wanted game pictures on the site and chose to use their own screenshots.
+There are now seven places: behind the tops of Home, Upload, Aim check and Sign in,
+and on the three cards on Home. A file with the right name in
+`frontend/src/assets/scenes` shows by itself; its README lists the names. No picture
+is in the repo yet, and without one the pages look as before.
+
+- `Scene.jsx` draws the wide pictures with a slow drift, which stops with animations
+  off. A layer in the page colour keeps the text readable.
+- Seven saved Google image results were offered as pictures. They link to
+  other people's pictures (wallpaper sites, Reddit, YouTube, Skinport, Instagram)
+  with no permission to reuse them, so none was used.
+
+Checked with temporary drawn pictures, removed afterwards, in both themes at 1917,
+1280, 1024 and 375 px: on a pure white and a pure black picture the lowest text
+contrast was 4.64 to 1. Lint and build passed.

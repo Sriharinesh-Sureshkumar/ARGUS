@@ -5,6 +5,7 @@ import { normalizeError } from '../api/client.js'
 import FightView from '../components/aim/FightView.jsx'
 import ErrorPanel from '../components/ErrorPanel.jsx'
 import PageHeader from '../components/PageHeader.jsx'
+import Scene from '../components/Scene.jsx'
 import SplitPanel, { ListHeader, ListRow } from '../components/SplitPanel.jsx'
 import StatTiles from '../components/StatTiles.jsx'
 import DropZone from '../components/upload/DropZone.jsx'
@@ -209,6 +210,7 @@ export default function AimCheckPage() {
 
   return (
     <div className="grid items-center gap-10 xl:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] xl:gap-14">
+      <Scene name="aim-check" />
       <section>
         <h1 className="text-5xl leading-[1.05] font-bold text-balance text-content sm:text-6xl">Aim check</h1>
         <p className="mt-5 max-w-lg text-xl text-content-muted">

@@ -103,6 +103,37 @@ body {
 .text-page li + li { margin-top: 0.4rem; }
 .text-page strong { color: var(--color-content); font-weight: 600; }
 
+/* Pictures behind the page tops (Scene.jsx). The shade is 88% where there is
+   text: enough for readable text even on a pure white or black picture. */
+.scene {
+  mask-image: linear-gradient(to bottom, black 60%, transparent);
+  animation: fade-in 900ms ease-out;
+}
+
+.scene-shade {
+  --strong: color-mix(in srgb, var(--color-base) 88%, transparent);
+  --light: color-mix(in srgb, var(--color-base) 40%, transparent);
+  background: var(--strong);
+}
+
+@media (min-width: 80rem) {
+  .scene-shade { background: linear-gradient(to right, var(--strong) 58%, var(--light) 85%); }
+  .scene-shade-center {
+    background: linear-gradient(to right, var(--light) 10%, var(--strong) 34%, var(--strong) 66%, var(--light) 90%);
+  }
+}
+
+/* Pictures on the home page cards fade out towards the text. */
+.card-scene { mask-image: linear-gradient(to right, transparent, black 70%); }
+
+.scene-drift { animation: scene-drift 40s ease-in-out infinite alternate; }
+
+@keyframes scene-drift {
+  to {
+    transform: scale(1.08);
+  }
+}
+
 /* Page changes: the menu stays, the page slides the way the menu moved
    (--page-shift, usePageTransition.js) and the line slides to the new link. */
 .site-header { view-transition-name: site-header; }
