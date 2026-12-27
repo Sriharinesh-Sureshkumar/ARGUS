@@ -12,7 +12,7 @@ function ShapRow({ shap, maxAbs }) {
     <li className="flex items-start gap-3 py-2">
       <FeatureIcon className="mt-1 h-4 w-4 shrink-0 text-content-muted" />
       <p className="flex-1 text-content">{sentence}</p>
-      <div className="mt-1.5 w-28 shrink-0 self-start">
+      <div className="mt-1.5 w-14 shrink-0 self-start sm:w-28">
         <div className="h-2 w-full overflow-hidden rounded-full bg-bar-track">
           <div
             className={`h-full rounded-full ${isPositive ? 'bg-bar-fill' : 'bg-content-muted'}`}
@@ -20,7 +20,7 @@ function ShapRow({ shap, maxAbs }) {
           />
         </div>
       </div>
-      <div className="w-16 shrink-0 text-right">
+      <div className="w-12 shrink-0 text-right sm:w-16">
         <span className="font-mono text-sm text-content">{signed}</span>
         {!isPositive && <p className="text-[10px] text-content-muted">lowers score</p>}
       </div>

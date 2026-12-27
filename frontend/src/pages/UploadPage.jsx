@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 import { uploadCsv } from '../api/analyze.js'
 import { normalizeError } from '../api/client.js'
 import ErrorPanel from '../components/ErrorPanel.jsx'
+import ExamplePanel from '../components/home/ExamplePanel.jsx'
+import SectionLinks from '../components/home/SectionLinks.jsx'
 import DropZone from '../components/upload/DropZone.jsx'
 import ProcessingSkeleton from '../components/upload/ProcessingSkeleton.jsx'
 import UploadProgress from '../components/upload/UploadProgress.jsx'
@@ -114,18 +116,35 @@ export default function UploadPage() {
   }
 
   return (
-    <section className="max-w-2xl">
-      <h1 className="text-5xl leading-none font-extrabold text-balance text-content sm:text-7xl">Find who to watch first</h1>
-      <p className="mt-4 max-w-lg text-lg text-content">
-        ARGUS ranks unusual aim so a person knows what to review. It is a review list, not a verdict.
-      </p>
+    <>
+      <div className="grid items-center gap-10 lg:min-h-[36rem] lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-14">
+        <section>
+          <h1 className="text-5xl leading-[1.05] font-bold text-balance text-content sm:text-6xl">Find who to watch first</h1>
+          <p className="mt-5 max-w-lg text-xl text-content-muted">
+            ARGUS ranks unusual aim so a person knows what to review. It is a review list, not a verdict.
+          </p>
 
-      <div className="mt-7" aria-live="polite">
-        {status === 'idle' && <DropZone onFileSelected={handleFileSelected} />}
-        {status === 'uploading' && <UploadProgress fileName={file.name} progress={progress} />}
-        {status === 'processing' && <ProcessingSkeleton />}
-        {status === 'error' && <ErrorPanel error={error} onRetry={handleRetry} />}
+          <div className="mt-8" aria-live="polite">
+            {status === 'idle' && (
+              <DropZone onFileSelected={handleFileSelected}>
+                <Link
+                  to="/aim-check"
+                  className="mt-3 flex items-center justify-center rounded-md border border-line bg-surface px-6 py-3 text-lg font-semibold text-content transition-colors hover:bg-row-highlight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
+                >
+                  Check a CS2 match
+                </Link>
+              </DropZone>
+            )}
+            {status === 'uploading' && <UploadProgress fileName={file.name} progress={progress} />}
+            {status === 'processing' && <ProcessingSkeleton />}
+            {status === 'error' && <ErrorPanel error={error} onRetry={handleRetry} />}
+          </div>
+        </section>
+        <ExamplePanel />
       </div>
-    </section>
+      <div className="mt-12">
+        <SectionLinks />
+      </div>
+    </>
   )
 }

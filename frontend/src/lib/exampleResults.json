@@ -1,0 +1,210 @@
+{
+  "filename": "demo_players.csv",
+  "player_count": 124,
+  "players": [
+    {
+      "player_id": "r71",
+      "rank": 1,
+      "ensemble_score": 0.8827570203947708,
+      "cluster_id": 0,
+      "archetype_name": "Average Player",
+      "shap_values": [
+        {
+          "feature_name": "min_cv_pitch",
+          "shap_value": 0.32598727346657647,
+          "plain_description": "Got as close as 0.01\u00b0 from the target's vertical position"
+        },
+        {
+          "feature_name": "min_cv_yaw",
+          "shap_value": 0.04182845621474559,
+          "plain_description": "Got as close as 0.01\u00b0 from the target's horizontal position"
+        },
+        {
+          "feature_name": "cv_pitch_std",
+          "shap_value": 0.014826161851378037,
+          "plain_description": "Vertical aim-to-target distance varied by 2.72\u00b0 (std dev) across the engagement"
+        },
+        {
+          "feature_name": "engagement_firing_rate",
+          "shap_value": -0.010110359519603552,
+          "plain_description": "Fired on 5% of ticks during the engagement"
+        },
+        {
+          "feature_name": "yaw_jerk",
+          "shap_value": -0.009913865016593077,
+          "plain_description": "Aim direction changed abruptly, averaging 1.27\u00b0/tick\u00b2 of horizontal jerk"
+        }
+      ]
+    },
+    {
+      "player_id": "r103",
+      "rank": 2,
+      "ensemble_score": 0.8015189596806839,
+      "cluster_id": 2,
+      "archetype_name": "High-Volume, Erratic Shooter",
+      "shap_values": [
+        {
+          "feature_name": "peak_yaw_delta",
+          "shap_value": 0.14489433793055018,
+          "plain_description": "Aim snapped 97.2\u00b0 in a single tick (~15.6ms)"
+        },
+        {
+          "feature_name": "cv_pitch_std",
+          "shap_value": 0.09109159291471465,
+          "plain_description": "Vertical aim-to-target distance varied by 7.47\u00b0 (std dev) across the engagement"
+        },
+        {
+          "feature_name": "snap_count",
+          "shap_value": 0.043436502390834276,
+          "plain_description": "9 sudden aim snaps detected during the engagement"
+        },
+        {
+          "feature_name": "min_cv_pitch",
+          "shap_value": -0.018842129458232985,
+          "plain_description": "Got as close as 0.00\u00b0 from the target's vertical position"
+        },
+        {
+          "feature_name": "mean_yaw_delta",
+          "shap_value": 0.015442736071892681,
+          "plain_description": "Averaged 1.60\u00b0 of horizontal aim movement per tick across the engagement"
+        }
+      ]
+    },
+    {
+      "player_id": "r2",
+      "rank": 3,
+      "ensemble_score": 0.7648321658328319,
+      "cluster_id": 1,
+      "archetype_name": "Precise, Low-Volume Shooter",
+      "shap_values": [
+        {
+          "feature_name": "min_cv_pitch",
+          "shap_value": 0.3163876925748016,
+          "plain_description": "Got as close as 0.01\u00b0 from the target's vertical position"
+        },
+        {
+          "feature_name": "peak_yaw_delta",
+          "shap_value": -0.014410735093486024,
+          "plain_description": "Aim snapped 31.6\u00b0 in a single tick (~15.6ms)"
+        },
+        {
+          "feature_name": "cv_pitch_std",
+          "shap_value": -0.011356336182670772,
+          "plain_description": "Vertical aim-to-target distance varied by 4.39\u00b0 (std dev) across the engagement"
+        },
+        {
+          "feature_name": "cv_yaw_std",
+          "shap_value": -0.008976351328106152,
+          "plain_description": "Horizontal aim-to-target distance varied by 23.18\u00b0 (std dev) across the engagement"
+        },
+        {
+          "feature_name": "min_cv_yaw",
+          "shap_value": -0.008745064424961169,
+          "plain_description": "Got as close as 0.00\u00b0 from the target's horizontal position"
+        }
+      ]
+    },
+    {
+      "player_id": "r100",
+      "rank": 4,
+      "ensemble_score": 0.7303399846750674,
+      "cluster_id": 2,
+      "archetype_name": "High-Volume, Erratic Shooter",
+      "shap_values": [
+        {
+          "feature_name": "snap_count",
+          "shap_value": 0.0970613727060142,
+          "plain_description": "9 sudden aim snaps detected during the engagement"
+        },
+        {
+          "feature_name": "cv_pitch_std",
+          "shap_value": 0.08186120935256744,
+          "plain_description": "Vertical aim-to-target distance varied by 9.82\u00b0 (std dev) across the engagement"
+        },
+        {
+          "feature_name": "mean_yaw_delta",
+          "shap_value": 0.07682814092879367,
+          "plain_description": "Averaged 1.68\u00b0 of horizontal aim movement per tick across the engagement"
+        },
+        {
+          "feature_name": "min_cv_pitch",
+          "shap_value": -0.01696223504346386,
+          "plain_description": "Got as close as 0.00\u00b0 from the target's vertical position"
+        },
+        {
+          "feature_name": "min_cv_yaw",
+          "shap_value": -0.01569129132497451,
+          "plain_description": "Got as close as 0.00\u00b0 from the target's horizontal position"
+        }
+      ]
+    },
+    {
+      "player_id": "r41",
+      "rank": 5,
+      "ensemble_score": 0.7124489766451113,
+      "cluster_id": 1,
+      "archetype_name": "Precise, Low-Volume Shooter",
+      "shap_values": [
+        {
+          "feature_name": "min_cv_pitch",
+          "shap_value": 0.13730619356990986,
+          "plain_description": "Got as close as 0.00\u00b0 from the target's vertical position"
+        },
+        {
+          "feature_name": "min_cv_yaw",
+          "shap_value": 0.05141963346128207,
+          "plain_description": "Got as close as 0.01\u00b0 from the target's horizontal position"
+        },
+        {
+          "feature_name": "engagement_firing_rate",
+          "shap_value": 0.019784949141204062,
+          "plain_description": "Fired on 4% of ticks during the engagement"
+        },
+        {
+          "feature_name": "yaw_jerk",
+          "shap_value": -0.011192245954406812,
+          "plain_description": "Aim direction changed abruptly, averaging 1.53\u00b0/tick\u00b2 of horizontal jerk"
+        },
+        {
+          "feature_name": "peak_yaw_delta",
+          "shap_value": -0.009093085524323806,
+          "plain_description": "Aim snapped 41.2\u00b0 in a single tick (~15.6ms)"
+        }
+      ]
+    },
+    {
+      "player_id": "r47",
+      "rank": 6,
+      "ensemble_score": 0.7043535360605013,
+      "cluster_id": 0,
+      "archetype_name": "Average Player",
+      "shap_values": [
+        {
+          "feature_name": "min_cv_pitch",
+          "shap_value": 0.23630033393086808,
+          "plain_description": "Got as close as 0.01\u00b0 from the target's vertical position"
+        },
+        {
+          "feature_name": "yaw_jerk",
+          "shap_value": -0.016085231439377404,
+          "plain_description": "Aim direction changed abruptly, averaging 1.15\u00b0/tick\u00b2 of horizontal jerk"
+        },
+        {
+          "feature_name": "peak_yaw_delta",
+          "shap_value": -0.014578969271622937,
+          "plain_description": "Aim snapped 32.1\u00b0 in a single tick (~15.6ms)"
+        },
+        {
+          "feature_name": "cv_pitch_std",
+          "shap_value": 0.012565703882422289,
+          "plain_description": "Vertical aim-to-target distance varied by 2.72\u00b0 (std dev) across the engagement"
+        },
+        {
+          "feature_name": "fire_on_target_rate",
+          "shap_value": -0.012513936906453402,
+          "plain_description": "57% of shots fired while aimed within 5\u00b0 of the target on both yaw and pitch"
+        }
+      ]
+    }
+  ]
+}

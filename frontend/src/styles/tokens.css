@@ -6,9 +6,8 @@
   Components must use those class names, never raw hex values, so the
   palette can be changed here in one place.
 
-  The look: a foundry at night. Charcoal panels, hot orange for the one thing
-  that is selected or can be pressed, pale orange for links. The pictures in
-  src/assets carry their own colours.
+  The look: calm and dark. Near-black page, slightly lighter panels, white for
+  what can be pressed. Only the three play styles and errors have a colour.
 */
 
 @theme {
@@ -18,13 +17,13 @@
   --color-*: initial;
 
   /* Backgrounds */
-  --color-base: #141516;    /* page background */
-  --color-surface: #1F2123; /* cards, navbar, modal */
+  --color-base: #121314;    /* page background */
+  --color-surface: #1C1E20; /* cards, navbar, modal */
 
   /* Accents -- muted chip-fill tones (pair with --color-content text) */
-  --color-accent-indigo: #3B4372; /* archetype chip: Precise Low-Volume Shooter */
-  --color-accent-amber: #5F4718;  /* archetype chip: High-Volume Erratic Shooter */
-  --color-accent-gray: #45494C;   /* archetype chip: Average Player */
+  --color-accent-indigo: #36406F; /* archetype chip: Precise Low-Volume Shooter */
+  --color-accent-amber: #4F4D1E;  /* archetype chip: High-Volume Erratic Shooter */
+  --color-accent-gray: #3B3F42;   /* archetype chip: Average Player */
   --color-accent-red: #FF8F9A;    /* error state, delete action */
 
   /* Cluster accents -- saturated tones for scatter/legend dots (clusters.png).
@@ -32,32 +31,32 @@
      legend/card dots use them at full opacity. */
   --color-cluster-indigo: #8FA6F0;
   --color-cluster-gray: #C3C4C6;
-  --color-cluster-amber: #F0C86E;
+  --color-cluster-amber: #E3DE72;
 
   /* Neutrals */
-  --color-content: #F3F1EC;       /* main text */
-  --color-content-muted: #BDBBB5; /* secondary text, captions -- Phase 4.2.6:
+  --color-content: #F4F5F5;       /* main text */
+  --color-content-muted: #A9AEB2; /* secondary text, captions -- Phase 4.2.6:
                                        lightness raised from #7E7C79 (same hue/
                                        sat) so it clears 4.6:1 against the
                                        worst real background it sits on
                                        (row-highlight, 3.24:1 -> 4.61:1); see
                                        docs/PROJECT_LOG.md for the full table */
-  --color-line: #3A3D40;          /* borders, dividers */
-  --color-dropzone-border: #7D8083; /* dashed upload-dropzone / empty-state border */
+  --color-line: #303437;          /* borders, dividers */
+  --color-dropzone-border: #7D8386; /* dashed upload-dropzone / empty-state border */
 
   /* Component-specific */
-  --color-primary-button: #F26A1B; /* CTA button fill (Try again, Upload a CSV) */
-  --color-button-text: #160A02;    /* text on primary-button / podium badge */
-  --color-bar-fill: #F26A1B;       /* suspicion-score bar / progress bar fill */
-  --color-bar-track: #3A3D40;      /* suspicion-score bar / progress bar track */
-  --color-tooltip-bg: #2C2F32;     /* small tag/tooltip chips, e.g. "engagement 29 - 0.83 s" */
-  --color-podium: #F26A1B;         /* #1 leaderboard card border (results.png; not in the
+  --color-primary-button: #F4F5F5; /* CTA button fill (Try again, Upload a CSV) */
+  --color-button-text: #121314;    /* text on primary-button / podium badge */
+  --color-bar-fill: #DDE1E3;       /* suspicion-score bar / progress bar fill */
+  --color-bar-track: #363A3D;      /* suspicion-score bar / progress bar track */
+  --color-tooltip-bg: #2A2D30;     /* small tag/tooltip chips, e.g. "engagement 29 - 0.83 s" */
+  --color-podium: #8A9094;         /* #1 leaderboard card border (results.png; not in the
                                        upload/player-detail/history source set -- see log) */
   --color-nav-active: #FFFFFF;     /* active nav-tab underline + active tab text */
-  --color-link: #FFB98A;           /* "Open ->" row links */
-  --color-row-highlight: #332A24;  /* table row hover / highlighted row background */
-  --color-pagination-active-border: #F26A1B; /* current-page pagination button border */
-  --color-table-header: #0E0F10;   /* results table header row background (results.png) */
+  --color-link: #F4F5F5;           /* "Open ->" row links */
+  --color-row-highlight: #282B2E;  /* table row hover / highlighted row background */
+  --color-pagination-active-border: #F4F5F5; /* current-page pagination button border */
+  --color-table-header: #17191A;   /* results table header row background (results.png) */
 
   /* One family: Sofia Sans Semi Condensed (SIL Open Font License),
      self-hosted via @fontsource-variable, imported in main.jsx. font-mono
@@ -65,8 +64,7 @@
   --font-sans: "Sofia Sans Semi Condensed Variable", "Arial Narrow", ui-sans-serif, sans-serif;
   --font-mono: var(--font-sans);
 
-  /* Panels are cut square, like equipment labels. */
-  --radius-sm: 0;
-  --radius-md: 2px;
-  --radius-lg: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
 }

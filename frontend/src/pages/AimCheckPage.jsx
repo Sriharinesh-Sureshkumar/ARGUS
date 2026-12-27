@@ -37,7 +37,7 @@ function PlayerTable({ result, selectedId, onSelect }) {
                     type="button"
                     aria-pressed={p.player_id === selectedId}
                     onClick={() => onSelect(p.player_id)}
-                    className="rounded-sm font-mono text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
+                    className="rounded-sm font-mono text-link underline decoration-content-muted underline-offset-4 hover:decoration-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
                   >
                     {p.player_id}
                   </button>
@@ -160,8 +160,8 @@ export default function AimCheckPage() {
             <DropZone
               onFileSelected={handleFile}
               accept=".npz"
-              title="or drop a match file here"
-              hints={['Needs a .npz file. Convert a CS2 recording (.dem) on your computer first.', 'Max 10 MB, 100 players.']}
+              buttonLabel="Choose a match file"
+              hints={['Or drop the file here. It needs to be .npz: convert a CS2 recording (.dem) on your computer first.', 'Max 10 MB, 100 players.']}
             />
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <button type="button" className={BUTTON} onClick={() => run((signal) => getExampleMatch({ signal }))}>
@@ -173,7 +173,7 @@ export default function AimCheckPage() {
                   href="https://huggingface.co/datasets/CS2CD/CS2CD.Counter-Strike_2_Cheat_Detection"
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-sm text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
+                  className="rounded-sm text-link underline decoration-content-muted underline-offset-4 hover:decoration-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
                 >
                   CS2CD dataset
                 </a>{' '}
@@ -182,7 +182,7 @@ export default function AimCheckPage() {
                   href="https://creativecommons.org/licenses/by/4.0/"
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-sm text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
+                  className="rounded-sm text-link underline decoration-content-muted underline-offset-4 hover:decoration-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
                 >
                   CC BY 4.0
                 </a>
@@ -195,7 +195,7 @@ export default function AimCheckPage() {
                 href="https://github.com/Sriharinesh-Sureshkumar/ARGUS#check-your-own-match"
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-sm text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
+                className="rounded-sm text-link underline decoration-content-muted underline-offset-4 hover:decoration-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
               >
                 How to convert it
               </a>
