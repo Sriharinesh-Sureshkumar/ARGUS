@@ -93,3 +93,23 @@ export function MenuIcon(props) {
     </svg>
   )
 }
+
+export function ChevronDownIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" {...props}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="m6 9.5 6 6 6-6" />
+    </svg>
+  )
+}
+
+// Three sliders.
+export function SettingsIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" {...props}>
+      <path strokeLinecap="round" d="M4 7h9m4 0h3M4 12h3m4 0h9M4 17h9m4 0h3" />
+      <circle cx="15" cy="7" r="2" />
+      <circle cx="9" cy="12" r="2" />
+      <circle cx="15" cy="17" r="2" />
+    </svg>
+  )
+}

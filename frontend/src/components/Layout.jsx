@@ -51,7 +51,7 @@ export default function Layout() {
         id="main-content"
         ref={mainRef}
         tabIndex={-1}
-        className="page mx-auto w-full page-width flex-1 py-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
+        className="page mx-auto w-full page-width flex-1 py-10 focus:outline-none"
       >
         <Outlet />
       </main>
