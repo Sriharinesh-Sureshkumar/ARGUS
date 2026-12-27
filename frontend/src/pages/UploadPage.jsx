@@ -114,10 +114,13 @@ export default function UploadPage() {
   }
 
   return (
-    <section>
-      <h1 className="text-2xl font-semibold">Upload</h1>
+    <section className="max-w-2xl">
+      <h1 className="text-5xl leading-none font-extrabold text-balance text-content sm:text-7xl">Find who to watch first</h1>
+      <p className="mt-4 max-w-lg text-lg text-content">
+        ARGUS ranks unusual aim so a person knows what to review. It is a review list, not a verdict.
+      </p>
 
-      <div className="mt-6" aria-live="polite">
+      <div className="mt-7" aria-live="polite">
         {status === 'idle' && <DropZone onFileSelected={handleFileSelected} />}
         {status === 'uploading' && <UploadProgress fileName={file.name} progress={progress} />}
         {status === 'processing' && <ProcessingSkeleton />}

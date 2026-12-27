@@ -160,7 +160,7 @@ export default function AimCheckPage() {
             <DropZone
               onFileSelected={handleFile}
               accept=".npz"
-              title="Drop a match file here"
+              title="or drop a match file here"
               hints={['Needs a .npz file. Convert a CS2 recording (.dem) on your computer first.', 'Max 10 MB, 100 players.']}
             />
             <div className="mt-4 flex flex-wrap items-center gap-3">
