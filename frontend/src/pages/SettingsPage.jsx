@@ -75,10 +75,38 @@ function Profile() {
   )
 }
 
+// One setting with a few fixed choices. options: [[value, label]]
+function Choices({ label, name, options }) {
+  const current = useSettings()[name]
+  return (
+    <div role="group" aria-label={label} className="flex gap-1 rounded-md border border-line bg-surface p-1">
+      {options.map(([value, text]) => (
+        <button
+          key={value}
+          type="button"
+          aria-pressed={current === value}
+          onClick={() => saveSettings({ [name]: value })}
+          className={`rounded-sm px-4 py-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button ${
+            current === value ? 'bg-bar-track text-content' : 'text-content-muted hover:text-content'
+          }`}
+        >
+          {text}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function Display() {
-  const { animations, rows } = useSettings()
+  const { animations } = useSettings()
   return (
     <>
+      <Setting title="Theme" note="Same as device follows the light or dark mode of your computer or phone.">
+        <Choices label="Theme" name="theme" options={[['dark', 'Dark'], ['light', 'Light'], ['system', 'Same as device']]} />
+      </Setting>
+      <Setting title="Text size" note="Large makes everything on the site a little bigger.">
+        <Choices label="Text size" name="text" options={[['normal', 'Normal'], ['large', 'Large']]} />
+      </Setting>
       <Setting
         title="Animations"
         note="Page changes, growing bars and other movement. They are always off if your device asks for less motion."
@@ -99,21 +127,7 @@ function Display() {
         </button>
       </Setting>
       <Setting title="Rows in a list" note="How many players or uploads each page of a list shows.">
-        <div role="group" aria-label="Rows in a list" className="flex gap-1 rounded-md border border-line bg-surface p-1">
-          {ROW_CHOICES.map((choice) => (
-            <button
-              key={choice}
-              type="button"
-              aria-pressed={rows === choice}
-              onClick={() => saveSettings({ rows: choice })}
-              className={`rounded-sm px-4 py-1.5 font-mono transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button ${
-                rows === choice ? 'bg-bar-track text-content' : 'text-content-muted hover:text-content'
-              }`}
-            >
-              {choice}
-            </button>
-          ))}
-        </div>
+        <Choices label="Rows in a list" name="rows" options={ROW_CHOICES.map((n) => [n, n])} />
       </Setting>
     </>
   )
@@ -145,8 +159,8 @@ function Data() {
 }
 
 const TABS = [
-  { id: 'profile', title: 'Profile', Content: Profile },
   { id: 'display', title: 'Display', Content: Display },
+  { id: 'profile', title: 'Profile', Content: Profile },
   { id: 'data', title: 'Your data', Content: Data },
 ]
 

@@ -7,7 +7,7 @@ export const PAGES = [
   { title: 'History', note: 'Past uploads', to: '/history' },
   { title: 'Clusters', note: 'Play styles and the player map', to: '/clusters' },
   { title: 'Aim check', note: 'Look at fights in one CS2 match', to: '/aim-check' },
-  { title: 'Settings', note: 'Name, animations and list length', to: '/settings' },
+  { title: 'Settings', note: 'Dark or light theme, text size and more', to: '/settings' },
   { title: 'Help', note: 'Common questions', to: '/help' },
   { title: 'CSV format', note: 'The 12 columns a file needs', to: '/help#csv' },
   { title: 'What the score means', note: 'Help', to: '/help#score' },

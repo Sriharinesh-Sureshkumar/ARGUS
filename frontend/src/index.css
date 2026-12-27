@@ -1,13 +1,15 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
 
-/* Dark theme only: tell the browser so scrollbars and form controls
-   render dark too. */
+/* Tells the browser to draw scrollbars and form controls dark too. */
 html {
   color-scheme: dark;
   /* The condensed face reads small at 16px. */
   font-size: 106.25%;
 }
+
+html[data-theme='light'] { color-scheme: light; }
+html[data-text='large'] { font-size: 118.75%; }
 
 .font-mono {
   font-variant-numeric: tabular-nums;

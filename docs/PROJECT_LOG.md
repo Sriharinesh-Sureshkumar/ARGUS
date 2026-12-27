@@ -4031,3 +4031,22 @@ Checked with the local backend: search by keyboard, the 124 downloaded rows agai
 the API, settings, sign in and out, both menus, and the earlier checks again. No
 page is wider than the screen at 1280, 1024, 768 or 375 px. Lint and build passed.
 No backend file changed and no package was added.
+
+### Menu dropdowns, light theme and more settings (same day)
+
+- Hovering Upload, History, Clusters or Aim check opens a small panel of links.
+  History shows the 3 newest uploads. The arrow beside each word opens the same
+  panel by keyboard or touch; clicking the word still opens the page.
+- Clusters keeps the chosen play style in the address (`?style=1`).
+- ARGUS links to the home page and, when already there, scrolls to the top.
+- Settings has its own button in the menu and new choices: theme (dark, light or
+  same as device) and text size (normal or large).
+- The light theme is a second set of values in `tokens.css`. Dark stays the default
+  and its locked colours did not change.
+- Below 1024 px the menu button replaces the links, because large text did not fit
+  on tablets. The page itself no longer shows a focus outline.
+
+Checked: hover, keyboard and Escape, theme kept after a reload and following the
+device, and the earlier checks again. Lowest text contrast on 12 pages: 5.13 to 1 in
+dark, 5.18 to 1 in light (text inside charts not measured). With large text no page
+is wider than the screen at 1280, 1024, 768 or 375 px. Lint and build passed.

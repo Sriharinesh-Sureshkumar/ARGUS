@@ -32,26 +32,18 @@ const SCORE_SPREAD_THRESHOLD = 0.15
 export default function ClustersPage() {
   usePageTitle('Clusters')
 
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
   const referencePoints = useMapReference()
   const analysisIdParam = searchParams.get('analysis')
 
   const [retryKey, setRetryKey] = useState(0)
   const [result, setResult] = useState({ key: null, data: null, meta: null, error: null })
-  const [focusedClusterId, setFocusedClusterId] = useState(null)
+  // The chosen style is in the address (?style=1), so the menu can link to it.
+  const focusedClusterId = CANONICAL_CLUSTER_IDS.find((cid) => String(cid) === searchParams.get('style')) ?? null
   const detailRef = useRef(null)
 
   const requestKey = `${analysisIdParam ?? 'latest'}:${retryKey}`
-
-  // Clears the focused-cluster selection when the analysis changes --
-  // React's "adjusting state during rendering" pattern, same as
-  // ResultsPage's query/page reset.
-  const [prevRequestKey, setPrevRequestKey] = useState(requestKey)
-  if (requestKey !== prevRequestKey) {
-    setPrevRequestKey(requestKey)
-    setFocusedClusterId(null)
-  }
 
   useEffect(() => {
     let ignore = false
@@ -175,7 +167,15 @@ export default function ClustersPage() {
   const summary = focused?.hasPlayers ? getShortArchetypeSummary(focused.archetype_description) : ''
 
   function focus(cid) {
-    setFocusedClusterId((prev) => (prev === cid ? null : cid))
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (cid === null || cid === focusedClusterId) next.delete('style')
+        else next.set('style', cid)
+        return next
+      },
+      { replace: true, state: { keepPlace: true } },
+    )
     showDetail(detailRef)
   }
 

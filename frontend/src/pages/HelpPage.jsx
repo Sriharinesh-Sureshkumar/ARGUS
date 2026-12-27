@@ -41,8 +41,8 @@ const SECTIONS = [
         </p>
         <dl className="overflow-hidden rounded-md border border-line">
           {COLUMNS.map(([name, meaning]) => (
-            <div key={name} className="gap-4 border-b border-line bg-surface px-3 py-2 last:border-0 sm:flex">
-              <dt className="shrink-0 font-mono text-content sm:w-60">{name}</dt>
+            <div key={name} className="gap-4 border-b border-line bg-surface px-3 py-2 last:border-0 lg:flex">
+              <dt className="shrink-0 font-mono text-content lg:w-60">{name}</dt>
               <dd>{meaning}</dd>
             </div>
           ))}
