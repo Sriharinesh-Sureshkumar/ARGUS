@@ -83,6 +83,13 @@ body {
 .reasons li:nth-child(2) { animation-delay: 60ms; }
 .reasons li:nth-child(3) { animation-delay: 120ms; }
 
+/* Menu, page and footer share one width: the whole screen with a small margin,
+   up to 2200px. */
+.page-width {
+  max-width: 2200px;
+  padding-inline: clamp(1rem, 2.5vw, 3rem);
+}
+
 /* Page changes: the menu stays, the page slides the way the menu moved
    (--page-shift, usePageTransition.js) and the line slides to the new link. */
 .site-header { view-transition-name: site-header; }

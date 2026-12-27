@@ -81,7 +81,7 @@ function CrosshairPath({ fight, hitMoment, selected }) {
     fight.across.slice(from, to).map((v, i) => `${px(v).toFixed(1)},${py(fight.up[from + i]).toFixed(1)}`).join(' ')
 
   return (
-    <svg viewBox={`0 0 ${PATH_SIZE} ${PATH_SIZE}`} className="h-auto w-full max-w-72" role="img"
+    <svg viewBox={`0 0 ${PATH_SIZE} ${PATH_SIZE}`} className="h-auto w-full max-w-72 2xl:max-w-96" role="img"
       aria-label={`Path of the crosshair around the opponent. The edge of the picture is ${reach.toFixed(0)} degrees away.`}>
       <line x1={PATH_PAD} x2={PATH_SIZE - PATH_PAD} y1={PATH_SIZE / 2} y2={PATH_SIZE / 2} className="stroke-line" />
       <line y1={PATH_PAD} y2={PATH_SIZE - PATH_PAD} x1={PATH_SIZE / 2} x2={PATH_SIZE / 2} className="stroke-line" />
@@ -103,7 +103,7 @@ export default function FightView({ fight, hitMoment, perSecond }) {
   const sliderId = `moment-${fight.tick}`
 
   return (
-    <div className="grid gap-6 md:grid-cols-[1fr_18rem]">
+    <div className="grid gap-6 md:grid-cols-[1fr_18rem] 2xl:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]">
       <div>
         <h4 className="text-sm text-content">What added to the score, moment by moment</h4>
         <div className="mt-2">
