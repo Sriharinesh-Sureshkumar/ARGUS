@@ -1,0 +1,56 @@
+// The rifles Aim check counts, as RIFLE in backend/core/cs2_ticks.py lists them.
+// Drawn for ARGUS as simple side views: body is the shape, lines are the cuts.
+const RIFLES = [
+  {
+    name: 'AK-47',
+    body: 'M6 37 48 31 62 28V41L50 42 11 58ZM60 25 66 22H116L122 27V42H60ZM68 42H81L75 63H63ZM92 42H111C112 55 118 65 127 72L113 79C100 70 93 58 92 42ZM122 29H164L166 41 122 42ZM122 22H170V27H122ZM164 32H228V36H164ZM205 32 208 17H213L215 32ZM226 30H234V38H226ZM118 18H128V22H118Z',
+    lines: 'M66 29H118M126 35H162M97 52 114 50M102 63 119 59M50 31V42',
+  },
+  {
+    name: 'M4A4 and M4A1-S',
+    body: 'M6 27H38V41H27L13 53H6ZM36 29H62V35H36ZM60 25H124V40L112 43H62ZM69 25 74 13H109L113 25H105L102 18H80L78 25ZM68 43H80L74 63H63ZM93 42H111L116 69 100 72ZM124 24H172V41H124ZM172 30H224V35H172ZM172 30 177 14H181L183 30ZM222 28H235V37H222Z',
+    lines: 'M64 33H120M130 24V41M138 24V41M146 24V41M154 24V41M162 24V41M97 52 112 50M16 27V50',
+  },
+  {
+    name: 'Galil AR',
+    body: 'M8 31 62 27V32L17 36V51L62 38V43L10 59ZM60 25 66 21H118L124 26V43H60ZM68 43H81L76 64H64ZM93 43H113L122 73 105 78ZM124 25H160L166 32V43H124ZM166 32H226V36H166ZM196 32 199 18H204L206 32ZM224 30H236V38H224ZM119 27 128 10H150V14H131L126 27Z',
+    lines: 'M66 29H120M130 31H160M130 37H162M98 54 116 51M101 65 119 61',
+  },
+  {
+    name: 'FAMAS',
+    body: 'M6 27 30 22H92V46H58L28 51 8 53ZM48 22 57 8H152L158 22H148L144 14H66L60 22ZM90 23H164L160 41H90ZM49 46H67L71 67 55 69ZM99 41H112L107 63H95ZM164 29H224V34H164ZM222 27H235V36H222ZM168 29 171 20H175L177 29Z',
+    lines: 'M30 22V50M36 34H86M118 32H156M92 23V46M52 54 68 52M76 8V14M130 8V14',
+  },
+  {
+    name: 'AUG',
+    body: 'M6 24 36 21 98 25H124L122 39 84 43 42 47 9 56ZM84 8H94L98 10H122L128 7H136V19H128L122 17H98L94 19H84ZM94 17H100V26H94ZM118 17H124V26H118ZM47 45 64 43 72 69 56 73ZM94 40H107L103 62H91ZM120 25H164V37H120ZM146 37H156L154 61H145ZM164 28H226V33H164ZM224 26H236V35H224Z',
+    lines: 'M34 21V47M40 33H88M126 31H160M52 54 66 51M56 64 69 61',
+  },
+  {
+    name: 'SG 553',
+    body: 'M8 28 62 26V31L18 34V48L62 38V43L10 56ZM60 24H128V42H60ZM72 9H82L86 11H106L112 8H120V20H112L106 18H86L82 20H72ZM80 18H86V25H80ZM106 18H112V25H106ZM68 42H81L75 63H63ZM96 42H115C116 54 121 64 129 70L115 77C103 69 97 57 96 42ZM128 25H176L172 41H128ZM174 30H222V35H174ZM220 28H234V37H220Z',
+    lines: 'M64 32H124M134 31H168M134 36H168M101 52 118 50M106 63 122 59M92 24V42',
+  },
+]
+
+export default function RifleRack() {
+  return (
+    <section aria-labelledby="rifles-title" className="mt-20">
+      <h2 id="rifles-title" className="text-3xl font-bold text-content">Only rifles count</h2>
+      <p className="mt-3 max-w-2xl text-lg text-content-muted">
+        Aim check reads fights that start with a hit from one of these. It skips pistols, snipers and other guns.
+      </p>
+      <ul className="rise-list mt-8 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:gap-x-14">
+        {RIFLES.map(({ name, body, lines }) => (
+          <li key={name} className="group">
+            <svg viewBox="0 0 240 82" aria-hidden="true" className="rifle w-full">
+              <path d={body} className="fill-content-muted" />
+              <path d={lines} fill="none" strokeWidth="1.6" className="stroke-base" />
+            </svg>
+            <p className="mt-3 border-t border-line pt-3 text-lg font-semibold text-content">{name}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

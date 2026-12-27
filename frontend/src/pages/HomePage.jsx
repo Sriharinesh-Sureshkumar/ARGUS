@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 
 import ExamplePanel from '../components/home/ExamplePanel.jsx'
+import Lineup from '../components/home/Lineup.jsx'
 import SectionLinks from '../components/home/SectionLinks.jsx'
 import Scene from '../components/Scene.jsx'
 import UploadBox from '../components/upload/UploadBox.jsx'
@@ -56,11 +57,12 @@ export default function HomePage() {
         </ol>
       </section>
 
+      <Lineup />
       <section
         id="upload"
         tabIndex={-1}
         aria-labelledby="upload-title"
-        className="mt-20 grid scroll-mt-6 grid-cols-[minmax(0,1fr)] items-center gap-x-14 gap-y-8 rounded-lg border border-line bg-table-header p-5 focus:outline-none sm:p-10 lg:grid-cols-2"
+        className="grid scroll-mt-6 grid-cols-[minmax(0,1fr)] items-center gap-x-14 gap-y-8 rounded-lg border border-line bg-table-header p-5 focus:outline-none sm:p-10 lg:grid-cols-2"
       >
         <div>
           <h2 id="upload-title" className="text-3xl font-bold text-content">Upload your players</h2>
@@ -70,6 +72,7 @@ export default function HomePage() {
           <p className="mt-3 text-content-muted">
             <Link to="/upload" className={LINK}>See what the file needs</Link>
           </p>
+          <p className="mt-6 text-sm text-content-muted">The characters are artwork made with AI, not real players.</p>
         </div>
         <UploadBox />
       </section>
