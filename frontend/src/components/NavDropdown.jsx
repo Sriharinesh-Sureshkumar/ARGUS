@@ -28,7 +28,7 @@ function Item({ title, note, to, href, download, dot, onClose }) {
 function UploadItems({ onClose }) {
   return (
     <>
-      <Item title="Upload a CSV" note="Rank a group of players" to="/" onClose={onClose} />
+      <Item title="Upload a CSV" note="Rank a group of players" to="/upload" onClose={onClose} />
       <Item title="Download the demo file" note="124 players to try" href="/demo_players.csv" download onClose={onClose} />
       <Item title="CSV format" note="The 12 columns a file needs" to="/help#csv" onClose={onClose} />
       <Item title="What the score means" note="And what it does not" to="/help#score" onClose={onClose} />
@@ -82,7 +82,7 @@ function AimItems({ onClose }) {
   )
 }
 
-const ITEMS = { '/': UploadItems, '/history': HistoryItems, '/clusters': ClusterItems, '/aim-check': AimItems }
+const ITEMS = { '/upload': UploadItems, '/history': HistoryItems, '/clusters': ClusterItems, '/aim-check': AimItems }
 
 // The panel under one link of the main menu. The padding on top joins it to the
 // link, so the mouse can move down without leaving.

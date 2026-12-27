@@ -1,22 +1,8 @@
 import { Link } from 'react-router-dom'
 
+import CsvColumns from '../components/CsvColumns.jsx'
 import TextPage from '../components/TextPage.jsx'
 import { ISSUES_URL, REPO_URL } from '../lib/links.js'
-
-const COLUMNS = [
-  ['player_id', 'A name or number for the player'],
-  ['peak_yaw_delta', 'Largest sideways aim snap in one tick, in degrees'],
-  ['peak_pitch_delta', 'Largest up or down aim snap in one tick, in degrees'],
-  ['mean_yaw_delta', 'Average sideways aim movement per tick, in degrees'],
-  ['snap_count', 'Sudden aim snaps in a fight'],
-  ['min_cv_yaw', 'Closest sideways distance to the target, in degrees'],
-  ['min_cv_pitch', 'Closest up or down distance to the target, in degrees'],
-  ['cv_yaw_std', 'How much the sideways distance to the target varied'],
-  ['cv_pitch_std', 'How much the up or down distance to the target varied'],
-  ['fire_on_target_rate', 'Share of shots fired while aimed within 5\u00b0 of the target'],
-  ['yaw_jerk', 'How abruptly the aim speed changed'],
-  ['engagement_firing_rate', 'Share of the fight spent firing'],
-]
 
 const SECTIONS = [
   {
@@ -24,7 +10,7 @@ const SECTIONS = [
     title: 'Getting started',
     body: (
       <ol>
-        <li>Open <Link to="/">Upload</Link> and choose a CSV file, or press &quot;Try the demo file&quot;.</li>
+        <li>Open <Link to="/upload">Upload</Link> and choose a CSV file, or press &quot;Try the demo file&quot;.</li>
         <li>Pick a player in the list to see how they aim and why they rank there.</li>
         <li>Use the reasons to decide whose recordings to watch.</li>
       </ol>
@@ -39,14 +25,7 @@ const SECTIONS = [
           One row per player, up to 5,000 players and 10 MB. The file needs these 12 columns.{' '}
           <a href="/demo_players.csv" download>Download the demo file</a> to see one.
         </p>
-        <dl className="overflow-hidden rounded-md border border-line">
-          {COLUMNS.map(([name, meaning]) => (
-            <div key={name} className="gap-4 border-b border-line bg-surface px-3 py-2 last:border-0 lg:flex">
-              <dt className="shrink-0 font-mono text-content lg:w-60">{name}</dt>
-              <dd>{meaning}</dd>
-            </div>
-          ))}
-        </dl>
+        <CsvColumns />
       </>
     ),
   },

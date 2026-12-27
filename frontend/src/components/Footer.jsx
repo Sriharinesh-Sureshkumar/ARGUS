@@ -6,7 +6,8 @@ const COLUMNS = [
   {
     title: 'Use ARGUS',
     links: [
-      { label: 'Upload', to: '/' },
+      { label: 'Home', to: '/' },
+      { label: 'Upload', to: '/upload' },
       { label: 'History', to: '/history' },
       { label: 'Clusters', to: '/clusters' },
       { label: 'Aim check', to: '/aim-check' },

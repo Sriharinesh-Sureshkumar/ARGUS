@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
 
 // The frame used on every page: a list on the left, the chosen item on the
-// right. On phones the list sits on top.
-export default function SplitPanel({ label, narrow = false, list, children, detailRef }) {
+// right. On phones the list sits on top, or below with listLast.
+export default function SplitPanel({ label, narrow = false, listLast = false, list, children, detailRef }) {
   return (
     <section
       aria-label={label}
@@ -10,7 +10,11 @@ export default function SplitPanel({ label, narrow = false, list, children, deta
         narrow ? 'md:grid-cols-[12rem_minmax(0,1fr)]' : 'md:grid-cols-[17rem_minmax(0,1fr)] lg:grid-cols-[20rem_minmax(0,1fr)]'
       }`}
     >
-      <div className="border-b border-line p-3 md:border-r md:border-b-0">{list}</div>
+      <div
+        className={`border-line p-3 md:border-r ${listLast ? 'order-last border-t md:order-none md:border-t-0' : 'border-b md:border-b-0'}`}
+      >
+        {list}
+      </div>
       <div ref={detailRef} className="scroll-mt-4 bg-table-header p-5">
         {children}
       </div>

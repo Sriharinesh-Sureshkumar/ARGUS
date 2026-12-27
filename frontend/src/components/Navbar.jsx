@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 
-import { isMotionOff, saveSettings, useSettings } from '../lib/settings.js'
+import { saveSettings, useSettings } from '../lib/settings.js'
 import { showToast } from '../lib/toast.js'
 import { ChevronDownIcon, MenuIcon, SearchIcon, SettingsIcon } from './icons.jsx'
 import Menu, { MenuItem } from './Menu.jsx'
@@ -27,7 +27,7 @@ function linkContent(label) {
 }
 
 const LINKS = [
-  { to: '/', label: 'Upload' },
+  { to: '/upload', label: 'Upload' },
   { to: '/history', label: 'History' },
   { to: '/clusters', label: 'Clusters' },
   { to: '/aim-check', label: 'Aim check' },
@@ -122,8 +122,7 @@ function MainLinks() {
               timerRef.current = setTimeout(close, CLOSE_DELAY_MS)
             }}
           >
-            {/* "end" makes Upload active only on "/", not on every page. */}
-            <NavLink to={to} end={to === '/'} className={linkClass} onClick={close}>{linkContent(label)}</NavLink>
+            <NavLink to={to} className={linkClass} onClick={close}>{linkContent(label)}</NavLink>
             <button
               type="button"
               aria-label={`More in ${label}`}
@@ -167,7 +166,6 @@ export default function Navbar() {
         <Link
           to="/"
           aria-label="ARGUS home"
-          onClick={() => window.scrollTo({ top: 0, behavior: isMotionOff() ? 'auto' : 'smooth' })}
           className="flex h-14 items-center rounded-sm text-xl font-bold text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-button"
         >
           ARGUS

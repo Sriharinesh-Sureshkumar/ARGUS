@@ -45,7 +45,7 @@ export default function PlayerDetailPage() {
           onRetry={isNotFound ? undefined : analysis.retry}
           actions={
             isNotFound && (
-              <Link to={backToUpload ? '/' : `/results/${analysisId}`} className={PRIMARY_BUTTON}>
+              <Link to={backToUpload ? '/upload' : `/results/${analysisId}`} className={PRIMARY_BUTTON}>
                 {backToUpload ? 'Back to upload' : 'Back to results'}
               </Link>
             )

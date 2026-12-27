@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 
+import { isMotionOff } from '../lib/settings.js'
 import Footer from './Footer.jsx'
 import Navbar from './Navbar.jsx'
 import ServerWakeNotice from './ServerWakeNotice.jsx'
@@ -25,17 +26,19 @@ export default function Layout() {
     const samePage = lastPathRef.current === location.pathname
     lastPathRef.current = location.pathname
     if (samePage && location.state?.keepPlace) return
+    const behavior = samePage && !isMotionOff() ? 'smooth' : 'auto'
     // A link to one section, such as /help#csv.
     const section = location.hash && document.getElementById(location.hash.slice(1))
     if (section) {
       section.focus({ preventScroll: true })
-      section.scrollIntoView()
+      section.scrollIntoView({ behavior })
       return
     }
     // Focusing alone scrolls <main> to the top edge and hides the navbar.
     mainRef.current?.focus({ preventScroll: true })
-    window.scrollTo(0, 0)
-  }, [location.pathname, location.search, location.hash, location.state])
+    window.scrollTo({ top: 0, behavior })
+    // The key changes on every click, also on a link to the page already open.
+  }, [location.key, location.pathname, location.hash, location.state])
 
   return (
     <div className="flex min-h-screen flex-col">

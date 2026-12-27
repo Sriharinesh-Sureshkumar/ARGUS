@@ -7,6 +7,7 @@ import AimCheckPage from './pages/AimCheckPage.jsx'
 import ClustersPage from './pages/ClustersPage.jsx'
 import HelpPage from './pages/HelpPage.jsx'
 import HistoryPage from './pages/HistoryPage.jsx'
+import HomePage from './pages/HomePage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PlayerDetailPage from './pages/PlayerDetailPage.jsx'
 import PrivacyPage from './pages/PrivacyPage.jsx'
@@ -23,7 +24,8 @@ export default function App() {
     <Routes location={location}>
       {/* Every page renders inside Layout, so the navbar is always shown. */}
       <Route element={<Layout />}>
-        <Route path="/" element={<UploadPage />} />
+        <Route path="/" element={<HomePage />} />
+        <Route path="/upload" element={<UploadPage />} />
         <Route path="/results/:analysisId" element={<ResultsPage />} />
         <Route path="/results/:analysisId/player/:playerId" element={<PlayerDetailPage />} />
         <Route path="/clusters" element={<ClustersPage />} />
