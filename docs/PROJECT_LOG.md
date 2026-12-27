@@ -4111,3 +4111,18 @@ also with large text; both themes; motion stops when animations are off; uploads
 the example match and the API comparison still work. Lint and build passed. The
 pictures add about 0.7 MB to the site. Backend tests were not run; no backend file
 changed.
+
+## 2026-12-27 — README, screenshots and demo video for the new design
+
+- All nine screenshots were taken again and three added (`home.png`,
+  `light-theme.png`, `rifles.png`).
+- New `docs/media/demo.mp4` (79 s, 1440x980, 7.1 MB, captions in a strip below
+  the picture, no sound) and `demo.gif` (11 frames, 35 s, 1.0 MB). Recorded with
+  headless Edge on a local copy with the demo file and the example match, not on
+  the live site. No waits were cut.
+- README: new Demo and Screenshots sections, a note that the Sign in pages are a
+  preview, the demo-file button, the assets folder, and credits for the pictures
+  and the font. Results and model text are unchanged.
+
+Checked: every local file the README links to exists, and the video plays in Edge.
+All 70 backend tests passed. How the README looks on GitHub was not checked.
