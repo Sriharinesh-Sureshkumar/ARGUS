@@ -12,28 +12,30 @@ import Pagination from '../components/results/Pagination.jsx'
 import SplitPanel, { LIST_BUTTON, ListHeader, ListRow } from '../components/SplitPanel.jsx'
 import { PRIMARY_BUTTON, SECONDARY_BUTTON } from '../lib/buttons.js'
 import { formatAnalysisDate } from '../lib/dates.js'
+import { downloadResults } from '../lib/downloadCsv.js'
+import { useSettings } from '../lib/settings.js'
 import { showDetail } from '../lib/showDetail.js'
+import { showToast } from '../lib/toast.js'
 import { useLoad } from '../lib/useLoad.js'
 import { usePageTitle } from '../lib/usePageTitle.js'
 
-const PAGE_SIZE = 10
-
 function RankedList({ players, selectedId, onSelect }) {
+  const { rows: pageSize } = useSettings()
   const [query, setQuery] = useState('')
   const [lowestFirst, setLowestFirst] = useState(false)
   // Open on the page that holds the chosen player (coming back from their page).
   const [page, setPage] = useState(() => {
     const index = players.findIndex((p) => p.player_id === selectedId)
-    return index === -1 ? 1 : Math.floor(index / PAGE_SIZE) + 1
+    return index === -1 ? 1 : Math.floor(index / pageSize) + 1
   })
 
   const text = query.trim().toLowerCase()
   const matching = text ? players.filter((p) => p.player_id.toLowerCase().includes(text)) : players
   const ordered = lowestFirst ? matching.toReversed() : matching
-  const totalPages = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE))
+  const totalPages = Math.max(1, Math.ceil(ordered.length / pageSize))
   const currentPage = Math.min(page, totalPages)
-  const start = (currentPage - 1) * PAGE_SIZE
-  const visible = ordered.slice(start, start + PAGE_SIZE)
+  const start = (currentPage - 1) * pageSize
+  const visible = ordered.slice(start, start + pageSize)
 
   return (
     <>
@@ -96,6 +98,15 @@ function RankedList({ players, selectedId, onSelect }) {
   )
 }
 
+async function copyLink() {
+  try {
+    await navigator.clipboard.writeText(window.location.href)
+    showToast('Link copied. It works until the server restarts.')
+  } catch {
+    showToast('The browser blocked copying. Copy the address bar instead.')
+  }
+}
+
 function Results({ analysis, meta }) {
   const analysisId = analysis.analysis_id
   const [searchParams, setSearchParams] = useSearchParams()
@@ -114,9 +125,20 @@ function Results({ analysis, meta }) {
       <PageHeader
         title={meta?.csv_filename || `Analysis #${analysisId}`}
         actions={
-          <Link to={`/clusters?analysis=${analysisId}`} className={SECONDARY_BUTTON}>
-            See play styles
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              className={SECONDARY_BUTTON}
+              onClick={() => {
+                downloadResults(analysis.players, meta?.csv_filename || `analysis_${analysisId}`)
+                showToast('Ranked list downloaded.')
+              }}
+            >
+              Download list
+            </button>
+            <button type="button" className={SECONDARY_BUTTON} onClick={copyLink}>Copy link</button>
+            <Link to={`/clusters?analysis=${analysisId}`} className={SECONDARY_BUTTON}>See play styles</Link>
+          </div>
         }
       >
         {analysis.player_count} players{meta ? `, analysed ${formatAnalysisDate(meta.created_at)}` : ''}. This is a list for a

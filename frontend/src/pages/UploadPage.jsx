@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import { uploadCsv } from '../api/analyze.js'
 import { normalizeError } from '../api/client.js'
+import { getDemoFile } from '../api/demoFile.js'
 import ErrorPanel from '../components/ErrorPanel.jsx'
 import ExamplePanel from '../components/home/ExamplePanel.jsx'
 import SectionLinks from '../components/home/SectionLinks.jsx'
@@ -107,6 +108,15 @@ export default function UploadPage() {
       })
   }
 
+  async function handleDemo() {
+    try {
+      handleFileSelected(await getDemoFile())
+    } catch (err) {
+      setError(await normalizeError(err))
+      setStatus('error')
+    }
+  }
+
   function handleRetry() {
     // error -> idle.
     setFile(null)
@@ -126,14 +136,24 @@ export default function UploadPage() {
 
           <div className="mt-8" aria-live="polite">
             {status === 'idle' && (
-              <DropZone onFileSelected={handleFileSelected}>
-                <Link
-                  to="/aim-check"
-                  className="mt-3 flex items-center justify-center rounded-md border border-line bg-surface px-6 py-3 text-lg font-semibold text-content transition-colors hover:bg-row-highlight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
-                >
-                  Check a CS2 match
-                </Link>
-              </DropZone>
+              <>
+                <DropZone onFileSelected={handleFileSelected}>
+                  <Link
+                    to="/aim-check"
+                    className="mt-3 flex items-center justify-center rounded-md border border-line bg-surface px-6 py-3 text-lg font-semibold text-content transition-colors hover:bg-row-highlight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
+                  >
+                    Check a CS2 match
+                  </Link>
+                </DropZone>
+                <p className="mt-3 text-sm text-content-muted">
+                  No file?{' '}
+                  <button type="button" onClick={handleDemo} className="rounded-sm font-medium text-link underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button">
+                    Try the demo file
+                  </button>
+                  {'. '}
+                  Other visitors can see uploads: <Link to="/privacy" className="rounded-sm text-link underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button">Privacy</Link>
+                </p>
+              </>
             )}
             {status === 'uploading' && <UploadProgress fileName={file.name} progress={progress} />}
             {status === 'processing' && <ProcessingSkeleton />}

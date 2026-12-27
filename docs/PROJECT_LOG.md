@@ -4004,3 +4004,30 @@ list on History uses the full width. Checked at 2560, 1917, 1280, 1024, 768 and
 Full width was too much for the owner, so pages now stop at 1600 px: about 200 px
 free on each side of a 1920 px screen. Checked at 2560, 1917, 1280, 1024, 768 and
 375 px: no page is wider than the screen. Lint and build passed.
+
+### Usual website features (same day)
+
+The owner asked for the features a normal website has, as a look, although there
+are no accounts.
+
+Working:
+- Search (Ctrl K or the button): players in the newest upload, uploads and pages.
+- "Try the demo file" on the home page (`public/demo_players.csv`, a copy of
+  `sample_data/demo_players.csv`).
+- Download list and Copy link on Results. Player IDs that start like a formula are
+  escaped in the download.
+- Settings, kept in the browser only (`argus-settings` in localStorage): display
+  name, animations on or off, 10, 20 or 50 rows in a list, clear settings.
+- Help, About, Privacy and Terms of use, a full footer, and a menu button on phones.
+
+Preview only: sign in, create an account, reset password and the profile. The pages
+say so. The fields are never read, sent or saved; signing in only sets a flag in
+the browser.
+
+The privacy page and the home page say that uploads are shared: the server has no
+users, so every visitor sees, and can delete, the same History.
+
+Checked with the local backend: search by keyboard, the 124 downloaded rows against
+the API, settings, sign in and out, both menus, and the earlier checks again. No
+page is wider than the screen at 1280, 1024, 768 or 375 px. Lint and build passed.
+No backend file changed and no package was added.
