@@ -117,7 +117,7 @@ export default function UploadPage() {
 
   return (
     <>
-      <div className="grid items-center gap-10 lg:min-h-[36rem] lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-14">
+      <div className="grid items-center gap-10 xl:min-h-[36rem] xl:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] xl:gap-14">
         <section>
           <h1 className="text-5xl leading-[1.05] font-bold text-balance text-content sm:text-6xl">Find who to watch first</h1>
           <p className="mt-5 max-w-lg text-xl text-content-muted">

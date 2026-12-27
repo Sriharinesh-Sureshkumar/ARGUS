@@ -12,6 +12,7 @@ import ErrorPanel from '../components/ErrorPanel.jsx'
 import { BackArrowIcon } from '../components/icons.jsx'
 import InfoDisclosure from '../components/InfoDisclosure.jsx'
 import PlayerDetailSkeleton from '../components/player/PlayerDetailSkeleton.jsx'
+import PlayerStats from '../components/player/PlayerStats.jsx'
 import RawFeatureTable from '../components/player/RawFeatureTable.jsx'
 import ShapCard from '../components/player/ShapCard.jsx'
 import SimilarPlayers from '../components/player/SimilarPlayers.jsx'
@@ -187,6 +188,13 @@ export default function PlayerDetailPage() {
             {playerData?.archetype_description && <ArchetypeDescription text={playerData.archetype_description} />}
           </div>
         </div>
+
+        {playerData && (
+          <PlayerStats
+            values={Object.fromEntries(playerData.shap_values.map((s) => [s.feature_name, s.feature_value]))}
+            className="mt-6 grid-cols-2 lg:grid-cols-4"
+          />
+        )}
 
         <div className="mt-6 border-t border-line pt-4">
           <Collapsible summary="See model breakdown" hintPrefix="11 features">

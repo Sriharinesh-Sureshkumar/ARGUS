@@ -37,14 +37,14 @@ export default function Layout() {
         id="main-content"
         ref={mainRef}
         tabIndex={-1}
-        className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
+        className="page mx-auto w-full max-w-7xl flex-1 px-4 py-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
       >
         <Outlet />
       </main>
-      <footer className="border-t border-line text-sm text-content-muted">
+      <footer className="site-footer border-t border-line text-sm text-content-muted">
         <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-x-6 gap-y-1 px-4 py-4">
           <p>ARGUS gives a list to review, not a verdict.</p>
-          <p>Original characters, made with AI. Not affiliated with Valve.</p>
+          <p>A student project. Not affiliated with Valve.</p>
         </div>
       </footer>
     </div>

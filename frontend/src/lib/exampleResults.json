@@ -8,6 +8,32 @@
       "ensemble_score": 0.8827570203947708,
       "cluster_id": 0,
       "archetype_name": "Average Player",
+      "values": {
+        "peak_yaw_delta": 23.626,
+        "peak_pitch_delta": 4.631,
+        "mean_yaw_delta": 0.990542,
+        "snap_count": 2.6666666666666665,
+        "min_cv_yaw": 0.006,
+        "min_cv_pitch": 0.007,
+        "cv_yaw_std": 26.87868,
+        "cv_pitch_std": 2.7159069,
+        "fire_on_target_rate": 0.5057012704071527,
+        "yaw_jerk": 1.2681441,
+        "engagement_firing_rate": 0.0539930555555555
+      },
+      "higher_than": {
+        "peak_yaw_delta": 11,
+        "peak_pitch_delta": 15,
+        "mean_yaw_delta": 51,
+        "snap_count": 25,
+        "min_cv_yaw": 96,
+        "min_cv_pitch": 100,
+        "cv_yaw_std": 63,
+        "cv_pitch_std": 6,
+        "fire_on_target_rate": 14,
+        "yaw_jerk": 36,
+        "engagement_firing_rate": 59
+      },
       "shap_values": [
         {
           "feature_name": "min_cv_pitch",
@@ -23,16 +49,6 @@
           "feature_name": "cv_pitch_std",
           "shap_value": 0.014826161851378037,
           "plain_description": "Vertical aim-to-target distance varied by 2.72\u00b0 (std dev) across the engagement"
-        },
-        {
-          "feature_name": "engagement_firing_rate",
-          "shap_value": -0.010110359519603552,
-          "plain_description": "Fired on 5% of ticks during the engagement"
-        },
-        {
-          "feature_name": "yaw_jerk",
-          "shap_value": -0.009913865016593077,
-          "plain_description": "Aim direction changed abruptly, averaging 1.27\u00b0/tick\u00b2 of horizontal jerk"
         }
       ]
     },
@@ -42,6 +58,32 @@
       "ensemble_score": 0.8015189596806839,
       "cluster_id": 2,
       "archetype_name": "High-Volume, Erratic Shooter",
+      "values": {
+        "peak_yaw_delta": 97.185,
+        "peak_pitch_delta": 5.883,
+        "mean_yaw_delta": 1.5963701,
+        "snap_count": 8.966666666666667,
+        "min_cv_yaw": 0.002,
+        "min_cv_pitch": 0.0,
+        "cv_yaw_std": 34.26247,
+        "cv_pitch_std": 7.4670277,
+        "fire_on_target_rate": 0.6540315240315242,
+        "yaw_jerk": 2.6643279,
+        "engagement_firing_rate": 0.0557291666666666
+      },
+      "higher_than": {
+        "peak_yaw_delta": 98,
+        "peak_pitch_delta": 29,
+        "mean_yaw_delta": 94,
+        "snap_count": 94,
+        "min_cv_yaw": 72,
+        "min_cv_pitch": 0,
+        "cv_yaw_std": 85,
+        "cv_pitch_std": 96,
+        "fire_on_target_rate": 56,
+        "yaw_jerk": 93,
+        "engagement_firing_rate": 67
+      },
       "shap_values": [
         {
           "feature_name": "peak_yaw_delta",
@@ -57,16 +99,6 @@
           "feature_name": "snap_count",
           "shap_value": 0.043436502390834276,
           "plain_description": "9 sudden aim snaps detected during the engagement"
-        },
-        {
-          "feature_name": "min_cv_pitch",
-          "shap_value": -0.018842129458232985,
-          "plain_description": "Got as close as 0.00\u00b0 from the target's vertical position"
-        },
-        {
-          "feature_name": "mean_yaw_delta",
-          "shap_value": 0.015442736071892681,
-          "plain_description": "Averaged 1.60\u00b0 of horizontal aim movement per tick across the engagement"
         }
       ]
     },
@@ -76,6 +108,32 @@
       "ensemble_score": 0.7648321658328319,
       "cluster_id": 1,
       "archetype_name": "Precise, Low-Volume Shooter",
+      "values": {
+        "peak_yaw_delta": 31.608,
+        "peak_pitch_delta": 6.707,
+        "mean_yaw_delta": 0.810258,
+        "snap_count": 3.2333333333333334,
+        "min_cv_yaw": 0.001,
+        "min_cv_pitch": 0.006,
+        "cv_yaw_std": 23.17559,
+        "cv_pitch_std": 4.3939137,
+        "fire_on_target_rate": 0.6822635697635699,
+        "yaw_jerk": 0.99505466,
+        "engagement_firing_rate": 0.0442708333333333
+      },
+      "higher_than": {
+        "peak_yaw_delta": 28,
+        "peak_pitch_delta": 39,
+        "mean_yaw_delta": 22,
+        "snap_count": 37,
+        "min_cv_yaw": 42,
+        "min_cv_pitch": 99,
+        "cv_yaw_std": 41,
+        "cv_pitch_std": 60,
+        "fire_on_target_rate": 66,
+        "yaw_jerk": 18,
+        "engagement_firing_rate": 24
+      },
       "shap_values": [
         {
           "feature_name": "min_cv_pitch",
@@ -91,16 +149,6 @@
           "feature_name": "cv_pitch_std",
           "shap_value": -0.011356336182670772,
           "plain_description": "Vertical aim-to-target distance varied by 4.39\u00b0 (std dev) across the engagement"
-        },
-        {
-          "feature_name": "cv_yaw_std",
-          "shap_value": -0.008976351328106152,
-          "plain_description": "Horizontal aim-to-target distance varied by 23.18\u00b0 (std dev) across the engagement"
-        },
-        {
-          "feature_name": "min_cv_yaw",
-          "shap_value": -0.008745064424961169,
-          "plain_description": "Got as close as 0.00\u00b0 from the target's horizontal position"
         }
       ]
     },
@@ -110,6 +158,32 @@
       "ensemble_score": 0.7303399846750674,
       "cluster_id": 2,
       "archetype_name": "High-Volume, Erratic Shooter",
+      "values": {
+        "peak_yaw_delta": 25.851,
+        "peak_pitch_delta": 8.251,
+        "mean_yaw_delta": 1.6826533,
+        "snap_count": 8.766666666666667,
+        "min_cv_yaw": 0.001,
+        "min_cv_pitch": 0.0,
+        "cv_yaw_std": 25.560648,
+        "cv_pitch_std": 9.823809,
+        "fire_on_target_rate": 0.481056163335575,
+        "yaw_jerk": 1.5949591,
+        "engagement_firing_rate": 0.0654513888888888
+      },
+      "higher_than": {
+        "peak_yaw_delta": 15,
+        "peak_pitch_delta": 49,
+        "mean_yaw_delta": 97,
+        "snap_count": 93,
+        "min_cv_yaw": 42,
+        "min_cv_pitch": 0,
+        "cv_yaw_std": 54,
+        "cv_pitch_std": 98,
+        "fire_on_target_rate": 9,
+        "yaw_jerk": 55,
+        "engagement_firing_rate": 92
+      },
       "shap_values": [
         {
           "feature_name": "snap_count",
@@ -125,16 +199,6 @@
           "feature_name": "mean_yaw_delta",
           "shap_value": 0.07682814092879367,
           "plain_description": "Averaged 1.68\u00b0 of horizontal aim movement per tick across the engagement"
-        },
-        {
-          "feature_name": "min_cv_pitch",
-          "shap_value": -0.01696223504346386,
-          "plain_description": "Got as close as 0.00\u00b0 from the target's vertical position"
-        },
-        {
-          "feature_name": "min_cv_yaw",
-          "shap_value": -0.01569129132497451,
-          "plain_description": "Got as close as 0.00\u00b0 from the target's horizontal position"
         }
       ]
     },
@@ -144,6 +208,32 @@
       "ensemble_score": 0.7124489766451113,
       "cluster_id": 1,
       "archetype_name": "Precise, Low-Volume Shooter",
+      "values": {
+        "peak_yaw_delta": 41.232,
+        "peak_pitch_delta": 4.79,
+        "mean_yaw_delta": 1.0415202,
+        "snap_count": 4.933333333333334,
+        "min_cv_yaw": 0.008,
+        "min_cv_pitch": 0.004,
+        "cv_yaw_std": 21.801842,
+        "cv_pitch_std": 5.790457,
+        "fire_on_target_rate": 0.5705868205868205,
+        "yaw_jerk": 1.5254737,
+        "engagement_firing_rate": 0.0413194444444444
+      },
+      "higher_than": {
+        "peak_yaw_delta": 57,
+        "peak_pitch_delta": 19,
+        "mean_yaw_delta": 57,
+        "snap_count": 66,
+        "min_cv_yaw": 99,
+        "min_cv_pitch": 97,
+        "cv_yaw_std": 30,
+        "cv_pitch_std": 86,
+        "fire_on_target_rate": 30,
+        "yaw_jerk": 50,
+        "engagement_firing_rate": 16
+      },
       "shap_values": [
         {
           "feature_name": "min_cv_pitch",
@@ -159,16 +249,6 @@
           "feature_name": "engagement_firing_rate",
           "shap_value": 0.019784949141204062,
           "plain_description": "Fired on 4% of ticks during the engagement"
-        },
-        {
-          "feature_name": "yaw_jerk",
-          "shap_value": -0.011192245954406812,
-          "plain_description": "Aim direction changed abruptly, averaging 1.53\u00b0/tick\u00b2 of horizontal jerk"
-        },
-        {
-          "feature_name": "peak_yaw_delta",
-          "shap_value": -0.009093085524323806,
-          "plain_description": "Aim snapped 41.2\u00b0 in a single tick (~15.6ms)"
         }
       ]
     },
@@ -178,6 +258,32 @@
       "ensemble_score": 0.7043535360605013,
       "cluster_id": 0,
       "archetype_name": "Average Player",
+      "values": {
+        "peak_yaw_delta": 32.091,
+        "peak_pitch_delta": 3.631,
+        "mean_yaw_delta": 0.8734019,
+        "snap_count": 3.6,
+        "min_cv_yaw": 0.003,
+        "min_cv_pitch": 0.005,
+        "cv_yaw_std": 22.446833,
+        "cv_pitch_std": 2.7213962,
+        "fire_on_target_rate": 0.5715324109441756,
+        "yaw_jerk": 1.1457648,
+        "engagement_firing_rate": 0.0590277777777777
+      },
+      "higher_than": {
+        "peak_yaw_delta": 31,
+        "peak_pitch_delta": 7,
+        "mean_yaw_delta": 33,
+        "snap_count": 46,
+        "min_cv_yaw": 85,
+        "min_cv_pitch": 98,
+        "cv_yaw_std": 34,
+        "cv_pitch_std": 7,
+        "fire_on_target_rate": 31,
+        "yaw_jerk": 28,
+        "engagement_firing_rate": 78
+      },
       "shap_values": [
         {
           "feature_name": "min_cv_pitch",
@@ -193,16 +299,6 @@
           "feature_name": "peak_yaw_delta",
           "shap_value": -0.014578969271622937,
           "plain_description": "Aim snapped 32.1\u00b0 in a single tick (~15.6ms)"
-        },
-        {
-          "feature_name": "cv_pitch_std",
-          "shap_value": 0.012565703882422289,
-          "plain_description": "Vertical aim-to-target distance varied by 2.72\u00b0 (std dev) across the engagement"
-        },
-        {
-          "feature_name": "fire_on_target_rate",
-          "shap_value": -0.012513936906453402,
-          "plain_description": "57% of shots fired while aimed within 5\u00b0 of the target on both yaw and pitch"
         }
       ]
     }

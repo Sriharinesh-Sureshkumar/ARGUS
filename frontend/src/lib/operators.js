@@ -1,8 +1,16 @@
-import medic from '../assets/operators/medic.webp'
-import radio from '../assets/operators/radio.webp'
-import scout from '../assets/operators/scout.webp'
+const files = import.meta.glob('../assets/operators/*.{png,webp,jpg,jpeg,avif}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
 
-// The original ARGUS operators. These imports are only file addresses: a
-// picture is fetched when a page shows it. They are decoration. Never choose
-// one by score or play style.
-export const OPERATORS = { medic, radio, scout }
+// Example player number -> { src, name }, read from the file names. See the
+// README in src/assets/operators. The pictures are decoration.
+export const OPERATORS = Object.fromEntries(
+  Object.entries(files).flatMap(([path, src]) => {
+    const match = path.match(/\/(\d+)-([^/]+)\.\w+$/)
+    if (!match) return []
+    const name = match[2].replace(/[-_]+/g, ' ')
+    return [[Number(match[1]), { src, name: name.charAt(0).toUpperCase() + name.slice(1) }]]
+  }),
+)

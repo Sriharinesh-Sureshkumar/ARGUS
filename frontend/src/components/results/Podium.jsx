@@ -18,7 +18,7 @@ function PodiumCard({ analysisId, player, isPrimary }) {
       </p>
       <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-bar-track">
         <div
-          className="h-full rounded-full bg-bar-fill"
+          className="grow-bar h-full rounded-full bg-bar-fill"
           style={{ width: `${Math.min(player.ensemble_score, 1) * 100}%` }}
         />
       </div>
@@ -45,7 +45,7 @@ export default function Podium({ analysisId, players }) {
   const ordered = [second, first, third].filter(Boolean)
 
   return (
-    <div className="flex flex-wrap items-end justify-center gap-4">
+    <div className="podium flex flex-wrap items-end justify-center gap-4">
       {ordered.map((player) => (
         <PodiumCard key={player.player_id} analysisId={analysisId} player={player} isPrimary={player.rank === 1} />
       ))}

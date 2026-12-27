@@ -24,7 +24,7 @@ export default function ScoreRing({ score, size = 112 }) {
             fill="none"
             strokeWidth="8"
             strokeLinecap="round"
-            className="stroke-bar-fill"
+            className="score-ring stroke-bar-fill"
             strokeDasharray={`${dash} ${CIRCUMFERENCE}`}
           />
         </svg>
