@@ -3989,3 +3989,12 @@ example, a missing analysis, a missing player and a broken CSV all work. No page
 is wider than the screen at 1280, 1024, 768 or 375 px, and nothing moves with
 reduced motion. Lint and build passed. Backend tests were not run; no backend file
 changed. The README pictures and demo video still show the old look.
+
+### Wider pages (same day)
+
+The owner asked why the sides were empty: content stopped at 1360 px. The menu,
+pages and footer now fill the screen with a small margin, up to 2200 px
+(`.page-width` in `index.css`). The player map is drawn flatter on wide screens,
+the fight chart shares its row with a larger crosshair path, and the "Watch first"
+list on History uses the full width. Checked at 2560, 1917, 1280, 1024, 768 and
+375 px: no page is wider than the screen. Lint and build passed.

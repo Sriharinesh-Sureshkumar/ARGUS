@@ -82,7 +82,7 @@ export default function AnalysisCard({ item, onDelete }) {
           </ul>
 
           <h3 className="mt-6 font-semibold text-content">Watch first</h3>
-          <ol key={`top-${id}-${status}`} className="rise-list mt-2 min-h-80 max-w-2xl space-y-1">
+          <ol key={`top-${id}-${status}`} className="rise-list mt-2 min-h-80 space-y-1">
             {status === 'loading'
               ? Array.from({ length: TOP }, (_, i) => <li key={i} className="skeleton-shimmer h-14 rounded-md" />)
               : players.slice(0, TOP).map((p) => (

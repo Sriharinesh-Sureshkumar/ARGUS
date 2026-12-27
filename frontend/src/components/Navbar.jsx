@@ -21,7 +21,7 @@ function linkContent(label) {
 export default function Navbar() {
   return (
     <header className="site-header border-b border-line">
-      <nav aria-label="Main" className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4">
+      <nav aria-label="Main" className="mx-auto flex page-width items-center justify-between gap-3">
         <span className="text-lg font-bold text-content sm:text-xl">ARGUS</span>
         <div className="flex gap-3.5 sm:gap-8">
           {/* "end" makes Upload active only on "/", not on every page. */}

@@ -56,7 +56,6 @@ export default function ClusterScatter({
   points,
   highlightId,
   clusterLabels = {},
-  width = 640,
   height = 360,
   caption = DEFAULT_CAPTION,
   onPointClick,
@@ -65,6 +64,8 @@ export default function ClusterScatter({
   referencePoints = [],
 }) {
   const [hoveredId, setHoveredId] = useState(null)
+  // A flatter map on wide screens, so it fills the width without getting too tall.
+  const [width] = useState(() => (window.matchMedia('(min-width: 80rem)').matches ? 960 : 640))
 
   const valid = points.filter((p) => p.x != null && p.y != null)
 
