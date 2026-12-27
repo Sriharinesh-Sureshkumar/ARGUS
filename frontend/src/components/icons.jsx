@@ -35,16 +35,6 @@ export function ChevronRightIcon(props) {
 }
 
 // Small stacked up/down arrows for a sortable column header.
-export function SortIcon(props) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" {...props}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="m7 10 5-5 5 5" />
-      <path strokeLinecap="round" strokeLinejoin="round" d="m7 14 5 5 5-5" />
-    </svg>
-  )
-}
-
-// Circled "i" -- disclosure/explanation hint next to a card heading.
 export function InfoIcon(props) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" {...props}>

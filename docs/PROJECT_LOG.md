@@ -3955,3 +3955,37 @@ results, player, Clusters, the Aim check example, a broken CSV, deleting from
 History, fast menu clicks and the back button. Stats and reasons of all 6 example
 players matched the API. Lint and build passed. Backend tests were not run; no
 backend file changed.
+
+## 2026-12-27 — Frontend: every page uses the home page panel
+
+The owner liked the home page example, so the other pages now share its frame: a
+list on the left and the chosen item on the right (`SplitPanel.jsx`). On phones
+the list is on top and picking an item scrolls to it.
+
+- Results: search, order and pages on the left; the player's aim print, stats and
+  top 5 reasons on the right, loaded from the API. The chosen player is in the
+  address (`?player=r41`). This replaces the top-three cards and the table.
+- Player: similar players on the left, the same card on the right, then the map,
+  the two model scores, the play style and the raw values.
+- Clusters: play styles on the left, the map on the right.
+- History: uploads on the left with a sort menu; on the right a summary with
+  Open results and Delete.
+- Aim check: players on the left, their stats and fights on the right. The headshot
+  share stays beside the result. The start page shows one real fight from the
+  example match (`exampleFight.json`).
+- Aim prints now always compare with the 124 players in
+  `sample_data/demo_players.csv` (`demoReference.json`), on every page.
+- `useLoad.js` loads data and remembers it only while a page is open, because the
+  server can restart and reuse its ids.
+- The heading "Why this player ranks high" is now "ranks here", since any player
+  can be picked.
+- Ten old components were removed: the top-three cards, both tables, the score
+  ring, the play style card and the old loading screens.
+
+Checked with the local backend: the first 10 rows, and the stats and reasons of
+r41, matched the API; so did all 6 home page players. Search, order, pages,
+similar players, back link, style filter, map click, delete, the Aim check
+example, a missing analysis, a missing player and a broken CSV all work. No page
+is wider than the screen at 1280, 1024, 768 or 375 px, and nothing moves with
+reduced motion. Lint and build passed. Backend tests were not run; no backend file
+changed. The README pictures and demo video still show the old look.
