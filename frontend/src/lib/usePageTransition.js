@@ -2,6 +2,8 @@ import { useLayoutEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useLocation } from 'react-router-dom'
 
+import { isMotionOff } from './settings.js'
+
 // Pages in menu order, so a move to the right in the menu slides that way too.
 const ORDER = ['/', '/history', '/clusters', '/aim-check']
 
@@ -14,7 +16,7 @@ function position(pathname) {
 // until the browser has captured it, then swaps inside a view transition.
 // Browsers without view transitions, and reduced motion, swap at once.
 function canAnimate() {
-  return Boolean(document.startViewTransition) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  return Boolean(document.startViewTransition) && !isMotionOff()
 }
 
 export function usePageTransition() {

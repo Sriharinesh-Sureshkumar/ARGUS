@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import example from '../../lib/exampleResults.json'
 import { OPERATORS } from '../../lib/operators.js'
 import ArchetypeChip from '../ArchetypeChip.jsx'
+import { isMotionOff } from '../../lib/settings.js'
 import AimPrint from '../player/AimPrint.jsx'
 import { PETAL_TEXT } from '../player/PlayerCard.jsx'
 import PlayerStats from '../player/PlayerStats.jsx'
@@ -30,7 +31,7 @@ function Stack({ index, activeClass = '', children, ...props }) {
 // It steps through the players until someone picks one or presses Pause.
 export default function ExamplePanel() {
   const [index, setIndex] = useState(0)
-  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [playing, setPlaying] = useState(() => !isMotionOff())
   const player = example.players[index]
   const operator = OPERATORS[player.rank]
 

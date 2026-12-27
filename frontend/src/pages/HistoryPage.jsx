@@ -13,10 +13,10 @@ import Pagination from '../components/results/Pagination.jsx'
 import SplitPanel, { ListHeader, ListRow } from '../components/SplitPanel.jsx'
 import { PRIMARY_BUTTON } from '../lib/buttons.js'
 import { formatAnalysisDateTime } from '../lib/dates.js'
+import { useSettings } from '../lib/settings.js'
 import { showDetail } from '../lib/showDetail.js'
 import { usePageTitle } from '../lib/usePageTitle.js'
 
-const PAGE_SIZE = 10
 
 function getFilename(item) {
   return item.csv_filename || `Analysis #${item.analysis_id}`
@@ -44,6 +44,7 @@ export default function HistoryPage() {
   // the effect only ever sets state from its .then()/.catch().
   const [retryKey, setRetryKey] = useState(0)
   const [result, setResult] = useState({ key: null, data: null, error: null })
+  const { rows: pageSize } = useSettings()
   const [sortName, setSortName] = useState('newest')
   const [selectedId, setSelectedId] = useState(null) // null: the first in the list
   const detailRef = useRef(null)
@@ -143,16 +144,16 @@ export default function HistoryPage() {
   const items = result.data
 
   const sorted = items.toSorted(SORTS[sortName].compare)
-  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE))
+  const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize))
   const currentPage = Math.min(page, totalPages)
-  const startIdx = (currentPage - 1) * PAGE_SIZE
-  const pageItems = sorted.slice(startIdx, startIdx + PAGE_SIZE)
+  const startIdx = (currentPage - 1) * pageSize
+  const pageItems = sorted.slice(startIdx, startIdx + pageSize)
 
   const selected = items.find((item) => item.analysis_id === selectedId) ?? sorted[0]
 
   return (
     <>
-      <PageHeader title="History">View and manage your previous analyses.</PageHeader>
+      <PageHeader title="History">Past uploads. Everyone who opens this site sees the same list.</PageHeader>
 
       {items.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-lg border border-line bg-surface p-16 text-center">
@@ -167,7 +168,7 @@ export default function HistoryPage() {
           detailRef={detailRef}
           list={
             <>
-              <ListHeader title="Your uploads">
+              <ListHeader title="Uploads">
                 <label className="flex items-center gap-2 text-sm text-content-muted">
                   Sort
                   <select

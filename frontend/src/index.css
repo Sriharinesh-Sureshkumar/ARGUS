@@ -90,6 +90,17 @@ body {
   padding-inline: clamp(1rem, 2.5vw, 3rem);
 }
 
+/* Help, About, Privacy and Terms (TextPage.jsx). */
+.text-page a {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.text-page ul { list-style: disc; padding-left: 1.25rem; }
+.text-page ol { list-style: decimal; padding-left: 1.25rem; }
+.text-page li + li { margin-top: 0.4rem; }
+.text-page strong { color: var(--color-content); font-weight: 600; }
+
 /* Page changes: the menu stays, the page slides the way the menu moved
    (--page-shift, usePageTransition.js) and the line slides to the new link. */
 .site-header { view-transition-name: site-header; }
@@ -169,6 +180,16 @@ body {
 .dot-in { animation: dot-in 500ms 200ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .stat-in { animation: rise 320ms ease-out; }
 
+.menu-in { animation: menu-in 160ms ease-out; transform-origin: top right; }
+.search-dialog[open] { animation: menu-in 180ms ease-out; }
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
 .rise-list > * { animation: rise 300ms 360ms ease-out backwards; }
 .rise-list > :nth-child(1) { animation-delay: 0ms; }
 .rise-list > :nth-child(2) { animation-delay: 45ms; }
@@ -225,4 +246,12 @@ button:not(:disabled):active {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* The same, chosen in Settings. */
+html[data-motion='off'] *,
+html[data-motion='off'] *::before,
+html[data-motion='off'] *::after {
+  animation: none !important;
+  transition: none !important;
 }

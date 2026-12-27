@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 
+import Footer from './Footer.jsx'
 import Navbar from './Navbar.jsx'
 import ServerWakeNotice from './ServerWakeNotice.jsx'
+import Toast from './Toast.jsx'
 
 // Shared page frame. <Outlet /> is where React Router renders the page
 // that matches the current URL.
@@ -23,10 +25,17 @@ export default function Layout() {
     const samePage = lastPathRef.current === location.pathname
     lastPathRef.current = location.pathname
     if (samePage && location.state?.keepPlace) return
+    // A link to one section, such as /help#csv.
+    const section = location.hash && document.getElementById(location.hash.slice(1))
+    if (section) {
+      section.focus({ preventScroll: true })
+      section.scrollIntoView()
+      return
+    }
     // Focusing alone scrolls <main> to the top edge and hides the navbar.
     mainRef.current?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
-  }, [location.pathname, location.search, location.state])
+  }, [location.pathname, location.search, location.hash, location.state])
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -46,12 +55,8 @@ export default function Layout() {
       >
         <Outlet />
       </main>
-      <footer className="site-footer border-t border-line text-sm text-content-muted">
-        <div className="mx-auto flex page-width flex-wrap justify-between gap-x-6 gap-y-1 py-4">
-          <p>ARGUS gives a list to review, not a verdict.</p>
-          <p>A student project. Not affiliated with Valve.</p>
-        </div>
-      </footer>
+      <Footer />
+      <Toast />
     </div>
   )
 }
