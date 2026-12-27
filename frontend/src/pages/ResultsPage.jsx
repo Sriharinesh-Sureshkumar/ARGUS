@@ -192,7 +192,7 @@ export default function ResultsPage() {
           actions={
             isNotFound && (
               <>
-                <Link to="/" className={PRIMARY_BUTTON}>Back to upload</Link>
+                <Link to="/upload" className={PRIMARY_BUTTON}>Back to upload</Link>
                 <Link to="/history" className={SECONDARY_BUTTON}>Open history</Link>
               </>
             )

@@ -3,7 +3,8 @@ export const ISSUES_URL = `${REPO_URL}/issues`
 
 // Everything the search box can open besides uploads and players.
 export const PAGES = [
-  { title: 'Upload', note: 'Rank players from a CSV file', to: '/' },
+  { title: 'Home', note: 'What ARGUS does', to: '/' },
+  { title: 'Upload', note: 'Rank players from a CSV file', to: '/upload' },
   { title: 'History', note: 'Past uploads', to: '/history' },
   { title: 'Clusters', note: 'Play styles and the player map', to: '/clusters' },
   { title: 'Aim check', note: 'Look at fights in one CS2 match', to: '/aim-check' },

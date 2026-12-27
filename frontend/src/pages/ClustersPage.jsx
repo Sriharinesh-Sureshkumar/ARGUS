@@ -96,7 +96,7 @@ export default function ClustersPage() {
           actions={
             isNoAnalyses ? (
               <Link
-                to="/"
+                to="/upload"
                 className="rounded-md bg-primary-button px-4 py-2 font-medium text-button-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
               >
                 Back to upload

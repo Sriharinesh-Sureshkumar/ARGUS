@@ -4050,3 +4050,21 @@ Checked: hover, keyboard and Escape, theme kept after a reload and following the
 device, and the earlier checks again. Lowest text contrast on 12 pages: 5.13 to 1 in
 dark, 5.18 to 1 in light (text inside charts not measured). With large text no page
 is wider than the screen at 1280, 1024, 768 or 375 px. Lint and build passed.
+
+### Home and Upload are separate pages (same day)
+
+The owner wanted a home page that is not the upload page, but still has a place to
+upload.
+
+- Home (`/`): the headline, the example, how it works in three steps, an upload
+  section (`/#upload`) and links to the other pages.
+- Upload (`/upload`): the upload box, the 12 columns a file needs and the 5 newest
+  uploads. On phones the upload box comes first.
+- Both use `UploadBox.jsx`. The column table is shared with Help (`CsvColumns.jsx`).
+- ARGUS opens Home. Links about uploading a new file now open `/upload`.
+- Clicking a link to the page already open scrolls smoothly to the top or section.
+
+Checked with the local backend: uploading a file on Upload, the demo file on Home, a
+broken CSV, the menu, footer and 404 links, and the earlier checks again. With large text neither
+page is wider than the screen at 2560, 1917, 1280, 1024, 768 or 375 px. Lint and
+build passed.

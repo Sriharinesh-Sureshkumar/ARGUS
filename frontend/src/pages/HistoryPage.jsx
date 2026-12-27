@@ -160,7 +160,7 @@ export default function HistoryPage() {
           <DocumentIcon className="h-10 w-10 text-content-muted" />
           <h2 className="text-xl font-semibold text-content">No analyses yet</h2>
           <p className="text-content-muted">Upload a player-stats CSV to get started.</p>
-          <Link to="/" className={`mt-2 ${PRIMARY_BUTTON}`}>Upload a CSV</Link>
+          <Link to="/upload" className={`mt-2 ${PRIMARY_BUTTON}`}>Upload a CSV</Link>
         </div>
       ) : (
         <SplitPanel

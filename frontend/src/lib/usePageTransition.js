@@ -5,7 +5,7 @@ import { useLocation } from 'react-router-dom'
 import { isMotionOff } from './settings.js'
 
 // Pages in menu order, so a move to the right in the menu slides that way too.
-const ORDER = ['/', '/history', '/clusters', '/aim-check']
+const ORDER = ['/', '/upload', '/history', '/clusters', '/aim-check']
 
 function position(pathname) {
   const index = ORDER.indexOf(pathname)

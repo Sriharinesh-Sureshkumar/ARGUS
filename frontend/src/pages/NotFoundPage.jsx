@@ -14,7 +14,7 @@ export default function NotFoundPage() {
       <PageHeader title="Page not found">
         Nothing lives at <span className="font-mono text-content">{pathname}</span>.
       </PageHeader>
-      <Link to="/" className={`inline-block ${PRIMARY_BUTTON}`}>Back to Upload</Link>
+      <Link to="/" className={`inline-block ${PRIMARY_BUTTON}`}>Back to home</Link>
     </>
   )
 }
