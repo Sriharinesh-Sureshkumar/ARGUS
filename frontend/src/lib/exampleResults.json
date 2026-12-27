@@ -21,19 +21,6 @@
         "yaw_jerk": 1.2681441,
         "engagement_firing_rate": 0.0539930555555555
       },
-      "higher_than": {
-        "peak_yaw_delta": 11,
-        "peak_pitch_delta": 15,
-        "mean_yaw_delta": 51,
-        "snap_count": 25,
-        "min_cv_yaw": 96,
-        "min_cv_pitch": 100,
-        "cv_yaw_std": 63,
-        "cv_pitch_std": 6,
-        "fire_on_target_rate": 14,
-        "yaw_jerk": 36,
-        "engagement_firing_rate": 59
-      },
       "shap_values": [
         {
           "feature_name": "min_cv_pitch",
@@ -70,19 +57,6 @@
         "fire_on_target_rate": 0.6540315240315242,
         "yaw_jerk": 2.6643279,
         "engagement_firing_rate": 0.0557291666666666
-      },
-      "higher_than": {
-        "peak_yaw_delta": 98,
-        "peak_pitch_delta": 29,
-        "mean_yaw_delta": 94,
-        "snap_count": 94,
-        "min_cv_yaw": 72,
-        "min_cv_pitch": 0,
-        "cv_yaw_std": 85,
-        "cv_pitch_std": 96,
-        "fire_on_target_rate": 56,
-        "yaw_jerk": 93,
-        "engagement_firing_rate": 67
       },
       "shap_values": [
         {
@@ -121,19 +95,6 @@
         "yaw_jerk": 0.99505466,
         "engagement_firing_rate": 0.0442708333333333
       },
-      "higher_than": {
-        "peak_yaw_delta": 28,
-        "peak_pitch_delta": 39,
-        "mean_yaw_delta": 22,
-        "snap_count": 37,
-        "min_cv_yaw": 42,
-        "min_cv_pitch": 99,
-        "cv_yaw_std": 41,
-        "cv_pitch_std": 60,
-        "fire_on_target_rate": 66,
-        "yaw_jerk": 18,
-        "engagement_firing_rate": 24
-      },
       "shap_values": [
         {
           "feature_name": "min_cv_pitch",
@@ -170,19 +131,6 @@
         "fire_on_target_rate": 0.481056163335575,
         "yaw_jerk": 1.5949591,
         "engagement_firing_rate": 0.0654513888888888
-      },
-      "higher_than": {
-        "peak_yaw_delta": 15,
-        "peak_pitch_delta": 49,
-        "mean_yaw_delta": 97,
-        "snap_count": 93,
-        "min_cv_yaw": 42,
-        "min_cv_pitch": 0,
-        "cv_yaw_std": 54,
-        "cv_pitch_std": 98,
-        "fire_on_target_rate": 9,
-        "yaw_jerk": 55,
-        "engagement_firing_rate": 92
       },
       "shap_values": [
         {
@@ -221,19 +169,6 @@
         "yaw_jerk": 1.5254737,
         "engagement_firing_rate": 0.0413194444444444
       },
-      "higher_than": {
-        "peak_yaw_delta": 57,
-        "peak_pitch_delta": 19,
-        "mean_yaw_delta": 57,
-        "snap_count": 66,
-        "min_cv_yaw": 99,
-        "min_cv_pitch": 97,
-        "cv_yaw_std": 30,
-        "cv_pitch_std": 86,
-        "fire_on_target_rate": 30,
-        "yaw_jerk": 50,
-        "engagement_firing_rate": 16
-      },
       "shap_values": [
         {
           "feature_name": "min_cv_pitch",
@@ -270,19 +205,6 @@
         "fire_on_target_rate": 0.5715324109441756,
         "yaw_jerk": 1.1457648,
         "engagement_firing_rate": 0.0590277777777777
-      },
-      "higher_than": {
-        "peak_yaw_delta": 31,
-        "peak_pitch_delta": 7,
-        "mean_yaw_delta": 33,
-        "snap_count": 46,
-        "min_cv_yaw": 85,
-        "min_cv_pitch": 98,
-        "cv_yaw_std": 34,
-        "cv_pitch_std": 7,
-        "fire_on_target_rate": 31,
-        "yaw_jerk": 28,
-        "engagement_firing_rate": 78
       },
       "shap_values": [
         {

@@ -1,3 +1,4 @@
+import { getAimShares } from '../../lib/aimShares.js'
 import { getClusterStyle } from '../../lib/clusters.js'
 
 const LABELS = {
@@ -17,9 +18,11 @@ const FEATURES = Object.keys(LABELS)
 const INNER = 30
 const LENGTH = 62
 
-// One petal per measurement. Its length is the share of the other players in
-// the file with a lower value (0-100). The petals move when the player changes.
-export default function AimPrint({ playerId, clusterId, higherThan }) {
+// One petal per measurement. Its length is the share of the demo players with a
+// lower value (lib/aimShares.js). The petals move when the player changes, and
+// stay short while values is null (loading).
+export default function AimPrint({ playerId, clusterId, values }) {
+  const shares = getAimShares(values)
   return (
     <svg viewBox="-100 -100 200 200" role="img" aria-label={`Aim print of player ${playerId}`} className="h-full w-full">
       <circle r={INNER + LENGTH} fill="none" className="stroke-line" />
@@ -30,15 +33,15 @@ export default function AimPrint({ playerId, clusterId, higherThan }) {
             <path
               d={`M-6 ${-INNER}L-13 ${-INNER - LENGTH}H13L6 ${-INNER}Z`}
               className="petal"
-              style={{ '--reach': Math.max(higherThan[name], 3) / 100, transitionDelay: `${i * 25}ms` }}
+              style={{ '--reach': Math.max(shares[name], 3) / 100, transitionDelay: `${i * 25}ms` }}
             >
-              <title>{`${LABELS[name]}: higher than ${higherThan[name]}% of the others`}</title>
+              <title>{`${LABELS[name]}: higher than ${shares[name]}% of the demo players`}</title>
             </path>
           </g>
         ))}
       </g>
       <text textAnchor="middle" dominantBaseline="central" className="fill-content text-[19px] font-bold">
-        {playerId}
+        {playerId.length > 6 ? '' : playerId}
       </text>
     </svg>
   )

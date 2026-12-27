@@ -5,7 +5,7 @@ import { InfoIcon } from './icons.jsx'
 // Small "(i)" button next to a card heading that toggles a short
 // explanatory tooltip. Click-to-toggle (not hover-only) and a real
 // <button aria-expanded> so it's keyboard operable.
-export default function InfoDisclosure({ text, label = 'What is this?' }) {
+export default function InfoDisclosure({ text, label = 'What is this?', alignRight = false }) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -22,7 +22,7 @@ export default function InfoDisclosure({ text, label = 'What is this?' }) {
       {open && (
         <div
           role="tooltip"
-          className="absolute left-6 top-0 z-10 w-64 rounded-md border border-line bg-tooltip-bg p-3 text-xs leading-relaxed text-content shadow-lg"
+          className={`absolute z-10 w-64 ${alignRight ? 'top-6 right-0' : 'top-0 left-6'} rounded-md border border-line bg-tooltip-bg p-3 text-xs leading-relaxed text-content shadow-lg`}
         >
           {text}
         </div>

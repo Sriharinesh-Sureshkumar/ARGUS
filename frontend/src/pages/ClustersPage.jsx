@@ -1,24 +1,31 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { normalizeError } from '../api/client.js'
 import { getClusters } from '../api/clusters.js'
 import { listHistory } from '../api/history.js'
-import ArchetypeCard from '../components/clusters/ArchetypeCard.jsx'
-import ClustersSkeleton from '../components/clusters/ClustersSkeleton.jsx'
+import ArchetypeDescription from '../components/ArchetypeDescription.jsx'
 import ClusterScatter, { MAX_BACKGROUND_POINTS } from '../components/ClusterScatter.jsx'
 import ErrorPanel from '../components/ErrorPanel.jsx'
+import PageHeader from '../components/PageHeader.jsx'
+import PanelSkeleton from '../components/PanelSkeleton.jsx'
+import SplitPanel, { ListHeader, ListRow } from '../components/SplitPanel.jsx'
+import StatTiles from '../components/StatTiles.jsx'
+import { SECONDARY_BUTTON } from '../lib/buttons.js'
+import { getClusterStyle } from '../lib/clusters.js'
 import { formatAnalysisDate } from '../lib/dates.js'
+import { getShortArchetypeSummary } from '../lib/shap.js'
+import { showDetail } from '../lib/showDetail.js'
 import { useMapReference } from '../lib/useMapReference.js'
 import { usePageTitle } from '../lib/usePageTitle.js'
 
 // k=3, fixed by training (src/lib/clusters.js) -- always rendered as
-// 3 cards even if this analysis has zero players in one of them (the
+// 3 rows even if this analysis has zero players in one of them (the
 // backend's `archetypes` array simply omits a cluster with no members
 // here, see docs/PROJECT_LOG.md Phase 4.2.4b).
 const CANONICAL_CLUSTER_IDS = [0, 1, 2]
 
-// Above this, "Average suspicion scores are similar across regions"
+// Above this, "Average suspicion scores are similar across styles"
 // would be overclaiming.
 const SCORE_SPREAD_THRESHOLD = 0.15
 
@@ -33,6 +40,7 @@ export default function ClustersPage() {
   const [retryKey, setRetryKey] = useState(0)
   const [result, setResult] = useState({ key: null, data: null, meta: null, error: null })
   const [focusedClusterId, setFocusedClusterId] = useState(null)
+  const detailRef = useRef(null)
 
   const requestKey = `${analysisIdParam ?? 'latest'}:${retryKey}`
 
@@ -80,7 +88,7 @@ export default function ClustersPage() {
   const isLoading = result.key !== requestKey
 
   if (isLoading) {
-    return <ClustersSkeleton />
+    return <PanelSkeleton />
   }
 
   if (result.error) {
@@ -163,8 +171,12 @@ export default function ClustersPage() {
     score: p.ensemble_score,
   }))
 
-  function handleCardClick(cid) {
+  const focused = cards.find((card) => card.cluster_id === focusedClusterId) ?? null
+  const summary = focused?.hasPlayers ? getShortArchetypeSummary(focused.archetype_description) : ''
+
+  function focus(cid) {
     setFocusedClusterId((prev) => (prev === cid ? null : cid))
+    showDetail(detailRef)
   }
 
   function handlePointClick(point) {
@@ -172,63 +184,102 @@ export default function ClustersPage() {
   }
 
   return (
-    <section>
-      <h1 className="text-2xl font-semibold text-content">Play-style regions</h1>
-      <p className="mt-1 text-content-muted">{subtitleParts.join(' - ')}</p>
-      <Link
-        to={`/results/${analysisId}`}
-        className="mt-2 inline-block rounded-sm text-sm text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-button"
+    <>
+      <PageHeader
+        title="Play styles"
+        actions={
+          <Link to={`/results/${analysisId}`} className={SECONDARY_BUTTON}>
+            View ranked list
+          </Link>
+        }
       >
-        View ranked results &rarr;
-      </Link>
+        {subtitleParts.join(', ')}
+      </PageHeader>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px] lg:items-stretch">
-        <div className="flex h-full flex-col rounded-lg border border-line bg-surface p-6">
-          <h2 className="shrink-0 font-semibold text-content">Play-style map ({total} players)</h2>
-          <div className="mt-4 min-h-0 flex-1">
-            <ClusterScatter
-              points={scatterPoints}
-              clusterLabels={clusterLabels}
-              focusedClusterId={focusedClusterId}
-              onPointClick={handlePointClick}
-              fill
-              height={520}
-              referencePoints={referencePoints}
-            />
-          </div>
-          {total > MAX_BACKGROUND_POINTS && (
-            <p className="mt-2 shrink-0 text-xs text-content-muted">
-              Showing {MAX_BACKGROUND_POINTS} of {total} players
+      <SplitPanel
+        label="Play styles"
+        detailRef={detailRef}
+        list={
+          <>
+            <ListHeader title="Pick a style" />
+            <ul className="rise-list space-y-1">
+              <li>
+                <ListRow
+                  lead={<span className="block h-3 w-3 rounded-full border-2 border-content-muted" />}
+                  title="All players"
+                  value={total}
+                  selected={focused === null}
+                  onClick={() => focus(null)}
+                />
+              </li>
+              {cards.map((card) => (
+                <li key={card.cluster_id}>
+                  <ListRow
+                    lead={<span className={`block h-3 w-3 rounded-full ${getClusterStyle(card.cluster_id).dot}`} />}
+                    title={card.archetype_name}
+                    note={`${card.share.toFixed(1)}% of players`}
+                    value={card.player_count}
+                    selected={focusedClusterId === card.cluster_id}
+                    onClick={() => focus(card.cluster_id)}
+                  />
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 px-2 text-sm text-content-muted">
+              The three styles divide one continuous range of playing. They are not separate types of player, and they say
+              nothing about guilt.
+              {scoresAreSimilar && ' Average suspicion scores are similar across styles.'}
             </p>
-          )}
-        </div>
-
-        <div>
-          <div className="flex flex-col gap-3">
-            {cards.map((card) => (
-              <ArchetypeCard
-                key={card.cluster_id}
-                clusterId={card.cluster_id}
-                archetypeName={card.archetype_name}
-                archetypeDescription={card.archetype_description}
-                playerCount={card.player_count}
-                share={card.share}
-                avgScore={card.avg_ensemble_score}
-                cheaterPct={card.cheater_pct_in_training}
-                hasPlayers={card.hasPlayers}
-                focused={focusedClusterId === card.cluster_id}
-                onClick={() => handleCardClick(card.cluster_id)}
-              />
-            ))}
-          </div>
-
-          <p className="mt-4 text-sm text-content-muted">
-            The three regions divide one continuous range of playing styles. They are not separate types of player, and
-            they say nothing about guilt.
-            {scoresAreSimilar && ' Average suspicion scores are similar across regions.'}
+          </>
+        }
+      >
+        <div aria-live="polite">
+          <h2 className="text-2xl font-semibold text-content">{focused ? focused.archetype_name : 'All players'}</h2>
+          <p className="mt-1 text-content-muted">
+            {focused ? summary || 'No players of this style in this upload.' : 'Each dot is a player. Click one to open their page.'}
           </p>
         </div>
-      </div>
-    </section>
+
+        {focused?.hasPlayers && (
+          <StatTiles
+            className="mt-4 grid-cols-2 lg:grid-cols-4"
+            stats={[
+              { label: 'Players', value: String(focused.player_count), note: 'in this upload' },
+              { label: 'Share', value: `${focused.share.toFixed(1)}%`, note: 'of this upload' },
+              { label: 'Average score', value: focused.avg_ensemble_score.toFixed(2), note: 'suspicion score' },
+              {
+                label: 'Labelled cheaters',
+                value: `${focused.cheater_pct_in_training.toFixed(1)}%`,
+                note: 'in training data, not your upload; labels are noisy',
+              },
+            ]}
+          />
+        )}
+
+        <div className="mt-4">
+          <ClusterScatter
+            points={scatterPoints}
+            clusterLabels={clusterLabels}
+            focusedClusterId={focusedClusterId}
+            onPointClick={handlePointClick}
+            stacked
+            height={400}
+            referencePoints={referencePoints}
+          />
+        </div>
+        {total > MAX_BACKGROUND_POINTS && (
+          <p className="mt-2 text-xs text-content-muted">
+            Showing {MAX_BACKGROUND_POINTS} of {total} players
+          </p>
+        )}
+
+        {focused?.hasPlayers && (
+          <div className="mt-5 max-w-xl border-t border-line pt-4">
+            <h3 className="mb-2 font-semibold text-content">What defines this style in the training data</h3>
+            <ArchetypeDescription text={focused.archetype_description} />
+          </div>
+        )}
+      </SplitPanel>
+    </>
   )
 }

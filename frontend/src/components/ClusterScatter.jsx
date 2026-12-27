@@ -61,7 +61,7 @@ export default function ClusterScatter({
   caption = DEFAULT_CAPTION,
   onPointClick,
   focusedClusterId = null,
-  fill = false,
+  stacked = false,
   referencePoints = [],
 }) {
   const [hoveredId, setHoveredId] = useState(null)
@@ -99,12 +99,12 @@ export default function ClusterScatter({
   const hovered = onPointClick ? shown.find((p) => p.id === hoveredId) : null
 
   return (
-    <div className={fill ? 'flex h-full flex-col' : undefined}>
-      <div className={`flex flex-col gap-4 ${fill ? 'min-h-0 flex-1' : 'sm:flex-row sm:items-start'}`}>
-        <div className={`relative flex-1 ${fill ? 'min-h-0' : ''}`}>
+    <div>
+      <div className={`flex flex-col gap-4 ${stacked ? '' : 'sm:flex-row sm:items-start'}`}>
+        <div className="relative flex-1">
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className={fill ? 'h-full w-full' : 'h-auto w-full'}
+          className="h-auto w-full"
           role="img"
           aria-label={
             highlighted
@@ -191,7 +191,7 @@ export default function ClusterScatter({
                 cy={scaleY(p.y)}
                 r="3.5"
                 fillOpacity={dimmed ? 0.12 : 0.6}
-                className={`dot-in ${getClusterStyle(p.clusterId).fill} ${onPointClick ? 'cursor-pointer' : ''}`}
+                className={`dot-in transition-[fill-opacity] duration-300 ${getClusterStyle(p.clusterId).fill} ${onPointClick ? 'cursor-pointer' : ''}`}
                 onMouseEnter={onPointClick ? () => setHoveredId(p.id) : undefined}
                 onMouseLeave={onPointClick ? () => setHoveredId((id) => (id === p.id ? null : id)) : undefined}
                 onClick={onPointClick ? () => onPointClick(p) : undefined}
@@ -253,7 +253,7 @@ export default function ClusterScatter({
         )}
         </div>
 
-        <ul className={`flex shrink-0 gap-3 text-sm ${fill ? 'flex-wrap gap-x-6' : 'flex-col sm:w-48'}`}>
+        <ul className={`flex shrink-0 gap-3 text-sm ${stacked ? 'flex-wrap gap-x-6' : 'flex-col sm:w-48'}`}>
           {clusterIds.map((cid) => (
             <li key={cid} className="flex items-start gap-2">
               <span className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${getClusterStyle(cid).dot}`} />

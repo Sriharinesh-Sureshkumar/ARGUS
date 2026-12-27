@@ -16,12 +16,17 @@ import ServerWakeNotice from './ServerWakeNotice.jsx'
 export default function Layout() {
   const location = useLocation()
   const mainRef = useRef(null)
+  const lastPathRef = useRef(null)
 
   useEffect(() => {
+    // Picking an item in a list also changes the address; stay where we are.
+    const samePage = lastPathRef.current === location.pathname
+    lastPathRef.current = location.pathname
+    if (samePage && location.state?.keepPlace) return
     // Focusing alone scrolls <main> to the top edge and hides the navbar.
     mainRef.current?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
-  }, [location.pathname, location.search])
+  }, [location.pathname, location.search, location.state])
 
   return (
     <div className="flex min-h-screen flex-col">
