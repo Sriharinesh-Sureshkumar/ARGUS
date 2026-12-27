@@ -5,7 +5,7 @@ import { FileIcon } from './icons.jsx'
 // not a simulated animation.
 export default function UploadProgress({ fileName, progress }) {
   return (
-    <div className="rounded-lg border-2 border-dashed border-dropzone-border px-6 py-16 text-center">
+    <div className="rounded-lg border-2 border-dashed border-dropzone-border bg-surface px-6 py-10 text-center">
       <FileIcon className="mx-auto h-10 w-10 text-content-muted" />
       <p className="mt-4 font-mono text-content">{fileName}</p>
       <p className="mt-1 text-content-muted">Uploading...</p>

@@ -95,3 +95,13 @@ export function CloseIcon(props) {
     </svg>
   )
 }
+
+// The ARGUS mark: an eye split like a crosshair.
+export function EyeMark({ className }) {
+  return (
+    <svg viewBox="0 0 48 48" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M2 24Q12 9 21 8V15Q14 17 10 24Q14 31 21 33V40Q12 39 2 24ZM46 24Q36 9 27 8V15Q34 17 38 24Q34 31 27 33V40Q36 39 46 24Z" />
+      <circle cx="24" cy="24" r="5" />
+    </svg>
+  )
+}

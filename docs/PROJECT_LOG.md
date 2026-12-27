@@ -3838,3 +3838,67 @@ file list and the event files already in the cache; nothing was scored.
   learned" was rewritten.
 - Outdated phase numbers and mockup references removed from code comments. The
   Python code and the built site are otherwise identical.
+
+## 2026-12-27 — Frontend redesign, phase 1: colours, font, layout, menu, motion
+
+Chosen from three clickable mock-ups built on real ARGUS data: a match review
+room, four places, flat illustrated operators, game-like motion, no sound, and
+upload on the first page. Page layouts will be rethought in phases 2 to 4.
+
+- `tokens.css` has the new palette: slate panels, brass for what is selected or
+  can be pressed, pale teal links. Lowest calculated contrast for main and
+  secondary text on the panel colours: 5.32 to 1.
+- Font: Sofia Sans Semi Condensed 6.0.0 (SIL Open Font License 1.1), served from
+  the site. It replaces Inter and JetBrains Mono, which were removed.
+- New `SceneBand.jsx` and `lib/places.js` show a place and an operator under the
+  menu. Operators are decoration and are never tied to a score or play style.
+- Motion: the strip opens when the place changes, its layers follow the mouse,
+  and a bar opens under the current menu link. All off with reduced motion.
+
+Artwork sources: every file in `src/assets/scenes`, `src/assets/operators` and
+`public/favicon.svg` was drawn for ARGUS in code by Claude. No Valve models,
+maps, logos, fonts or sounds are used, and the footer says the site is not
+affiliated with Valve.
+
+Checked with the local backend at 1280 and 375 px wide: upload, results, player,
+Clusters, the Aim check example, a broken CSV and deleting from History. The
+first page of table rows matched the API. With reduced motion no animation ran.
+Lint and build passed. Backend tests were not run; no backend file changed.
+
+## 2026-12-27 — Frontend redesign, phase 1 revised: Foundry look
+
+The first version of phase 1 (entry above) was not liked: the strip under the
+menu cropped badly on wide screens and the drawn operators looked cheap. Its
+slate and brass colours, `SceneBand.jsx`, `lib/places.js`, the four drawn places
+and the two drawn operators were replaced before anything was committed. The
+font stays.
+
+- Palette in `tokens.css`: charcoal panels, hot orange for what is selected or
+  can be pressed, pale orange links. Lowest calculated text contrast on the
+  panel colours: 6.35 to 1.
+- Menu: the logo hangs as a badge in the middle with two links on each side. On
+  phones the badge sits above a row of four links. New logo: a split eye.
+- `Backdrop.jsx` fills the Upload page and fades out behind the title on other
+  pages. `lib/operators.js` picks one operator per section, never by score or
+  play style.
+- The Upload page has a new heading, and `DropZone.jsx` is now a compact box with
+  a button. Upload logic is unchanged.
+- Motion: slow smoke and one light sweep when a page opens. Both off with
+  reduced motion.
+
+Artwork sources:
+
+- `src/assets/operators/*.webp` (scout, diver, medic, radio): original characters
+  generated with Canva's AI image tool from written descriptions, with no
+  reference picture. Backgrounds removed and lighting changed locally.
+- `src/assets/foundry.webp`, the logo and `favicon.svg`: drawn for ARGUS in code
+  by Claude.
+- Search results quoting Canva's AI Product Terms say the user owns the output
+  and may use it for any lawful purpose. The page itself could not be opened by
+  the tool, so it was not read in full. The footer says the characters are made
+  with AI and that the site is not affiliated with Valve.
+
+Checked with the local backend at 1917, 1280 and 375 px wide: upload, results,
+player, Clusters, the Aim check example, a broken CSV and deleting from History.
+The first page of table rows matched the API. With reduced motion no animation
+ran. Lint and build passed. Backend tests were not run; no backend file changed.

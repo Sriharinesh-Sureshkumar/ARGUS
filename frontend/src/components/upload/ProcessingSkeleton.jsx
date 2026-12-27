@@ -9,7 +9,7 @@ const SKELETON_BAR_COUNT = 4
 
 export default function ProcessingSkeleton() {
   return (
-    <div className="mx-auto max-w-xl rounded-lg border-2 border-dashed border-dropzone-border px-6 py-10">
+    <div className="mx-auto max-w-xl rounded-lg border-2 border-dashed border-dropzone-border bg-surface px-6 py-10">
       <div className="text-center">
         <GearIcon className="mx-auto h-10 w-10 animate-spin text-content-muted motion-reduce:animate-none" />
         <p className="mt-4 font-semibold text-content">Scoring players...</p>
