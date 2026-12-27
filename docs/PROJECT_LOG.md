@@ -3998,3 +3998,9 @@ pages and footer now fill the screen with a small margin, up to 2200 px
 the fight chart shares its row with a larger crosshair path, and the "Watch first"
 list on History uses the full width. Checked at 2560, 1917, 1280, 1024, 768 and
 375 px: no page is wider than the screen. Lint and build passed.
+
+### Some space at the sides (same day)
+
+Full width was too much for the owner, so pages now stop at 1600 px: about 200 px
+free on each side of a 1920 px screen. Checked at 2560, 1917, 1280, 1024, 768 and
+375 px: no page is wider than the screen. Lint and build passed.
