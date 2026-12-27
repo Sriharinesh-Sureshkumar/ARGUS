@@ -3902,3 +3902,29 @@ Checked with the local backend at 1917, 1280 and 375 px wide: upload, results,
 player, Clusters, the Aim check example, a broken CSV and deleting from History.
 The first page of table rows matched the API. With reduced motion no animation
 ran. Lint and build passed. Backend tests were not run; no backend file changed.
+
+## 2026-12-27 — Frontend redesign: calm dark look replaces Foundry
+
+The orange, the thick badge menu and the logo were not liked. The new direction
+is a quiet dark product page. Replaces the look in the two entries above.
+
+- `tokens.css`: near-black page, slightly lighter panels, white for what can be
+  pressed. Only the play styles and errors have a colour. The third play style
+  is now yellow, not amber.
+- Menu: one thin row with the plain name ARGUS and four links. No logo, no badge
+  and no tab icon; `favicon.svg` was removed.
+- Upload page: heading and buttons on the left, `ExamplePanel.jsx` on the right,
+  links to the other sections below (`SectionLinks.jsx`) with three operators.
+- `src/lib/exampleResults.json` is ARGUS's own saved output for
+  `sample_data/demo_players.csv` (top 6 of 124 players, 5 reasons each), read
+  from the local API. Make it again if the models change.
+- Removed: `Backdrop.jsx`, `foundry.webp`, the diver picture, the smoke and light
+  sweep. The other operators were lit again in neutral light. Motion now: the
+  reasons appear in turn when a player is picked. Off with reduced motion.
+- `ShapCard.jsx` uses narrower bars on phones so the text has more room.
+
+Checked with the local backend at 1917, 768 and 375 px wide: upload, results,
+player, Clusters, the Aim check example, a broken CSV and deleting from History.
+Table rows on the first page and the example panel's values for r103 matched the
+API. Lowest calculated text contrast among the pairs checked: 4.75 to 1. Lint and
+build passed. Backend tests were not run; no backend file changed.
